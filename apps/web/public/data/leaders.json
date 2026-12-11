@@ -4,12 +4,12 @@
     "title": "Leaders Hall",
     "image": "./assets/img/leaders/hero.webp",
     "introBody": [
-      "Leadership in Mōchirīī is about being consistently active & supportive of others. Each role is important & valued for a healthy guild."
+      "Find which leader to contact for guild questions, events, and disputes."
     ],
     "pills": [
-      "Start with your Hall Leader",
-      "Fair resolution",
-      "Escalation path"
+      "Start with a middle leader",
+      "Dispute support",
+      "Hall and guild decisions"
     ]
   },
 
@@ -18,24 +18,24 @@
     "badge": "Contact & Profiles",
     "image": "./assets/img/leaders/panel.webp",
     "body": [
-      "Leaders may keep a short profile page for introductions, preferred roles & the best way to reach them."
+      "Open an available leader profile for an introduction and contact details."
     ],
-    "note": "Middle leaders answer everyday questions. Hall Leaders handle guild wide needs, Vice Leaders & the Guild Leader guide larger decisions."
+    "note": "Middle leaders answer everyday questions. Hall Leaders handle concerns across their halls. Vice Leaders and the Guild Leader handle larger decisions."
   },
 
   "council": {
-    "title": "The Council",
-    "description": "These are contact points for support & planning."
+    "title": "Leader roster",
+    "description": "Find each leader’s role and responsibilities."
   },
 
   "leaders": [
     {
       "role": "Leader",
       "name": "Twills",
-      "availability": "Primary point of direction",
+      "availability": "Guild direction",
       "image": "./assets/img/leaders/leader.webp",
       "alt": "Guild Leader portrait",
-      "summary": "Guides culture & long-term direction for Mōchirīī.",
+      "summary": "Sets guild priorities and guides its long-term direction.",
       "profileHref": "./twills.html",
       "memberProfileSlug": "twills",
       "profileLabel": "Open profile"
@@ -66,7 +66,7 @@
       "availability": "Community guidance",
       "image": "./assets/img/leaders/dharmapala.webp",
       "alt": "Dharmapala portrait",
-      "summary": "Helps mediate conflict, leads teams.",
+      "summary": "Mediates disputes and leads teams.",
       "memberProfileSlug": "isawisima",
       "profileLabel": "Open profile"
     },
@@ -76,7 +76,7 @@
       "availability": "Member support",
       "image": "./assets/img/leaders/lotus_warden.webp",
       "alt": "Lotus Warden portrait",
-      "summary": "Consistent support, helps new members.",
+      "summary": "Welcomes newcomers and answers their questions.",
       "memberProfileSlug": "sinbell",
       "profileLabel": "Open profile"
     },
@@ -86,7 +86,7 @@
       "availability": "Culture & activity support",
       "image": "./assets/img/leaders/petal_keeper.webp",
       "alt": "Petal Keeper portrait",
-      "summary": "Maintains morale & keeps guild updated.",
+      "summary": "Supports guild activities and keeps members informed.",
       "memberProfileSlug": "meenari",
       "profileLabel": "Open profile"
     }
@@ -94,23 +94,23 @@
 
   "responsibilities": {
     "title": "Responsibilities",
-      "description": "Members receive direction & support. Leadership protects culture. Members participate, communicate & contribute to the guilds culture.",
+      "description": "Leaders set priorities, organize guild activities, and address disputes.",
     "items": [
       {
         "title": "Direction & strategy",
-        "description": "Sets goals, priorities & long term guild direction.",
+        "description": "Sets guild goals and long-term priorities.",
         "image": "./assets/img/leaders/responsibilities-01.webp",
         "alt": "Direction & strategy visual panel"
       },
       {
-        "title": "Ops & coordination",
-        "description": "Organizes events & manages roles.",
+        "title": "Events and roles",
+        "description": "Organizes events and manages roles.",
         "image": "./assets/img/leaders/responsibilities-02.webp",
         "alt": "Ops & coordination visual panel"
       },
       {
-        "title": "Culture & people",
-        "description": "Maintains standards, resolves conflicts, sustains morale.",
+        "title": "Conduct and member support",
+        "description": "Applies guild rules, resolves disputes, and supports members.",
         "image": "./assets/img/leaders/responsibilities-03.webp",
         "alt": "Culture & people visual panel"
       }

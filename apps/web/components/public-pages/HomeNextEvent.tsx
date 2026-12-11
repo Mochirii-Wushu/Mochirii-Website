@@ -16,21 +16,31 @@ export function HomeNextEvent({
 }) {
   const schedule = useGuildSchedule(scheduleData, referenceTime);
   const event = currentOrUpcomingEvent(schedule.items, new Date(schedule.referenceTime));
-  if (!event) return <p className="muted">No event is scheduled.</p>;
-  const eventMeta = [formatPublicDate(new Date(`${event.date}T00:00:00Z`)), event.timeText, event.timezone].filter(Boolean).join(" • ");
+  if (!event) {
+    return (
+      <>
+        <p className="home-eyebrow">Events</p>
+        <h3 className="home-title">No upcoming event is listed.</h3>
+        {children}
+      </>
+    );
+  }
+
+  const active = Date.parse(event.startIso) <= Date.parse(schedule.referenceTime);
+  const eventMeta = [formatPublicDate(new Date(`${event.date}T00:00:00Z`)), event.timeText, event.timezone]
+    .filter(Boolean)
+    .join(" • ");
 
   return (
     <>
       <div className="home-featured__meta">
-        <span id="featuredBulletinType" className="home-pill">Next Event</span>
-        <span id="featuredBulletinDate" className="home-date">
+        <span id="featuredBulletinType" className="home-eyebrow">{active ? "Happening now" : "Next event"}</span>
+        <time id="featuredBulletinDate" className="home-date" dateTime={event.startIso}>
           {eventMeta}
-        </span>
+        </time>
       </div>
-      <div className="home-featured__plate">
-        <h3 id="featuredBulletinTitle" className="home-title">{event.title}</h3>
-        {children}
-      </div>
+      <h3 id="featuredBulletinTitle" className="home-title">{event.title}</h3>
+      {children}
     </>
   );
 }

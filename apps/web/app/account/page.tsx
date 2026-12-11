@@ -48,7 +48,7 @@ export default function AccountPage() {
         kicker="Guild Account"
         title="Account"
         center={false}
-        intro={<p className="lede">Check member verification, review member status, and keep safe profile details current.</p>}
+        intro={<p className="lede">Check your guild verification, linked sign-in methods, and profile.</p>}
       />
       <main className="page-main" id="main">
         <div className="container">

@@ -30,7 +30,7 @@ export function AnnouncementsPage() {
         atmosphere={text(record(meta.hero).atmosphere)}
         kicker="Announcements"
         title={text(meta.title, "Mōchirīī Announcements")}
-        meta={<MetaRow label="Announcements metadata" items={[meta.updated ? `Updated ${formatDateUTC(meta.updated)}` : "", meta.tagline]} />}
+        meta={<MetaRow label="Announcements metadata" items={[meta.updated ? `Updated ${formatDateUTC(meta.updated)}` : ""]} />}
         intro={
           <p className="lede" id="announcementsIntro">
             {text(meta.intro)}
@@ -41,7 +41,7 @@ export function AnnouncementsPage() {
       <main className="page-main" id="main">
         <div className="container">
           <section className="glass-card glass-card--primary glass-pad">
-            <h2 className="section-title">Latest Notices</h2>
+            <h2 className="section-title">Dated notices</h2>
             <div id="announcementsList" className="prose-stack" aria-live="polite">
               {items.length ? (
                 items.map((item) => (

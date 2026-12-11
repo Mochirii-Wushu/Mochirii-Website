@@ -31,42 +31,42 @@ const pageMeta: Record<
   join: {
     title: "Join Mōchirīī • Where Winds Meet Guild",
     description:
-      "How to join Mōchirīī in Where Winds Meet, with Discord steps, gentle expectations, and newcomer-friendly events.",
+      "Join the Mōchirīī Where Winds Meet guild through Discord. Find the guild rules, onboarding steps, and event schedule.",
     path: "/join",
     image: "/assets/img/join/hero.webp",
   },
   ranks: {
     title: "Mōchirīī Ranks • Where Winds Meet Guild",
     description:
-      "Mōchirīī ranks, leadership paths, member growth, and the steady care that keeps the guild hall strong.",
+      "See each Mōchirīī rank, how members advance, and which leaders handle questions.",
     path: "/ranks",
     image: "/assets/img/ranks/hero.webp",
   },
   leaders: {
     title: "Mōchirīī Leaders • Where Winds Meet Guild",
     description:
-      "Meet Mōchirīī leaders, hall contacts, and the people who help Where Winds Meet members find the next clear step.",
+      "Find Mōchirīī leaders and their responsibilities for joining, guild activities, and disputes.",
     path: "/leaders",
     image: "/assets/img/leaders/hero.webp",
   },
   tome: {
     title: "Mōchirīī Tome • Where Winds Meet Guild",
     description:
-      "The Mōchirīī Tome: values, etiquette, event rhythm, and plain guild care for Where Winds Meet members.",
+      "Read the Mōchirīī guild rules for chat, events, disputes, and rank recognition.",
     path: "/tome",
     image: "/assets/img/tome/hero.webp",
   },
   events: {
     title: "Mōchirīī Events • Where Winds Meet Guild",
     description:
-      "Mōchirīī event notes, RSVP details, and shared runs for Where Winds Meet members who gather when the hour is right.",
+      "Check times and RSVP details for Mōchirīī guild runs, training, and gatherings in Where Winds Meet.",
     path: "/events",
     image: "/assets/img/events/hero.webp",
   },
   announcements: {
     title: "Mōchirīī Announcements • Where Winds Meet Guild",
     description:
-      "Latest Mōchirīī announcements, schedule notes, guild notices, and Where Winds Meet updates from the hall.",
+      "Read Mōchirīī schedule updates, training notices, and other guild announcements.",
     path: "/announcements",
     image: "/assets/img/announcements/hero.webp",
   },
@@ -80,35 +80,35 @@ const pageMeta: Record<
   gallery: {
     title: "Mōchirīī Gallery • Where Winds Meet Guild",
     description:
-      "Screenshots from Mōchirīī runs, quiet roads, guild gatherings, and small Where Winds Meet moments worth keeping.",
+      "Browse Mōchirīī screenshots from Where Winds Meet guild runs, gatherings, and landscapes.",
     path: "/gallery",
     image: "/assets/img/gallery/hero.webp",
   },
   spotlight: {
     title: "Mōchirīī Member Spotlight • Where Winds Meet Guild",
     description:
-      "Monthly Mōchirīī member appreciation for the helpful, steady voices who keep the Where Winds Meet guild bright.",
+      "See which active Mōchirīī website member was randomly selected for this month’s Spotlight.",
     path: "/spotlight",
     image: "/assets/img/spotlight/hero.webp",
   },
   spotify: {
     title: "Mōchirīī Playlists • Where Winds Meet Guild",
     description:
-      "A quiet Mōchirīī listening room for ambient music, guild reading, planning, and late-night play.",
+      "Browse Mōchirīī’s collection of ambient albums, artists, and tracks.",
     path: "/spotify",
     image: "/assets/img/spotify/hero.webp",
   },
   recruitment: {
     title: "Mōchirīī Recruitment • Where Winds Meet Guild",
     description:
-      "A Mōchirīī recruitment note about joining through Discord, growing the guild with care, and keeping the hall warm.",
+      "Read or listen to Twills’s note on how members can recruit players and support newcomers.",
     path: "/recruitment",
     image: "/assets/img/recruitment/hero.webp",
   },
   twills: {
     title: "Twills • Mōchirīī Leader Profile",
     description:
-      "Profile for Twills, Mōchirīī leader and guild contact for Where Winds Meet members who need a clear next step.",
+      "Read Twills’s profile and contact details for Mōchirīī guild members.",
     path: "/twills",
     image: "/assets/img/profiles/twills/hero.webp",
   },

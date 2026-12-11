@@ -1,15 +1,15 @@
 {
   "hero": {
-    "kicker": "Guild Path",
+    "kicker": "Guild roles",
     "title": "Ranks of Mōchirīī",
-    "intro": "Trust grows in the small moments. Show up when you can, lend a hand & be nice.",
+    "intro": "See what each rank does, how members advance, and which leader to contact.",
     "image": "./assets/img/ranks/hero.webp",
     "atmosphereImage": "",
     "pills": [
-      "Seen over time",
-      "Kindness first",
-      "Know who to ask",
-      "No rush"
+      "Member progression",
+      "Guild conduct",
+      "Leader responsibilities",
+      "No fixed timeline"
     ]
   },
   "progression": {
@@ -21,44 +21,44 @@
       "Treat people well"
     ],
     "body": [
-      "We notice the habits with being consistent & reward that trust over time.",
-      "Ask a middle leader first. Hall Leaders handle wider guild concerns, Vice Leaders & the Guild Leader guide larger decisions."
+      "Leaders consider conduct and contributions over time when assigning ranks.",
+      "Ask a middle leader first. Hall Leaders handle wider concerns. Vice Leaders and the Guild Leader make larger decisions."
     ]
   },
   "tiers": {
     "senior": {
       "title": "Senior Leadership",
-      "description": "Senior leaders keep the guild active & look after its people.",
+      "description": "Senior leaders set priorities, make decisions, and support members.",
       "image": "./assets/img/ranks/senior.webp",
       "ranks": [
         {
           "name": "Guild Leader",
           "body": [
-            "Sets the guild's course & makes the final call with decisions."
+            "Sets the guild’s direction and makes final decisions."
           ]
         },
         {
           "name": "Vice Leader",
           "body": [
-            "Carries plans across the ranks & steps in when the Guild Leader is away."
+            "Coordinates plans across teams and acts for the Guild Leader when they are away."
           ]
         },
         {
           "name": "Hall Leader",
           "body": [
-            "Looks after one hall & handles its wider needs."
+            "Oversees a hall and handles concerns that affect it."
           ]
         }
       ]
     },
     "middle": {
       "title": "Middle Leadership",
-      "description": "Middle leaders stay close to daily guild life. They welcome members & keep things moving.",
+      "description": "Middle leaders welcome new members, coordinate daily activity, and handle routine concerns.",
       "image": "./assets/img/ranks/middle.webp",
       "pills": [
         "Welcome newcomers",
         "Help day to day",
-        "Keep the guild warm"
+        "Share guild updates"
       ],
       "ranks": [
         {
@@ -83,7 +83,7 @@
     },
     "members": {
       "title": "Members",
-      "description": "Members give Mōchirīī its life. Each rank marks trust shown through habits over time.",
+      "description": "Member ranks reflect participation, conduct, and contributions over time.",
       "image": "./assets/img/ranks/members.webp",
       "pills": [
         "Rice Sprout",
@@ -95,25 +95,25 @@
         {
           "name": "Mochi Blossom",
           "body": [
-            "A trusted veteran who has shared many seasons & helped the guild feel like home."
+            "A veteran who has supported the guild over several seasons."
           ]
         },
         {
           "name": "Young Bamboo",
           "body": [
-            "A rooted member who joins in often & contributes with most activities."
+            "An established member who regularly takes part and contributes to guild activities."
           ]
         },
         {
           "name": "Softwind",
           "body": [
-            "A familiar face who knows the guild & takes part with generosity."
+            "A member who knows the guild, participates, and helps others."
           ]
         },
         {
           "name": "Rice Sprout",
           "body": [
-            "A new member learning the guild & beginning to build trust."
+            "A new member learning the guild’s rules and activities."
           ]
         }
       ]

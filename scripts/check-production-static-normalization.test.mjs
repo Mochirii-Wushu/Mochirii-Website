@@ -15,6 +15,9 @@ const { normalizeSource, parseFlight, selectPolicy, policies } = await import(
   "data:text/javascript;base64," + Buffer.from(privateSource).toString("base64"),
 );
 const data = JSON.parse(readFileSync(new URL("../apps/web/public/data/recruitment.json", import.meta.url)));
+// These phrases belong to the production document modeled by this fixture.
+const productionIntro = "A public note on joining Mōchirīī, being nice & helping the guild grow.";
+const productionAudioDescription = "For those of you who don't like to read. xD";
 const publicPath = (value) => value.replace(/^\.\//, "/");
 const e = (name, properties, key = null) => ["$", name, key, properties];
 const hash = (value) => createHash("sha256").update(value).digest("hex").toUpperCase();
@@ -204,7 +207,7 @@ function sourceFrames() {
                                         }, "1 Feb 2026")
                                       ]
                                     }, null),
-                                    e("p", { "className": "lede", "id": "recruitmentIntro", "children": data.meta.intro }, null),
+                                    e("p", { "className": "lede", "id": "recruitmentIntro", "children": productionIntro }, null),
                                     e("div", {
                                       "id": "recruitmentBadges",
                                       "className": "badge-row",
@@ -287,7 +290,7 @@ function sourceFrames() {
     { id: "1e", kind: "I", value: [82520, ["/_next/static/chunks/__NEXT_GENERATED__.js", "/_next/static/chunks/__NEXT_GENERATED__.js"], "ViewportBoundary"] },
     { id: "20", kind: "I", value: [82520, ["/_next/static/chunks/__NEXT_GENERATED__.js", "/_next/static/chunks/__NEXT_GENERATED__.js"], "MetadataBoundary"] },
     { id: "8", kind: "", value: e("h2", { "className": "section-title section-title--sm", "id": "recruitmentAudioTitle", "children": data.audio.title }, null) },
-    { id: "9", kind: "", value: e("p", { "className": "muted", "id": "recruitmentAudioDesc", "children": data.audio.description }, null) },
+    { id: "9", kind: "", value: e("p", { "className": "muted", "id": "recruitmentAudioDesc", "children": productionAudioDescription }, null) },
     { id: "a", kind: "", value: e("$L16", { "sources": [{ "src": publicPath(data.audio.sources[0].src), "type": data.audio.sources[0].type }] }, null) },
     { id: "b", kind: "", value: e("div", {
       "id": "recruitmentAudioBadges",

@@ -54,7 +54,7 @@
 }
 
 .official-profile-link:focus-visible{
-  outline:2px solid rgba(231,243,255,.88);
+  outline:2px solid var(--focus-ring);
   outline-offset:3px;
   border-color:rgba(214,176,88,.52);
   background:rgba(7,10,13,.78);
@@ -114,26 +114,12 @@
   min-width:224px;
 }
 
-.official-profiles--mobile .official-profile-list{
-  gap:7px;
-}
-
-.official-profiles--mobile .official-profile-link{
-  min-height:46px;
-  border-radius:14px;
-  background:linear-gradient(90deg, rgba(7,10,13,.70), rgba(7,10,13,.50));
-}
-
-.official-profiles--footer{
-  min-width:0;
-}
-
 .official-profiles--footer .official-profiles-title{
   margin:0 0 10px;
 }
 
-.official-profiles--footer .official-profile-list{gap:0;}
-.official-profiles--footer .official-profile-link{
+:is(.official-profiles--mobile,.official-profiles--footer) .official-profile-list{gap:0;}
+:is(.official-profiles--mobile,.official-profiles--footer) .official-profile-link{
   min-height:46px;
   padding:6px 8px;
   border:0;
@@ -141,6 +127,7 @@
   background:transparent;
   box-shadow:none;
 }
+.official-profiles--mobile .official-profile-link:hover{background:var(--bg-1);}
 .official-profiles--footer .official-profile-link:hover .official-profile-platform{
   text-decoration:underline;
   text-underline-offset:.22em;

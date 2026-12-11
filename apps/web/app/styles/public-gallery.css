@@ -2,55 +2,7 @@
    GALLERY â€” Responsive thumbnail grid
    ========================================================= */
 body[data-page="gallery"]{
-  --gallery-moon:rgba(220,235,255,.72);
   --gallery-frost:rgba(134,185,210,.46);
-  --gallery-frost-soft:rgba(134,185,210,.16);
-  --gallery-jade:rgba(48,178,143,.52);
-  --gallery-jade-soft:rgba(31,122,99,.20);
-  --gallery-lantern:rgba(218,181,94,.48);
-  --gallery-lotus:rgba(210,147,188,.18);
-  --gallery-panel:rgba(7,10,16,.78);
-  --gallery-panel-strong:rgba(5,8,13,.88);
-}
-
-body[data-page="gallery"] .page-hero{
-  border:1px solid transparent;
-  background:
-    linear-gradient(rgba(7,10,16,.18), rgba(7,10,16,.18)) padding-box,
-    linear-gradient(135deg, rgba(220,235,255,.34), rgba(134,185,210,.12) 42%, rgba(218,181,94,.26)) border-box;
-  box-shadow:
-    0 30px 90px rgba(0,0,0,.54),
-    0 0 0 1px rgba(255,255,255,.04) inset,
-    0 0 52px rgba(134,185,210,.10);
-}
-
-body[data-page="gallery"] .hero-intro,
-body[data-page="gallery"] .page-main .glass-card{
-  position:relative;
-  overflow:hidden;
-  isolation:isolate;
-  border:1px solid transparent;
-  background:
-    linear-gradient(145deg, rgba(9,13,20,.88), rgba(8,12,18,.76)) padding-box,
-    linear-gradient(135deg, var(--gallery-moon), rgba(134,185,210,.18) 38%, rgba(48,178,143,.26) 68%, rgba(218,181,94,.20)) border-box;
-  box-shadow:
-    0 22px 70px rgba(0,0,0,.50),
-    0 0 0 1px rgba(255,255,255,.045) inset,
-    0 0 38px rgba(134,185,210,.08);
-  animation:none;
-}
-
-body[data-page="gallery"] .hero-intro::before,
-body[data-page="gallery"] .page-main .glass-card::before{
-  content:"";
-  position:absolute;
-  inset:1px;
-  z-index:-1;
-  border-radius:inherit;
-  pointer-events:none;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(220,235,255,.11), transparent 40%),
-    linear-gradient(180deg, rgba(255,255,255,.045), transparent 42%);
 }
 
 body[data-page="gallery"] .hero-intro .badge-row > span{

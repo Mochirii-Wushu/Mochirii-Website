@@ -1,58 +1,58 @@
 {
   "hero": {
-    "kicker": "The Open Gate",
+    "kicker": "Guild membership",
     "title": "Join Mōchirīī",
     "updated": "2026-08-30",
     "timezone": "UTC+8",
-    "intro": "There is room in the guild for pretty Wanderers. We gather in Asia Pacific & players farther away are welcome when the ping works for them.",
+    "intro": "We are a casual Asia Pacific guild. Players in other regions can join if UTC+8 event times and connection latency work for them.",
     "image": "./assets/img/join/hero.webp",
     "imageAlt": "Join Mōchirīī banner artwork",
     "atmosphereImage": "",
     "badges": [
-      "Welcome within a day",
+      "Moderator verification",
       "Discord onboarding",
       "Newcomer help",
-      "Casual pace"
+      "Casual play"
     ]
   },
   "steps": {
-    "title": "The Joining Path",
+    "title": "How to join",
     "intro": [
-      "Five small steps take you from the gate to your first guild event."
+      "Start in Discord, then find your first guild event."
     ],
     "items": [
       {
         "number": "1",
-        "title": "Enter the Guild",
-        "description": "Open Discord & follow the welcome prompt. A moderator will verify you & open the guild channels."
+        "title": "Join Discord",
+        "description": "Open Discord and follow the welcome prompt. A moderator will verify you and give you access to the guild channels."
       },
       {
         "number": "2",
-        "title": "Know the Guild",
-        "description": "Read the Tome & Ranks to learn our conduct, roles & who to ask for help."
+        "title": "Read the guild rules",
+        "description": "Read the Tome for the rules and check Ranks to see who can help."
       },
       {
         "number": "3",
-        "title": "Share Your Name",
-        "description": "Post your in-game name or UID & time zone so we can find you & match event times."
+        "title": "Share your in-game name",
+        "description": "Post your in-game name or UID and time zone so we can find you and plan event times."
       },
       {
         "number": "4",
-        "title": "Receive Your Rank",
-        "description": "A leader will assign your first rank & show you the channels you need."
+        "title": "Get your first rank",
+        "description": "A leader will assign your first rank and point you to the relevant channels."
       },
       {
         "number": "5",
-        "title": "Share the Road",
-        "description": "Join an event, ask questions, say hello. It's all in the simple things."
+        "title": "Attend an event",
+        "description": "Find an event in the schedule, RSVP if asked, and tell the group if you need help."
       }
     ]
   },
   "quickStart": {
-    "title": "Your Next Step",
+    "title": "Discord and guild guides",
     "body": [
-      "Come say hello.",
-      "We will help with the rest."
+      "Start with the welcome prompt in Discord.",
+      "Use these guides to find events and learn the guild rules."
     ],
     "links": [
       { "label": "See Events", "href": "./events.html" },
@@ -62,67 +62,67 @@
   },
   "checklist": {
     "eyebrow": "Before You Join",
-    "title": "A Good Fit",
-    "intro": "Mōchirīī suits casual players who enjoy playing together when it suits them.",
+    "title": "New member checklist",
+    "intro": "Check the schedule and read the guild rules before joining.",
     "items": [
       {
-        "title": "Kindness Comes First",
-        "text": "Be nice & give people room to recover from mistakes.",
+        "title": "Treat members with respect",
+        "text": "Address mistakes without insults and give others a chance to correct them.",
         "href": "./tome.html",
         "label": "Read the Tome"
       },
       {
-        "title": "Real Life Comes First",
-        "text": "Join when you can & give notice before a longer break."
+        "title": "Let a leader know about breaks",
+        "text": "Join when you can and tell a leader before a longer break."
       },
       {
         "title": "UTC+8 Event Times",
-        "text": "Most planned guild events follow Asia Pacific hours. Check that the timing & ping suit you.",
+        "text": "Most planned guild events follow Asia Pacific hours. Check that the time and connection latency suit you.",
         "href": "./events.html",
         "label": "See Events"
       },
       {
-        "title": "Discord Keeps Us Connected",
-        "text": "Roles, announcements & event planning live there.",
+        "title": "Check Discord for updates",
+        "text": "Use Discord to check roles, announcements, and event plans.",
         "href": "https://discord.com/invite/9HQKz6rqF4",
         "label": "Join on Discord"
       },
       {
-        "title": "Questions Are Welcome",
-        "text": "Ask freely. Leaders & veteran members will help you anytime they can."
+        "title": "Ask when you need help",
+        "text": "Ask a leader or an experienced member if you have a question."
       }
     ]
   },
   "culture": {
-    "title": "Life in the Guild",
+    "title": "Playing with the guild",
     "intro": [
-      "Guild life is meant to be light, casual & considerate."
+      "RSVP when asked, share tips, and check the latest event notice."
     ],
     "cards": [
       {
-        "title": "Be Nice & Respectful",
-        "description": "Keep chat welcoming, assume good intent & repair mistakes calmly."
+        "title": "Be respectful in chat",
+        "description": "Address the issue, give others a chance to explain, and correct your mistakes."
       },
       {
-        "title": "Be Consistent",
-        "description": "RSVP for planned events & tell a leader before a longer break."
+        "title": "Keep event commitments",
+        "description": "RSVP for planned events and tell the organizer if your plans change."
       },
       {
         "title": "Share What You Know",
-        "description": "Offer clear tips, simple answers & room for each member's own style."
+        "description": "Share tips and answer questions without telling members how they must play."
       },
       {
         "title": "Check the Latest Notice",
-        "description": "Discord events show final times, roles & requirements. Read the pinned note before an event."
+        "description": "Read the pinned Discord notice for the final time, roles, and requirements."
       }
     ]
   },
   "notes": {
-    "title": "Good to Know",
+    "title": "Voice chat and support",
     "body": [
       "Voice chat is optional unless an event notice requires it.",
-      "Everyday questions begin with middle leadership, Hall Leaders handle wider concerns.",
-      "When you feel lost, ask early. One question can spare a long detour."
+      "Ask a middle leader about everyday questions. Hall Leaders handle wider concerns.",
+      "If an event notice is unclear, ask the organizer before the event."
     ],
     "links": [
       { "label": "Join on Discord", "href": "https://discord.com/invite/9HQKz6rqF4" },

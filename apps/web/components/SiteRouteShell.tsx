@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
@@ -26,16 +25,6 @@ function OrdinarySiteShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader {...auth} />
-      <div className="bg-photo" aria-hidden="true">
-        <Image
-          src="/assets/bg/wuxia-bg.webp"
-          alt=""
-          className="bg-photo__image"
-          fill
-          sizes="100vw"
-          loading="eager"
-        />
-      </div>
       {children}
       <SiteFooter authState={auth.authState} launchSpinnerViewer={auth.launchSpinnerViewer} />
       <Analytics />

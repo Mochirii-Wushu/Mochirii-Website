@@ -98,7 +98,7 @@ export function RafflePage({
             <section className="col-7">
               <div className="glass-card glass-card--primary glass-pad raffle-fill-card">
                 <p className="kicker">How monthly drawings work</p>
-                <h2 className="section-title">One monthly opt-in, clear entry limits</h2>
+                <h2 className="section-title">Monthly entry limits</h2>
                 <p>{model.entryModel.standardEntrySummary}</p>
                 <p>{model.entryModel.bonusEntrySummary}</p>
                 <ul className="list-stack u-mt-18">
@@ -120,7 +120,6 @@ export function RafflePage({
           </div>
 
           <section className="glass-card glass-card--primary glass-pad u-mt-24" aria-labelledby="bonusMethodsHeading">
-            <p className="kicker">Permanent participation methods</p>
             <h2 className="section-title" id="bonusMethodsHeading">Optional bonus entries</h2>
             <p className="lede">Each method provides no more than one bonus entry per drawing and includes an equivalent free path.</p>
             <ol className="raffle-method-grid u-mt-18">

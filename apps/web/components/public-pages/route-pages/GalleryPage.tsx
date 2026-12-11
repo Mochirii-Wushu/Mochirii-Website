@@ -1,7 +1,7 @@
 import galleryData from "@/public/data/gallery.json";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { GalleryBrowser } from "../GalleryBrowser";
-import { BadgeRow, PageHero, text } from "../common";
+import { PageHero, text } from "../common";
 import { record, records, strings } from "../page-helpers";
 
 function GalleryItems() {
@@ -43,17 +43,16 @@ export function GalleryPage() {
         title={text(meta.title, "Guild Album")}
         intro={
           <p className="lede" id="galleryDesc">
-            {text(meta.description, "Shared runs, quiet roads, and little guild moments worth keeping.")}
+            {text(meta.description, "Screenshots from guild events, group runs, and places members have explored.")}
           </p>
         }
-        badges={<BadgeRow items={["Tip: click any image to view it full size."]} label="Gallery tips" />}
       />
       <main className="page-main" id="main">
         <div className="container">
           <section className="glass-card glass-card--primary glass-pad center-stack">
-            <h2 className="section-title">Gallery</h2>
+            <h2 className="section-title">Browse images</h2>
             <p className="muted" id="galleryIntro">
-              Send screenshots to the Discord gallery channel when a run, view, or tiny guild moment feels worth saving.
+              Share screenshots in the Discord gallery channel. Select an image below to view it full size.
             </p>
             <GalleryItems />
             <p id="galleryError" className="sr-only" role="status" aria-live="polite" />

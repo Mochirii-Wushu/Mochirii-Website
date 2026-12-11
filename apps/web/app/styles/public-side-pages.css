@@ -5,114 +5,35 @@ body[data-page="announcements"],
 body[data-page="raffles"],
 body[data-page="spotify"],
 body[data-page="spotlight"]{
-  --side-panel:rgba(8,10,12,.82);
-  --side-panel-strong:rgba(9,12,14,.92);
   --side-ink:rgba(248,250,246,.90);
   --side-muted:rgba(229,237,232,.70);
   --side-rim-a:rgba(48,178,143,.52);
   --side-rim-b:rgba(220,235,255,.42);
-  --side-rim-c:rgba(255,255,255,.08);
   --side-glow:rgba(48,178,143,.12);
-  --side-warm:rgba(220,235,255,.10);
 }
 
 body[data-page="announcements"]{
   --side-rim-a:rgba(48,178,143,.56);
   --side-rim-b:rgba(220,235,255,.44);
   --side-glow:rgba(48,178,143,.13);
-  --side-warm:rgba(220,235,255,.12);
 }
 
 body[data-page="raffles"]{
   --side-rim-a:rgba(218,181,94,.62);
   --side-rim-b:rgba(48,178,143,.42);
   --side-glow:rgba(218,181,94,.13);
-  --side-warm:rgba(48,178,143,.10);
 }
 
 body[data-page="spotify"]{
   --side-rim-a:rgba(220,235,255,.54);
   --side-rim-b:rgba(210,147,188,.34);
   --side-glow:rgba(134,185,210,.13);
-  --side-warm:rgba(210,147,188,.10);
 }
 
 body[data-page="spotlight"]{
   --side-rim-a:rgba(222,151,177,.50);
   --side-rim-b:rgba(218,181,94,.46);
   --side-glow:rgba(222,151,177,.13);
-  --side-warm:rgba(48,178,143,.10);
-}
-
-body[data-page="announcements"] .page-hero,
-body[data-page="raffles"] .page-hero,
-body[data-page="spotify"] .page-hero,
-body[data-page="spotlight"] .page-hero{
-  border:1px solid transparent;
-  background:
-    linear-gradient(rgba(7,9,10,.16), rgba(7,9,10,.20)) padding-box,
-    linear-gradient(135deg, var(--side-rim-a), rgba(255,255,255,.08) 48%, var(--side-rim-b)) border-box;
-  box-shadow:
-    0 30px 82px rgba(0,0,0,.50),
-    0 0 0 1px rgba(255,255,255,.045) inset,
-    0 0 42px var(--side-glow);
-}
-
-body[data-page="announcements"] .hero-intro,
-body[data-page="raffles"] .hero-intro,
-body[data-page="spotify"] .hero-intro,
-body[data-page="spotlight"] .hero-intro,
-body[data-page="announcements"] .page-main .glass-card,
-body[data-page="raffles"] .page-main .glass-card,
-body[data-page="spotify"] .page-main .glass-card,
-body[data-page="spotlight"] .page-main .glass-card{
-  position:relative;
-  overflow:hidden;
-  isolation:isolate;
-  animation:none;
-  border:1px solid transparent;
-  background:
-    radial-gradient(circle at 10% 0%, var(--side-glow), transparent 36%),
-    radial-gradient(circle at 90% 12%, var(--side-warm), transparent 36%),
-    linear-gradient(155deg, var(--side-panel-strong), var(--side-panel)) padding-box,
-    linear-gradient(135deg, var(--side-rim-a), var(--side-rim-c) 44%, var(--side-rim-b)) border-box;
-  box-shadow:
-    0 24px 64px rgba(0,0,0,.45),
-    0 0 0 1px rgba(255,255,255,.045) inset,
-    inset 0 1px 0 rgba(255,255,255,.08);
-}
-
-body[data-page="announcements"] .hero-intro::before,
-body[data-page="raffles"] .hero-intro::before,
-body[data-page="spotify"] .hero-intro::before,
-body[data-page="spotlight"] .hero-intro::before,
-body[data-page="announcements"] .page-main .glass-card::before,
-body[data-page="raffles"] .page-main .glass-card::before,
-body[data-page="spotify"] .page-main .glass-card::before,
-body[data-page="spotlight"] .page-main .glass-card::before{
-  content:"";
-  position:absolute;
-  inset:1px;
-  z-index:-1;
-  border-radius:inherit;
-  pointer-events:none;
-  background:
-    linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent) top / 100% 1px no-repeat,
-    linear-gradient(180deg, rgba(255,255,255,.035), transparent 48%);
-}
-
-body[data-page="announcements"] .page-main .grid-gap,
-body[data-page="raffles"] .page-main .grid-gap,
-body[data-page="spotify"] .page-main .grid-gap,
-body[data-page="spotlight"] .page-main .grid-gap{
-  gap:clamp(22px, 3vw, 34px);
-}
-
-body[data-page="announcements"] .glass-pad,
-body[data-page="raffles"] .glass-pad,
-body[data-page="spotify"] .glass-pad,
-body[data-page="spotlight"] .glass-pad{
-  padding:clamp(20px, 2.8vw, 30px);
 }
 
 body[data-page="announcements"] .kicker,

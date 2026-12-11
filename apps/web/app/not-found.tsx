@@ -33,7 +33,7 @@ export default function NotFound() {
             <h1 className="display-title" id="not-found-heading">
               Page not found
             </h1>
-            <p className="lede">We couldn&apos;t find this page.</p>
+            <p className="lede">Check the address or return to Home.</p>
             <div className="hero-cta-row">
               <Link className="hero-cta hero-cta--primary" href="/">
                 Return Home

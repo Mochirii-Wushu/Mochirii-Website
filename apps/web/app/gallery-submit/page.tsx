@@ -47,7 +47,7 @@ export default function GallerySubmitPage() {
         imageAlt="Gallery upload banner artwork"
         kicker="Gallery Upload"
         title="Submit Image"
-        intro={<p className="lede">Verified active members can send images into a private pending queue. Nothing submitted here appears in the public Gallery until Moderator approval.</p>}
+        intro={<p className="lede">Verified active members can submit images for private review. A moderator must approve an image before it appears in the public Gallery.</p>}
       />
       <main className="page-main" id="main">
         <div className="container">

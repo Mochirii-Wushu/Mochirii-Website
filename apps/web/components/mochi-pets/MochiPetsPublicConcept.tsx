@@ -20,7 +20,7 @@ export function MochiPetsPublicConcept() {
           </div>
           <h1 id="mochi-pets-title">Mochi Pets</h1>
           <p>
-            A shared 3D guild home beyond the Jianghu, bringing Mōchirīī members together with a Mochi companion of their own across iPhone and desktop.
+            Mochi Pets is a concept for a shared 3D guild space where Mōchirīī members can meet and raise Mochi companions on iPhone and desktop.
           </p>
         </div>
       </header>

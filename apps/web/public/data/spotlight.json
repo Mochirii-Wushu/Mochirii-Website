@@ -9,23 +9,21 @@
     "title": "This Month's Spotlight",
     "date": "2026-08-01",
     "tag": "Appreciation",
-    "intro": "Beginning on the first day of each month, one active Mōchirīī website member is selected at random for our guild Spotlight.",
+    "intro": "Each month, the Spotlight recognizes one randomly selected active website member.",
     "badges": [
       "Monthly Spotlight",
       "Mōchirīī Member",
-      "Lantern Glow"
+      "Random selection"
     ],
     "body": [
-      "This month we lift a lantern for {{winnerName}} & celebrate their place in Mōchirīī.",
-      "Our guild is shaped by every member who joins us along the cultivation road.",
-      "May this Spotlight be a warm reminder that each name gathered beneath our lanterns belongs to the story we share."
+      "This month’s selected member is {{winnerName}}."
     ],
-    "conclusion": "Thank you for being part of Mōchirīī & helping our shared journey continue.",
+    "conclusion": "Thank you for taking part in the guild.",
     "highlights": [
       "One Member Each Month",
       "Selected From Active Website Members",
       "Chosen at Random",
-      "Celebrated Together"
+      "Guild recognition"
     ]
   }
 }

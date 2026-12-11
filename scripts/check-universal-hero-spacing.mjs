@@ -5,6 +5,7 @@ const cssPath = "apps/web/app/styles/*.css";
 const css = readAppCss().replace(/\r\n/g, "\n");
 const homePagePath = "apps/web/app/page.tsx";
 const homePage = readFileSync(homePagePath, "utf8").replace(/\r\n/g, "\n");
+const sharedHero = readFileSync("apps/web/components/public-pages/common.tsx", "utf8");
 
 function fail(message) {
   console.error(message);
@@ -19,17 +20,17 @@ assertIncludes("Shared hero shell padding token", "--hero-shell-pad-top:");
 assertIncludes("Shared hero image aspect token", "--hero-image-aspect:3 / 2;");
 assertIncludes("Shared hero frame width token", "--hero-frame-max-width:var(--container);");
 assertIncludes("Shared hero image gap token", "--hero-image-to-card-gap:");
-assertIncludes("Shared hero bottom gap token", "--hero-stack-bottom-gap:");
 assertIncludes("Shared hero shell padding", ".page-hero-shell{position:relative; z-index:10; padding-top:var(--hero-shell-pad-top);}");
 assertIncludes("Shared hero frame width", ".page-hero-shell > .container{max-width:var(--hero-frame-max-width);}");
 assertIncludes("Shared hero aspect ratio", "aspect-ratio:var(--hero-image-aspect);");
 assertIncludes("Shared hero radius", "border-radius:var(--hero-image-radius);");
 assertIncludes("Shared hero image fit", "object-fit:contain;");
 assertIncludes("Shared hero image position", "object-position:center;");
-assertIncludes("Shared hero card gap", ".hero-overlap{margin-top:var(--hero-image-to-card-gap); padding-bottom:var(--hero-stack-bottom-gap);}");
-assertIncludes("Home intro and seal row", ".home-hero-row{");
-assertIncludes("Home slim seal column", "grid-template-columns:minmax(0, 1fr) clamp(220px, 24vw, 320px);");
-assertIncludes("Home mobile/tablet seal stack", "@media (max-width:820px){\n  .home-hero-row{");
+assertIncludes("Shared responsive hero layout", ".page-hero-layout{");
+assertIncludes("Shared hero image/copy gap", "gap:var(--hero-image-to-card-gap);");
+assertIncludes("Shared narrow hero layout", ".page-hero-layout{grid-template-columns:minmax(0,1fr);}");
+if (!/\.home-masthead\s*\{/.test(css)) fail("Home hero layout is missing.");
+if (!/\.home-landscape\s*\{/.test(css)) fail("Home landscape crop is missing.");
 assertIncludes("Surface hero shell token", "--surface-hero-shell:var(--bg-1);");
 assertIncludes("Surface primary card token", "--surface-primary-card:var(--bg-0);");
 assertIncludes("Surface quiet card token", "--surface-quiet-card:var(--bg-2);");
@@ -96,7 +97,6 @@ const bannedHeroShellSpacing = new Set([
 const bannedPageHeroTokens = new Set([
   "--hero-frame-max-width",
   "--hero-image-to-card-gap",
-  "--hero-stack-bottom-gap",
 ]);
 
 function declarations(body) {
@@ -117,29 +117,42 @@ function declarations(body) {
 
 for (const match of css.matchAll(/--hero-image-to-card-gap\s*:\s*([^;]+);/g)) {
   const value = match[1].trim();
-  if (value.includes("-")) {
+  if (/(?:^|[,(]\s*)-\d/u.test(value)) {
     fail(`Negative hero image/card spacing is not allowed: --hero-image-to-card-gap:${value};`);
   }
 }
 
-if (!/<div className="container hero-overlap">\s*<div className="home-hero-row">/.test(homePage)) {
-  fail(`Home guild seal row must live directly inside the hero-overlap container in ${homePagePath}.`);
+function assertInOrder(label, source, markers) {
+  let previous = -1;
+  for (const marker of markers) {
+    const index = source.indexOf(marker, previous + 1);
+    if (index === -1) {
+      fail(`${label}: missing or out-of-order ${marker}.`);
+      return;
+    }
+    previous = index;
+  }
 }
 
-const homeHeroStart = homePage.indexOf('<section className="page-hero');
-const homeOverlapStart = homePage.indexOf('<div className="container hero-overlap">');
-const homeHeaderEnd = homePage.indexOf("</header>", homeOverlapStart);
-if (homeHeroStart === -1 || homeOverlapStart === -1 || homeOverlapStart < homeHeroStart) {
-  fail(`Home hero image section must appear before the hero-overlap row in ${homePagePath}.`);
-} else {
-  const homeImageFrame = homePage.slice(homeHeroStart, homeOverlapStart);
-  if (homeImageFrame.includes("home-guild-seal")) {
-    fail(`Home guild seal must not be inside the page-hero image frame in ${homePagePath}.`);
-  }
-  if (homeHeaderEnd === -1 || !homePage.slice(homeOverlapStart, homeHeaderEnd).includes('className="home-guild-seal"')) {
-    fail(`Home guild seal must remain inside the hero-overlap row in ${homePagePath}.`);
-  }
-}
+assertInOrder("Shared hero title and art", sharedHero, [
+  'className="container page-hero-layout"',
+  "page-hero-intro",
+  "<h1",
+  'className="page-hero"',
+  'className="page-hero__img"',
+]);
+assertInOrder(homePagePath, homePage, [
+  'className="home-masthead"',
+  'id="homeHeading"',
+  'id="heroDescriptor"',
+  "Joining Guide",
+  'className="home-landscape"',
+  'id="homeUpdatesHeading"',
+  'id="homeGuideHeading"',
+  'id="homeSpotlightHeading"',
+  'id="homeGalleryHeading"',
+  'className="home-section home-guild-seal"',
+]);
 
 for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   const selector = match[1].trim();

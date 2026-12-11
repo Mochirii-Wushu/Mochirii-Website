@@ -3,7 +3,7 @@
     "bulletinIntro": "Check the next event, current raffle & latest announcement.",
     "doorsIntro": "Use these pages to join the guild, review ranks, find leaders & read the rules.",
     "spotlightIntro": "Each month, members recognize one person for a specific contribution.",
-    "galleryIntro": "Recent screenshots from combat, exploration, events & member gatherings."
+    "galleryIntro": "Member screenshots from combat, exploration, and guild events."
   },
   "celebrationSplash": {
     "enabled": false,
@@ -17,8 +17,7 @@
     "image": "./assets/img/hero/hero.webp",
     "atmosphereImage": "",
     "descriptor": [
-      "Mōchirīī is an Asia Pacific guild for casual Where Winds Meet players. We organize teams, events, raffles, guides & member projects.",
-      "Discord handles onboarding & event planning. The website keeps guild rules, ranks, leaders, updates, screenshots, social posts & forums in one place."
+      "We run events for casual Where Winds Meet players in Asia Pacific."
     ],
     "badges": [
       "Cross-Platform",
@@ -68,14 +67,14 @@
   "tiles": [
     {
       "label": "Join Mōchirīī",
-      "title": "Read the joining steps & open the guild Discord.",
+      "title": "Follow the joining steps and open Discord.",
       "image": "./assets/img/tiles/join.webp",
       "alt": "Join Mōchirīī tile artwork",
       "href": "./join.html"
     },
     {
       "label": "Guild Ranks",
-      "title": "See each rank & how recognition works.",
+      "title": "See the ranks and how members earn them.",
       "image": "./assets/img/tiles/ranks.webp",
       "alt": "Guild ranks and progression tile artwork",
       "href": "./ranks.html"
@@ -89,7 +88,7 @@
     },
     {
       "label": "Guild Tome",
-      "title": "Read the rules for conduct, events & recognition.",
+      "title": "Read the rules for conduct, events, and recognition.",
       "image": "./assets/img/tiles/tome.webp",
       "alt": "Guild tome and values tile artwork",
       "href": "./tome.html"
@@ -98,8 +97,8 @@
   "spotlight": {
     "tag": "Current Spotlight",
     "title": "Member Spotlight",
-    "summary": "Selected from active website members for this month’s guild Spotlight.",
-    "fallbackIntro": "Each month, one active website member is selected for the guild Spotlight.",
+    "summary": "This member was selected from active website members.",
+    "fallbackIntro": "One active website member is selected each month.",
     "recognitions": [
       {
         "monthKey": "2026-08-01",

@@ -99,28 +99,28 @@
 
   "rhythm": {
     "title": "Participation",
-    "description": "Rhythm is our pace: enough structure to meet & grow, enough ease to keep play restful.",
+    "description": "Check event notices, keep commitments, and tell organizers when plans change.",
     "image": "./assets/img/tome/rituals.webp",
-    "captionTitle": "A gentle pace",
-    "caption": "Mōchirīī favors patient participation & leaves room for real life.",
+    "captionTitle": "Participation guidelines",
+    "caption": "Join when you can and notify the organizer if you need to cancel.",
     "pills": ["Gather", "Practice", "Rest"],
-    "note": "Post plans early, communicate changes plainly & keep the pace in reach.",
+    "note": "Post plans in advance and tell participants about changes.",
     "items": [
       {
         "title": "Hall Runs",
-        "description": "Posted with time zones, goals & RSVP notes when planning is needed; parties form with light role notes & clear start times."
+        "description": "Event notices list the start time, time zone, goals, and any RSVP or party roles."
       },
       {
         "title": "Raffles",
-        "description": "A thank-you for presence & spirit; the current raffle status stays public & clearly labeled."
+        "description": "The raffle page lists the current drawing status, rules, and results."
       },
       {
         "title": "Notices",
-        "description": "Patch notes that affect builds & guild decisions are shared with enough lead time to plan."
+        "description": "Check notices for patch changes that affect builds or guild activities."
       },
       {
-        "title": "Quiet Time",
-        "description": "Roam, farm, craft, or chat while staying connected to the guild at a pace that leaves room for real life."
+        "title": "Casual play",
+        "description": "Members can roam, farm, craft, or chat outside scheduled events."
       }
     ]
   },

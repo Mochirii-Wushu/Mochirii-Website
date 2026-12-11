@@ -13,9 +13,8 @@ const expected = {
   gatheringTitle: "Monthly Guild Gathering",
   gatheringDescription: "A monthly gathering where every member can discuss anything they'd like with the guild.",
   footer: "Mōchirīī is an Asia Pacific Where Winds Meet guild for casual players, guild events, and member projects.",
-  heroIntro: "Mōchirīī is an Asia Pacific guild for casual Where Winds Meet players. We organize teams, events, raffles, guides & member projects.",
-  heroFollowup: "Discord handles onboarding & event planning. The website keeps guild rules, ranks, leaders, updates, screenshots, social posts & forums in one place.",
-  join: "There is room in the guild for pretty Wanderers. We gather in Asia Pacific & players farther away are welcome when the ping works for them.",
+  heroIntro: "We run events for casual Where Winds Meet players in Asia Pacific.",
+  join: "We are a casual Asia Pacific guild. Players in other regions can join if UTC+8 event times and connection latency work for them.",
   displayTimezone: "UTC+8",
   brandSubtitle: "Asia Pacific Guild",
 };
@@ -77,14 +76,14 @@ const recruitment = readJson("apps/web/public/data/recruitment.json");
 const twills = readJson("apps/web/public/data/twills.json");
 
 assert(home.hero?.descriptor?.[0] === expected.heroIntro, "home.hero.descriptor[0] must match the approved APAC introduction.");
-assert(home.hero?.descriptor?.[1] === expected.heroFollowup, "home.hero.descriptor[1] must match the approved Home introduction.");
+assert(home.hero?.descriptor?.length === 1, "The Home introduction must remain one sentence.");
 assertJsonEqual("Home hero badges", home.hero?.badges, ["Cross-Platform", "Casual Play", "UTC+8 Events"]);
 assert(home.copy?.spotlightIntro === expected.spotlight, "home Spotlight text must match the approved copy.");
 assertJsonEqual("Home section introductions", home.copy, {
   bulletinIntro: "Check the next event, current raffle & latest announcement.",
   doorsIntro: "Use these pages to join the guild, review ranks, find leaders & read the rules.",
   spotlightIntro: expected.spotlight,
-  galleryIntro: "Recent screenshots from combat, exploration, events & member gatherings.",
+  galleryIntro: "Member screenshots from combat, exploration, and guild events.",
 });
 assert(home.seal?.title === "Guild Seal", "Home seal title must be Guild Seal.");
 assert(home.seal?.imageAlt === "Mōchirīī guild seal", "Home seal alt text must identify the guild seal.");
@@ -95,10 +94,10 @@ assertJsonEqual("Home Guild Seal poem", home.seal?.verse, [
   "A seal of trust, of shared resolve, where kindred spirits grew.",
 ]);
 assertJsonEqual("Home Guild Guide cards", home.tiles?.map(({ label, title, href }) => ({ label, title, href })), [
-  { label: "Join Mōchirīī", title: "Read the joining steps & open the guild Discord.", href: "./join.html" },
-  { label: "Guild Ranks", title: "See each rank & how recognition works.", href: "./ranks.html" },
+  { label: "Join Mōchirīī", title: "Follow the joining steps and open Discord.", href: "./join.html" },
+  { label: "Guild Ranks", title: "See the ranks and how members earn them.", href: "./ranks.html" },
   { label: "Guild Leaders", title: "Find the right leader for questions or concerns.", href: "./leaders.html" },
-  { label: "Guild Tome", title: "Read the rules for conduct, events & recognition.", href: "./tome.html" },
+  { label: "Guild Tome", title: "Read the rules for conduct, events, and recognition.", href: "./tome.html" },
 ]);
 assert(home.spotlight?.tag === "Current Spotlight", "Home Spotlight tag must match the approved copy.");
 assert(["open", "limited", "paused"].includes(recruitment.meta?.status), "the canonical recruitment state must be open, limited, or paused.");
@@ -173,35 +172,28 @@ assertIncludes("Next Home", homePage, 'replace(/</g, "\\\\u003c")');
 assertCompactOccurrenceCount(
   "Next Home Guild Seal",
   homePage,
-  'className="home-guild-seal" aria-label="Guild seal"',
+  'className="home-section home-guild-seal" aria-labelledby="sealTitle"',
   1,
 );
 assertIncludes("Next Home recruitment state", homePage, "recruitmentPresentation(recruitmentData.meta.status)");
 assertIncludes("Next Home recognition", homePage, "spotlightRecognition(spotlight, winner)");
 for (const snippet of [
-  'if (state === "open") return { badge: "Recruitment Open", paused: false };',
-  'if (state === "limited") return { badge: "Limited Recruitment", paused: false };',
-  'return { badge: "Recruitment Paused", paused: true };',
-  "View Recruitment Status",
   'href="/recruitment"',
   "Join on Discord",
-  "Read the Joining Guide",
-  'alt=""',
-  'label: "Next Event"',
-  'cta: "View All Events"',
-  'label: "Raffle Status"',
+  "Joining Guide",
+  'href="/join"',
+  'href="/events"',
+  "View All Events",
   'title: "No raffle is open."',
-  'cta: "View Raffle History"',
-  'label: "Latest Announcement"',
-  'cta: "View All Announcements"',
-  "View Guild Gallery",
-]) assertIncludes("Next Home exact presentation", homePage, snippet);
+  'href="/gallery"',
+]) assertIncludes("Next Home links and raffle state", homePage, snippet);
 assertInOrder("Next Home section order", homePage, [
-  'aria-label="Guild seal"',
-  'aria-label="Guild bulletin"',
-  'aria-label="Guild guide"',
-  'aria-label="Member spotlight"',
-  'aria-label="Guild gallery"',
+  'aria-labelledby="homeHeading"',
+  'aria-labelledby="homeUpdatesHeading"',
+  'aria-labelledby="homeGuideHeading"',
+  'aria-labelledby="homeSpotlightHeading"',
+  'aria-labelledby="homeGalleryHeading"',
+  'aria-labelledby="sealTitle"',
 ]);
 
 const footerComponent = read("apps/web/components/SiteFooter.tsx");

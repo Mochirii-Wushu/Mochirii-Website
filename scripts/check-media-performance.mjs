@@ -158,9 +158,10 @@ function assertIncludes(label, text, snippet) {
 }
 
 function cssRuleBody(source, selector) {
-  const start = source.indexOf(`${selector}{`);
-  if (start < 0) return "";
-  const bodyStart = start + selector.length + 1;
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const opening = new RegExp(`${escaped}\\s*\\{`, "u").exec(source);
+  if (!opening) return "";
+  const bodyStart = opening.index + opening[0].length;
   const end = source.indexOf("}", bodyStart);
   return end < 0 ? "" : source.slice(bodyStart, end);
 }
@@ -491,17 +492,10 @@ assert(sealBlock && !sealBlock.includes("priority"), "Home guild seal must not u
 const homePriorityCount = [...homePage.matchAll(/\bpriority\b/g)].length;
 assert(homePriorityCount === 1, `Home page should have exactly one priority image, found ${homePriorityCount}.`);
 
-[
-  'import Image from "next/image";',
-  'src="/assets/bg/wuxia-bg.webp"',
-  'className="bg-photo__image"',
-  "fill",
-  'sizes="100vw"',
-  'loading="eager"',
-].forEach((snippet) => assertIncludes("responsive global background", routeShell, snippet));
-assertIncludes("responsive global background styles", tokenStyles, ".bg-photo__image{");
-assertIncludes("responsive global background styles", tokenStyles, "object-fit:cover;");
-assert(!tokenStyles.includes('background:url("/assets/bg/wuxia-bg.webp")'), "Next background must not retain the full-size CSS request.");
+assert(!routeShell.includes("bg-photo") && !routeShell.includes("/assets/bg/"),
+  "The shared route shell should leave imagery to each page instead of loading a wallpaper.");
+assert(!tokenStyles.includes("/assets/bg/"), "Shared base styles must not request a decorative wallpaper.");
+assertIncludes("shared reading background", tokenStyles, "background:var(--ink0);");
 
 assertIncludes("shared PageHero", sharedPublicComponents, "className=\"page-hero__img\"");
 assertIncludes("shared PageHero", sharedPublicComponents, "priority");

@@ -3,7 +3,7 @@ import guildScheduleData from "@/public/data/guild-schedule.json";
 import { spotlightScheduleDate } from "@/lib/guild-schedule";
 import { getCurrentSpotlightWinner } from "@/lib/supabase/spotlight";
 import { BodyPageMarker } from "../BodyPageMarker";
-import { spotlightAppreciationLines, spotlightMonthKey } from "../spotlight-content";
+import { spotlightAppreciationLines, spotlightMonthKey, spotlightWinnerName } from "../spotlight-content";
 import { SpotlightWinnerTitle } from "../SpotlightWinnerTitle";
 import { BadgeRow, formatDateUTC, MetaRow, PageHero, ProseStack, text } from "../common";
 import { record, strings } from "../page-helpers";
@@ -16,6 +16,7 @@ export async function SpotlightPage() {
   const winnerMonth = spotlightMonthKey(winner, "");
   const spotlightDate = winnerMonth || spotlightScheduleDate(guildScheduleData, spotlight.date);
   const appreciation = spotlightAppreciationLines(spotlight.body, winner);
+  const hasWinner = Boolean(spotlightWinnerName(winner));
 
   return (
     <>
@@ -47,14 +48,20 @@ export async function SpotlightPage() {
           <div className="grid-12 grid-gap">
             <section className="col-8">
               <div className="glass-card glass-card--primary glass-pad">
-                <h2 className="section-title">Appreciation</h2>
-                <ProseStack id="spotlightBody" lines={appreciation} fallback="This month's member will be announced soon." />
-                <ProseStack id="spotlightConclusion" lines={spotlight.conclusion} fallback="" />
+                <h2 className="section-title">Selected member</h2>
+                {hasWinner ? (
+                  <>
+                    <ProseStack id="spotlightBody" lines={appreciation} fallback="" />
+                    <ProseStack id="spotlightConclusion" lines={spotlight.conclusion} fallback="" />
+                  </>
+                ) : (
+                  <p className="muted" id="spotlightBody">No member has been announced for this month.</p>
+                )}
               </div>
             </section>
             <aside className="col-4">
               <div className="glass-card glass-card--soft glass-pad">
-                <h3 className="section-title section-title--sm">Highlights</h3>
+                <h2 className="section-title section-title--sm">How selection works</h2>
                 <ul id="spotlightHighlights" className="list-stack">
                   {strings(spotlight.highlights, 10).map((highlight) => (
                     <li key={highlight}>{highlight}</li>

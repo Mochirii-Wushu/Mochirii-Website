@@ -49,7 +49,7 @@ export default function LeaderDashboardPage() {
         kicker="Leader Dashboard"
         title="Gallery Moderation"
         center={false}
-        intro={<p className="lede">Review member image uploads, inspect context, and keep moderation decisions traceable.</p>}
+        intro={<p className="lede">Review member submissions to the Gallery and record your moderation decisions.</p>}
       />
       <main className="page-main" id="main">
         <div className="container">

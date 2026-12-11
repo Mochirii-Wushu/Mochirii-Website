@@ -50,7 +50,7 @@ export default function AuthPage() {
         center={false}
         intro={
           <p className="lede">
-            Sign-in connects your website account. Gallery upload access is checked separately through Discord roles or moderator-approved member verification.
+            Sign in to your website account. To upload images, verify your membership through Discord or request moderator review.
           </p>
         }
         badges={<BadgeRow items={["Discord verified", "Moderator review"]} label="Verification routes" />}

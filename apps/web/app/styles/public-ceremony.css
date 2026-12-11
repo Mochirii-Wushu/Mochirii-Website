@@ -4,100 +4,29 @@
 body[data-page="tome"],
 body[data-page="ranks"],
 body[data-page="leaders"]{
-  --ceremony-panel:rgba(8,10,12,.82);
-  --ceremony-panel-strong:rgba(9,12,14,.92);
   --ceremony-ink:rgba(248,249,241,.90);
   --ceremony-muted:rgba(230,235,224,.68);
   --ceremony-rim-a:rgba(48,178,143,.54);
   --ceremony-rim-b:rgba(218,181,94,.48);
-  --ceremony-rim-c:rgba(255,255,255,.08);
   --ceremony-glow:rgba(48,178,143,.12);
-  --ceremony-warm:rgba(218,181,94,.16);
 }
 
 body[data-page="tome"]{
   --ceremony-rim-a:rgba(48,178,143,.58);
   --ceremony-rim-b:rgba(218,181,94,.54);
   --ceremony-glow:rgba(48,178,143,.14);
-  --ceremony-warm:rgba(218,181,94,.14);
 }
 
 body[data-page="ranks"]{
   --ceremony-rim-a:rgba(218,181,94,.64);
   --ceremony-rim-b:rgba(124,171,115,.42);
   --ceremony-glow:rgba(218,181,94,.13);
-  --ceremony-warm:rgba(124,171,115,.12);
 }
 
 body[data-page="leaders"]{
   --ceremony-rim-a:rgba(48,178,143,.52);
   --ceremony-rim-b:rgba(220,235,255,.46);
   --ceremony-glow:rgba(118,178,188,.13);
-  --ceremony-warm:rgba(48,178,143,.11);
-}
-
-body[data-page="tome"] .page-hero,
-body[data-page="ranks"] .page-hero,
-body[data-page="leaders"] .page-hero{
-  border:1px solid transparent;
-  background:
-    linear-gradient(rgba(7,9,10,.16), rgba(7,9,10,.20)) padding-box,
-    linear-gradient(135deg, var(--ceremony-rim-a), rgba(255,255,255,.08) 48%, var(--ceremony-rim-b)) border-box;
-  box-shadow:
-    0 30px 84px rgba(0,0,0,.50),
-    0 0 0 1px rgba(255,255,255,.045) inset,
-    0 0 44px var(--ceremony-glow);
-}
-
-body[data-page="tome"] .hero-intro,
-body[data-page="ranks"] .hero-intro,
-body[data-page="leaders"] .hero-intro,
-body[data-page="tome"] .page-main .glass-card,
-body[data-page="ranks"] .page-main .glass-card,
-body[data-page="leaders"] .page-main .glass-card{
-  position:relative;
-  overflow:hidden;
-  isolation:isolate;
-  animation:none;
-  border:1px solid transparent;
-  background:
-    radial-gradient(circle at 12% 0%, var(--ceremony-glow), transparent 36%),
-    radial-gradient(circle at 88% 12%, var(--ceremony-warm), transparent 36%),
-    linear-gradient(155deg, var(--ceremony-panel-strong), var(--ceremony-panel)) padding-box,
-    linear-gradient(135deg, var(--ceremony-rim-a), var(--ceremony-rim-c) 44%, var(--ceremony-rim-b)) border-box;
-  box-shadow:
-    0 24px 64px rgba(0,0,0,.45),
-    0 0 0 1px rgba(255,255,255,.045) inset,
-    inset 0 1px 0 rgba(255,255,255,.08);
-}
-
-body[data-page="tome"] .hero-intro::before,
-body[data-page="ranks"] .hero-intro::before,
-body[data-page="leaders"] .hero-intro::before,
-body[data-page="tome"] .page-main .glass-card::before,
-body[data-page="ranks"] .page-main .glass-card::before,
-body[data-page="leaders"] .page-main .glass-card::before{
-  content:"";
-  position:absolute;
-  inset:1px;
-  z-index:-1;
-  border-radius:inherit;
-  pointer-events:none;
-  background:
-    linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent) top / 100% 1px no-repeat,
-    linear-gradient(180deg, rgba(255,255,255,.035), transparent 48%);
-}
-
-body[data-page="tome"] .page-main .grid-gap,
-body[data-page="ranks"] .page-main .grid-gap,
-body[data-page="leaders"] .page-main .grid-gap{
-  gap:clamp(22px, 3vw, 34px);
-}
-
-body[data-page="tome"] .glass-pad,
-body[data-page="ranks"] .glass-pad,
-body[data-page="leaders"] .glass-pad{
-  padding:clamp(20px, 2.8vw, 30px);
 }
 
 body[data-page="tome"] .kicker,

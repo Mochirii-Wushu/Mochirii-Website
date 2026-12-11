@@ -34,7 +34,7 @@ export function TomePage() {
                   id="introImage"
                   src={text(intro.image)}
                   alt="Tome artwork"
-                  title={text(intro.badge, "Values & Rhythm")}
+                  title={text(intro.badge, "Guild rules")}
                   titleElement="p"
                 />
               </aside>
@@ -52,7 +52,7 @@ export function TomePage() {
 
           {[
             { data: tenets, id: "tenets", image: "tenetsImage", alt: "Tenets artwork", grid: "tenetsGrid" },
-            { data: rhythm, id: "rhythm", image: "rhythmImage", alt: "Guild rhythm artwork", grid: "rhythmGrid" },
+            { data: rhythm, id: "rhythm", image: "rhythmImage", alt: "Guild participation artwork", grid: "rhythmGrid" },
           ].map((section) => (
             <section className="u-mt-24" key={section.id}>
               <div className="grid-12 grid-gap">

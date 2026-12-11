@@ -2,7 +2,7 @@
   "meta": {
     "kicker": "Guild calendar",
     "title": "Events",
-    "intro": "Events gather the guild around posted times, goals & RSVP notes so runs feel calm instead of rushed.",
+    "intro": "Check the schedule for guild runs, training, and gatherings. RSVP when the event asks for it.",
     "updated": "2026-10-11",
     "timezoneLabel": "UTC+8",
     "badges": ["RSVP in Discord when planning is needed"],
@@ -12,7 +12,7 @@
     }
   },
   "featured": {
-    "lead": "Featured activities show where the guild is gathering, from welcoming members to helping friends prepare for trials.",
+    "lead": "Check the event notice for the start time, requirements, and party assignments.",
     "tag": "Featured",
     "date": "2026-02-01",
     "time": "7:00 PM",
@@ -49,18 +49,18 @@
     }
   ],
   "recurring": {
-    "intro": "Recurring activities happen as schedules allow. Discord carries final timing; the site keeps the rhythm clear.",
+    "intro": "Check Discord for the final times of recurring activities.",
     "items": [
       {
-        "title": "Sect dailies, guild activities, trials, hero realms & more.",
-        "summary": "Posted windows help members gather, form teams & keep teams running smoothly."
+        "title": "Sect dailies, guild activities, trials, and hero realms",
+        "summary": "Use the published times to find other members and form a group."
       }
     ]
   },
   "participation": [
     {
       "title": "How to participate",
-      "body": "All members are welcome. RSVP in Discord or the in-game guild event when planning is needed. Showing up on time helps leaders form groups & keeps runs smooth for everyone."
+      "body": "All members are welcome. RSVP in Discord or through the in-game guild event when requested, and arrive on time so leaders can form groups."
     }
   ]
 }

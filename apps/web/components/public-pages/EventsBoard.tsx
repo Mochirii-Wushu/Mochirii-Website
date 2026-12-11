@@ -24,15 +24,15 @@ type EventItem = {
 const filters = {
   upcoming: {
     label: "Upcoming",
-    empty: "No upcoming events are posted yet. Watch Discord; the next gathering will find its hour.",
+    empty: "No upcoming events are posted. Check Discord for updates.",
   },
   past: {
     label: "Past",
-    empty: "No past events are archived yet. The hall is ready for new memories.",
+    empty: "No past events are archived.",
   },
   all: {
     label: "All",
-    empty: "No events are posted yet. Discord carries the freshest word when the hall begins to gather.",
+    empty: "No events are posted. Check Discord for updates.",
   },
 };
 

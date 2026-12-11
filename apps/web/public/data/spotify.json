@@ -1,5 +1,5 @@
 {
-  "intro": "A listening room for reading, planning, and rest between runs.",
+  "intro": "Search by title or type, or choose a tag.",
   "items": [
     {
       "title": "Guild Album - Ambient Rotation",
@@ -8,7 +8,7 @@
       "tags": ["Ambient", "Focus", "Atmosphere"],
       "embed": "https://open.spotify.com/embed/album/2GDgMnMjBf1GXVKPQUzsR7?utm_source=generator",
       "height": 352,
-      "description": "An album stream for reading, planning & coordination."
+      "description": "Ambient album for reading or planning."
     },
     {
       "title": "Guild Album - Evening Drift",
@@ -17,7 +17,7 @@
       "tags": ["Ambient", "Evening", "Calm"],
       "embed": "https://open.spotify.com/embed/album/70G9dgVWkyBweJ3kJYJm0Y?utm_source=generator",
       "height": 352,
-      "description": "An album set for winding down & guild hours."
+      "description": "Ambient album for evening listening."
     },
     {
       "title": "Guild Album - Quiet Current",
@@ -26,7 +26,7 @@
       "tags": ["Ambient", "Night", "Flow"],
       "embed": "https://open.spotify.com/embed/album/7hHtZyabiHgej67ie0Q5JZ?utm_source=generator",
       "height": 352,
-      "description": "An album for long listening & focus."
+      "description": "Ambient album for longer listening sessions."
     },
     {
       "title": "Guild Artist - Featured Rotation",
@@ -35,7 +35,7 @@
       "tags": ["Ambient", "Artist", "Discovery"],
       "embed": "https://open.spotify.com/embed/artist/4TcOznbEZBqev21LzAH4KE?utm_source=generator",
       "height": 352,
-      "description": "An artist profile for wandering through ambient sounds."
+      "description": "Artist profile with ambient tracks."
     },
     {
       "title": "Guild Artist - Quiet Explorations",
@@ -44,7 +44,7 @@
       "tags": ["Ambient", "Artist", "Minimal"],
       "embed": "https://open.spotify.com/embed/artist/3Qixo9YdP8BDSOID2uHeyl?utm_source=generator",
       "height": 352,
-      "description": "An artist catalog for slow listening & calm sessions."
+      "description": "Artist catalog featuring slow ambient tracks."
     },
     {
       "title": "Guild Artist - Soft Horizons",
@@ -53,7 +53,7 @@
       "tags": ["Ambient", "Artist", "Drift"],
       "embed": "https://open.spotify.com/embed/artist/7hmSHY9HVVQKejpGbPbo16?utm_source=generator",
       "height": 352,
-      "description": "Ambient works for long listening & low-motion evenings."
+      "description": "Artist catalog featuring long ambient pieces."
     },
     {
       "title": "Guild Artist - Still Air",
@@ -62,7 +62,7 @@
       "tags": ["Ambient", "Artist", "Stillness"],
       "embed": "https://open.spotify.com/embed/artist/4XBG26mgvzGqT09eopG4d9?utm_source=generator",
       "height": 352,
-      "description": "Sparse, slow pieces for quiet focus & mental rest."
+      "description": "Sparse arrangements at a slow tempo."
     },
     {
       "title": "Guild Track - Night Walk",
@@ -71,7 +71,7 @@
       "tags": ["Ambient", "Night", "Focus"],
       "embed": "https://open.spotify.com/embed/track/3fuyYaLhZ2RoP9eWpvfP1H?utm_source=generator",
       "height": 152,
-      "description": "A short piece for late hours & a slower tempo."
+      "description": "A short ambient track at a slow tempo."
     }
   ]
 }

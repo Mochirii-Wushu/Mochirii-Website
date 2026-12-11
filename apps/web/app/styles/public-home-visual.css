@@ -1,35 +1,98 @@
-/* =========================================================
-   HOME â€” Visual system pilot (page-scoped ornament)
-   ========================================================= */
-body[data-page="home"]{
-  --home-jade:rgba(48,178,143,.62);
-  --home-jade-soft:rgba(31,122,99,.24);
-  --home-lantern:rgba(218,181,94,.66);
-  --home-lantern-soft:rgba(200,162,75,.22);
-  --home-moon:rgba(220,232,226,.38);
-  --home-frost:rgba(142,205,196,.28);
-  --home-lotus:rgba(222,151,177,.48);
-  --home-panel:rgba(8,11,12,.82);
-  --home-panel-strong:rgba(10,13,13,.90);
-  --home-rim-a:var(--home-jade);
-  --home-rim-b:var(--home-lantern);
-  --home-stage-shadow:0 30px 90px rgba(0,0,0,.52);
+.home-masthead {
+  display: grid;
+  align-items: center;
+  gap: var(--section-gap);
+  margin-bottom: var(--section-space);
 }
 
-body[data-page="home"] .page-hero{
-  border:1px solid transparent;
-  background:
-    linear-gradient(transparent, transparent) padding-box,
-    linear-gradient(135deg, rgba(220,232,226,.36), rgba(48,178,143,.24), rgba(218,181,94,.34)) border-box;
-  box-shadow:
-    var(--home-stage-shadow),
-    0 0 0 1px rgba(255,255,255,.04),
-    inset 0 1px 0 rgba(255,255,255,.12);
+.home-intro {
+  min-width: 0;
+  padding-block: clamp(4px, 2vw, 24px);
 }
 
-body[data-page="home"] .page-hero::before,
-body[data-page="home"] .page-hero::after{
-  display:none;
+.home-intro .display-title {
+  font-size: clamp(2.25rem, 1.9rem + 4.1vw, 5rem);
+}
+
+.home-intro p,
+.home-section-header p {
+  max-width: 48ch;
+  margin: .75rem 0 0;
+  color: var(--ink-1);
+  line-height: 1.65;
+}
+
+@media (max-width:359px) {
+  .home-intro .display-title { font-size: 2rem; }
+
+  .home-intro p {
+    margin-top: .5rem;
+    font-size: .9375rem;
+    line-height: 1.45;
+  }
+
+  .home-intro .hero-cta-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-intro .hero-cta-row .hero-cta {
+    padding: 7px;
+    line-height: 1.3;
+    text-align: center;
+  }
+}
+
+.home-intro .hero-cta {
+  min-height: 46px;
+  font-size: .9rem;
+}
+
+.home-intro .home-recruitment-status {
+  color: var(--lantern);
+  font-size: .875rem;
+}
+
+.home-landscape {
+  overflow: hidden;
+  aspect-ratio: 2.15 / 1;
+  border-radius: var(--radius-media);
+  background: var(--bg-1);
+}
+
+.home-landscape img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 49%;
+}
+
+.home-section + .home-section {
+  margin-top: var(--section-space);
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--line);
+}
+
+.home-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px var(--section-gap);
+}
+
+.home-section-header .section-title {
+  margin-bottom: 0;
+}
+
+@media (min-width: 761px) {
+  .home-masthead {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  }
+
+  .home-landscape {
+    aspect-ratio: 1.9 / 1;
+  }
 }
 
 body[data-page="home"] .birthday-splash{
@@ -213,424 +276,5 @@ body[data-page="home"] .birthday-splash__firework--three{
     opacity:0;
     transform:scale(1.25);
     filter:blur(.5px);
-  }
-}
-
-body[data-page="home"] .hero-intro,
-body[data-page="home"] .home-guild-seal,
-body[data-page="home"] .page-main .glass-card{
-  position:relative;
-  box-sizing:border-box;
-  overflow:hidden;
-  isolation:isolate;
-  animation:none;
-  border:1px solid transparent;
-  background:
-    linear-gradient(90deg, rgba(48,178,143,.10), transparent 42%),
-    linear-gradient(180deg, rgba(15,18,18,.94), var(--home-panel)) padding-box,
-    linear-gradient(135deg, var(--home-rim-a), rgba(220,232,226,.16), var(--home-rim-b)) border-box;
-  box-shadow:
-    var(--home-stage-shadow),
-    inset 0 1px 0 rgba(255,255,255,.10),
-    inset 0 -1px 0 rgba(0,0,0,.36);
-}
-
-body[data-page="home"] .hero-intro::before,
-body[data-page="home"] .home-guild-seal::before,
-body[data-page="home"] .page-main .glass-card::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  background:
-    linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent) top / 100% 1px no-repeat,
-    linear-gradient(120deg, transparent 0 58%, rgba(218,181,94,.08) 66%, transparent 76%);
-}
-
-body[data-page="home"] .hero-intro{
-  --home-rim-a:var(--home-jade);
-  --home-rim-b:var(--home-lantern);
-  max-width:none;
-  padding:clamp(22px, 3vw, 34px);
-}
-
-body[data-page="home"] .hero-intro .display-title{
-  max-width:9ch;
-}
-
-body[data-page="home"] .hero-intro .prose-stack{
-  max-width:68ch;
-}
-
-body[data-page="home"] .home-guild-seal{
-  --home-rim-a:var(--home-lotus);
-  --home-rim-b:var(--home-moon);
-  width:100%;
-  justify-self:stretch;
-  align-self:stretch;
-  justify-content:center;
-  padding:clamp(16px, 2vw, 24px);
-  gap:clamp(10px, 1.6vw, 14px);
-  background:
-    linear-gradient(180deg, rgba(222,151,177,.10), transparent 44%),
-    linear-gradient(90deg, transparent, rgba(48,178,143,.08), transparent),
-    linear-gradient(180deg, rgba(16,18,18,.92), rgba(8,10,11,.84)) padding-box,
-    linear-gradient(140deg, var(--home-lotus), rgba(220,232,226,.22), var(--home-lantern)) border-box;
-}
-
-body[data-page="home"] .home-guild-seal img{
-  width:clamp(88px, 8vw, 116px);
-  filter:drop-shadow(0 12px 24px rgba(0,0,0,.46));
-}
-
-body[data-page="home"] .home-seal-title{
-  font-size:clamp(30px, 3.2vw, 40px);
-  text-shadow:0 10px 26px rgba(222,151,177,.20);
-}
-
-body[data-page="home"] .home-seal-verse{
-  max-width:30ch;
-  font-size:13px;
-  line-height:1.58;
-}
-
-body[data-page="home"] .page-main{
-  margin-top:clamp(0px, 1.4vw, 12px);
-}
-
-body[data-page="home"] .page-main > .container{
-  display:grid;
-  gap:clamp(20px, 3.4vw, 34px);
-}
-
-body[data-page="home"] .page-main .glass-card{
-  padding:clamp(20px, 3vw, 30px);
-}
-
-body[data-page="home"] .page-main .glass-card + .glass-card{
-  margin-top:0!important;
-}
-
-body[data-page="home"] .page-main section[aria-label="Guild bulletin"]{
-  --home-rim-a:var(--home-lantern);
-  --home-rim-b:var(--home-jade);
-}
-
-body[data-page="home"] .page-main section[aria-label="Guild guide"]{
-  --home-rim-a:var(--home-jade);
-  --home-rim-b:var(--home-frost);
-}
-
-body[data-page="home"] .page-main section[aria-label="Member spotlight"]{
-  --home-rim-a:var(--home-lotus);
-  --home-rim-b:var(--home-lantern);
-}
-
-body[data-page="home"] .page-main section[aria-label="Guild gallery"]{
-  --home-rim-a:var(--home-moon);
-  --home-rim-b:var(--home-frost);
-}
-
-body[data-page="home"] .badge-row > span,
-body[data-page="home"] .home-pill,
-body[data-page="home"] .home-bulletin__tag,
-body[data-page="home"] .home-door__label{
-  animation:none;
-  border:1px solid rgba(218,181,94,.38);
-  background:
-    linear-gradient(135deg, rgba(48,178,143,.18), rgba(218,181,94,.13));
-  color:rgba(255,255,255,.84);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.10),
-    0 8px 20px rgba(0,0,0,.26);
-}
-
-body[data-page="home"] .badge-row{
-  gap:10px;
-}
-
-body[data-page="home"] .hero-cta{
-  min-height:44px;
-  border-color:rgba(220,232,226,.18);
-  background:rgba(8,10,11,.68);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.08),
-    0 12px 26px rgba(0,0,0,.26);
-}
-
-body[data-page="home"] .hero-cta--primary{
-  border-color:rgba(218,181,94,.36);
-  background:
-    linear-gradient(135deg, rgba(31,122,99,.44), rgba(200,162,75,.30));
-}
-
-body[data-page="home"] .hero-cta:hover,
-body[data-page="home"] .hero-cta:focus-visible{
-  border-color:rgba(218,181,94,.58);
-  background:rgba(13,17,16,.84);
-  box-shadow:
-    0 10px 24px rgba(0,0,0,.30),
-    0 0 0 1px rgba(218,181,94,.16);
-}
-
-body[data-page="home"] .home-featured,
-body[data-page="home"] .home-spotlight,
-body[data-page="home"] .home-bulletin,
-body[data-page="home"] .home-door,
-body[data-page="home"] .home-thumb{
-  --home-card-rim:rgba(220,232,226,.14);
-  box-sizing:border-box;
-  border:1px solid transparent;
-  isolation:isolate;
-  background:
-    linear-gradient(180deg, rgba(10,13,13,.82), rgba(4,6,7,.86)) padding-box,
-    linear-gradient(135deg, var(--home-card-rim), rgba(255,255,255,.06), rgba(218,181,94,.18)) border-box;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.07),
-    0 16px 38px rgba(0,0,0,.28);
-}
-
-body[data-page="home"] .home-featured{
-  --home-card-rim:rgba(218,181,94,.46);
-  min-height:clamp(320px, 36vw, 460px);
-}
-
-body[data-page="home"] .home-spotlight{
-  --home-card-rim:rgba(222,151,177,.42);
-  min-height:clamp(300px, 34vw, 430px);
-}
-
-body[data-page="home"] .home-door{
-  --home-card-rim:rgba(48,178,143,.28);
-  min-height:clamp(260px, 28vw, 360px);
-  display:grid;
-  grid-template-rows:minmax(0, 1fr) auto;
-}
-
-body[data-page="home"] .home-thumb{
-  --home-card-rim:rgba(142,205,196,.30);
-}
-
-body[data-page="home"] .home-featured:hover,
-body[data-page="home"] .home-featured:focus-visible,
-body[data-page="home"] .home-spotlight:hover,
-body[data-page="home"] .home-spotlight:focus-within,
-body[data-page="home"] .home-spotlight:focus-visible,
-body[data-page="home"] .home-bulletin:hover,
-body[data-page="home"] .home-bulletin:focus-visible,
-body[data-page="home"] .home-door:hover,
-body[data-page="home"] .home-door:focus-visible,
-body[data-page="home"] .home-thumb:hover,
-body[data-page="home"] .home-thumb:focus-visible{
-  border-color:transparent;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.10),
-    0 18px 44px rgba(0,0,0,.34),
-    0 0 0 1px rgba(218,181,94,.18);
-}
-
-body[data-page="home"] .home-featured:hover,
-body[data-page="home"] .home-featured:focus-visible,
-body[data-page="home"] .home-spotlight:hover,
-body[data-page="home"] .home-spotlight:focus-within,
-body[data-page="home"] .home-spotlight:focus-visible,
-body[data-page="home"] .home-door:hover,
-body[data-page="home"] .home-door:focus-visible{
-  transform:translateY(-3px);
-}
-
-body[data-page="home"] .home-featured:hover img,
-body[data-page="home"] .home-featured:focus-visible img,
-body[data-page="home"] .home-spotlight:hover img,
-body[data-page="home"] .home-spotlight:focus-within img,
-body[data-page="home"] .home-spotlight:focus-visible img,
-body[data-page="home"] .home-door:hover img,
-body[data-page="home"] .home-door:focus-visible img,
-body[data-page="home"] .home-thumb:hover img,
-body[data-page="home"] .home-thumb:focus-visible img{
-  transform:scale(1.035);
-}
-
-body[data-page="home"] .home-featured:focus-visible,
-body[data-page="home"] .home-spotlight:focus-visible,
-body[data-page="home"] .home-bulletin:focus-visible,
-body[data-page="home"] .home-door:focus-visible,
-body[data-page="home"] .home-thumb:focus-visible,
-body[data-page="home"] .hero-cta:focus-visible{
-  outline:2px solid rgba(255,255,255,.70);
-  outline-offset:3px;
-}
-
-body[data-page="home"] .home-featured__scrim,
-body[data-page="home"] .home-spotlight__scrim,
-body[data-page="home"] .home-bulletin__scrim,
-body[data-page="home"] .home-door__scrim,
-body[data-page="home"] .home-thumb__scrim{
-  background:
-    linear-gradient(115deg, rgba(218,181,94,.14), transparent 38%),
-    linear-gradient(180deg, rgba(0,0,0,.06), rgba(0,0,0,.78));
-}
-
-body[data-page="home"] .home-featured__plate,
-body[data-page="home"] .home-spotlight__plate{
-  border:1px solid rgba(220,232,226,.16);
-  background:
-    linear-gradient(180deg, rgba(13,16,16,.80), rgba(5,7,8,.76));
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.08),
-    0 12px 28px rgba(0,0,0,.34);
-}
-
-body[data-page="home"] .home-spotlight__plate{
-  pointer-events:none;
-}
-
-body[data-page="home"] .home-featured__plate{
-  width:max-content;
-  max-width:calc(100% - clamp(32px, 7vw, 112px));
-  box-sizing:border-box;
-}
-
-body[data-page="home"] .home-featured__plate .home-title{
-  white-space:nowrap;
-  max-width:100%;
-  font-size:clamp(.82rem, .98vw, 1rem);
-  letter-spacing:clamp(.08em, .12vw, .14em);
-}
-
-body[data-page="home"] .section-title{
-  text-shadow:0 8px 22px rgba(0,0,0,.36);
-}
-
-body[data-page="home"] .home-featured__img,
-body[data-page="home"] .home-spotlight__img,
-body[data-page="home"] .home-bulletin__img,
-body[data-page="home"] .home-door__img,
-body[data-page="home"] .home-thumb .responsive-gallery-media__image{
-  transition:transform .32s var(--ease), filter .32s var(--ease);
-}
-
-body[data-page="home"] .home-doors{
-  gap:clamp(14px, 2.5vw, 22px);
-  align-items:stretch;
-}
-
-body[data-page="home"] .home-bulletin{
-  grid-template-columns:minmax(140px, min(34%, 230px)) minmax(0, 1fr);
-  column-gap:clamp(12px, 1.4vw, 18px);
-  align-items:stretch;
-}
-
-body[data-page="home"] .home-bulletin__media,
-body[data-page="home"] .home-bulletin__body{
-  min-width:0;
-}
-
-body[data-page="home"] .home-bulletin__media{
-  width:100%;
-  height:100%;
-  overflow:hidden;
-}
-
-body[data-page="home"] .home-bulletin__body{
-  position:relative;
-  z-index:1;
-  overflow-wrap:anywhere;
-}
-
-body[data-page="home"] .home-door:nth-child(1){
-  --home-card-rim:rgba(218,181,94,.40);
-}
-
-body[data-page="home"] .home-door:nth-child(2){
-  --home-card-rim:rgba(48,178,143,.38);
-}
-
-body[data-page="home"] .home-door:nth-child(3){
-  --home-card-rim:rgba(220,232,226,.30);
-}
-
-body[data-page="home"] .home-door:nth-child(4){
-  --home-card-rim:rgba(222,151,177,.36);
-}
-
-@media (min-width:960px){
-  body[data-page="home"] .page-main section[aria-label="Guild bulletin"]{
-    padding:clamp(22px, 3vw, 34px);
-  }
-
-  body[data-page="home"] .home-bulletins{
-    grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);
-  }
-
-  body[data-page="home"] .page-main section[aria-label="Member spotlight"],
-  body[data-page="home"] .page-main section[aria-label="Guild gallery"]{
-    width:min(100%, 1080px);
-    justify-self:center;
-  }
-}
-
-body[data-page="home"] .home-section-cta{
-  display:inline-flex;
-  margin-top:clamp(16px, 2.4vw, 24px);
-}
-
-@media (max-width:900px){
-  body[data-page="home"] .home-featured__plate .home-title{
-    white-space:normal;
-    font-size:inherit;
-  }
-
-  body[data-page="home"] .home-guild-seal{
-    max-width:none;
-  }
-}
-
-@media (max-width:640px){
-  body[data-page="home"] .hero-intro,
-  body[data-page="home"] .home-guild-seal,
-  body[data-page="home"] .page-main .glass-card{
-    box-shadow:
-      0 18px 48px rgba(0,0,0,.42),
-      inset 0 1px 0 rgba(255,255,255,.09);
-  }
-
-  body[data-page="home"] .home-guild-seal img{
-    width:clamp(96px, 31vw, 128px);
-  }
-
-  body[data-page="home"] .home-featured,
-  body[data-page="home"] .home-spotlight,
-  body[data-page="home"] .home-door{
-    min-height:240px;
-  }
-
-  body[data-page="home"] .home-bulletin{
-    grid-template-columns:1fr;
-  }
-
-  body[data-page="home"] .home-bulletin__media{
-    min-height:180px;
-  }
-}
-
-@media (prefers-reduced-motion:reduce){
-  body[data-page="home"] .page-hero__img,
-  body[data-page="home"] .home-featured__img,
-  body[data-page="home"] .home-spotlight__img,
-  body[data-page="home"] .home-bulletin__img,
-  body[data-page="home"] .home-door__img,
-  body[data-page="home"] .home-thumb .responsive-gallery-media__image{
-    transition:none;
-    transform:none;
-  }
-
-  body[data-page="home"] .home-featured:hover,
-  body[data-page="home"] .home-featured:focus-visible,
-  body[data-page="home"] .home-spotlight:hover,
-  body[data-page="home"] .home-spotlight:focus-visible,
-  body[data-page="home"] .home-door:hover,
-  body[data-page="home"] .home-door:focus-visible{
-    transform:none;
   }
 }

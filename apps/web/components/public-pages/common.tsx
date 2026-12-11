@@ -167,7 +167,7 @@ export function PageHero({
   intro,
   meta,
   badges,
-  center = true,
+  center = false,
 }: {
   page: string;
   ariaLabel: string;
@@ -183,33 +183,8 @@ export function PageHero({
 }) {
   return (
     <header className="page-hero-shell" aria-label={ariaLabel}>
-      <div className="container">
-        <section className="page-hero page-hero--tall">
-          <StaticImage
-            id={`${page}HeroImage`}
-            src={publicPath(image)}
-            alt={imageAlt}
-            className="page-hero__img"
-            width="1536"
-            height="1024"
-            priority
-            sizes="(max-width: 1232px) calc(100vw - 32px), 1200px"
-          />
-          {atmosphere ? (
-            <img
-              id={`${page}Atmosphere`}
-              src={publicPath(atmosphere)}
-              alt=""
-              className="page-hero__atmos"
-              decoding="async"
-              aria-hidden="true"
-            />
-          ) : null}
-        </section>
-      </div>
-
-      <div className="container hero-overlap">
-        <section className={`glass-card glass-card--strong glass-pad hero-intro${center ? " center-stack" : ""}`}>
+      <div className="container page-hero-layout">
+        <section className={`hero-intro page-hero-intro${center ? " center-stack" : ""}`}>
           <p className="kicker" id={`${page}Kicker`}>
             {kicker}
           </p>
@@ -221,6 +196,28 @@ export function PageHero({
           {badges}
           <p id={`${page}Error`} className="sr-only" role="status" aria-live="polite" />
         </section>
+        <div className="page-hero">
+          <StaticImage
+            id={`${page}HeroImage`}
+            src={publicPath(image)}
+            alt={imageAlt}
+            className="page-hero__img"
+            width="1536"
+            height="1024"
+            priority
+            sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 1200px) 56vw, 660px"
+          />
+          {atmosphere ? (
+            <img
+              id={`${page}Atmosphere`}
+              src={publicPath(atmosphere)}
+              alt=""
+              className="page-hero__atmos"
+              decoding="async"
+              aria-hidden="true"
+            />
+          ) : null}
+        </div>
       </div>
     </header>
   );

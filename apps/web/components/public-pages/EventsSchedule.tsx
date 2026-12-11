@@ -2,6 +2,7 @@
 
 import { type GuildScheduleData, currentOrUpcomingEvent } from "@/lib/guild-schedule";
 import { useGuildSchedule } from "@/lib/events/use-guild-schedule";
+import { eventStatusAt, parseReferenceTime } from "@/lib/events/reference-time";
 import { DISCORD_INVITE_URL } from "@/lib/public-urls";
 import { EventsBoard } from "./EventsBoard";
 import { formatDateUTC, publicPath, StaticImage, text } from "./common";
@@ -14,16 +15,17 @@ export function EventsSchedule({ referenceTime, featured, scheduleData }: {
 }) {
   const schedule = useGuildSchedule(scheduleData, referenceTime);
   const featuredEvent = currentOrUpcomingEvent(schedule.items, new Date(schedule.referenceTime));
+  const archivedFeature = !featuredEvent && eventStatusAt({ date: text(featured.date) }, parseReferenceTime(schedule.referenceTime)) === "past";
   const featuredHref = text(featuredEvent ? featuredEvent.href || DISCORD_INVITE_URL : featured.href, DISCORD_INVITE_URL);
   const featuredLinkLabel = featuredEvent && featuredHref !== DISCORD_INVITE_URL
     ? "Open details"
     : text(featured.linkLabel, "RSVP & details in Discord");
   const featuredMeta = [
-    featured.tag,
+    archivedFeature ? "Archived event" : featured.tag,
     formatDateUTC(featuredEvent?.date || featured.date),
     featuredEvent?.dayText,
     featuredEvent?.timeText || featured.time,
-    featuredEvent?.timezone || "UTC+8",
+    featuredEvent?.timezone || text(featured.timezone, "UTC+8"),
   ];
   const featuredImage = text(featuredEvent?.image || featured.image);
   const featuredTitle = text(featuredEvent?.title || featured.title);
@@ -33,15 +35,17 @@ export function EventsSchedule({ referenceTime, featured, scheduleData }: {
     <div className="grid-12 grid-gap">
       <section className="col-8">
         <div className="glass-card glass-card--primary glass-pad">
-          <h2 className="section-title">Featured Event</h2>
+          <h2 className="section-title">{archivedFeature ? "Event Archive" : "Featured Event"}</h2>
           <div className="prose-stack">
-            <p className="muted" id="featuredLead">{text(featured.lead)}</p>
+            <p className="muted" id="featuredLead">{archivedFeature || !featuredTitle ? "No current or upcoming event is posted." : text(featured.lead)}</p>
           </div>
           <div id="featuredCard" className="events-featured" aria-live="polite">
             <div className="glass-card glass-card--soft glass-pad">
-              <p className="kicker">
-                {featuredMeta.map((value) => text(value)).filter(Boolean).join(" • ")}
-              </p>
+              {featuredTitle ? (
+                <p className="kicker">
+                  {featuredMeta.map((value) => text(value)).filter(Boolean).join(" • ")}
+                </p>
+              ) : null}
               {featuredImage ? (
                 <div className="u-mt-12">
                   <StaticImage
@@ -54,16 +58,18 @@ export function EventsSchedule({ referenceTime, featured, scheduleData }: {
                   />
                 </div>
               ) : null}
-              <h3 className="section-title section-title--sm u-mt-14">{featuredTitle}</h3>
-              <p className="lede">{featuredSummary}</p>
+              {featuredTitle ? <h3 className="section-title section-title--sm u-mt-14">{featuredTitle}</h3> : null}
+              {featuredSummary ? <p className="lede">{featuredSummary}</p> : null}
               {strings(featured.bullets).length ? (
                 <ul className="list-stack">
                   {strings(featured.bullets).map((bullet) => <li key={bullet}>{bullet}</li>)}
                 </ul>
               ) : null}
-              {featuredHref ? (
+              {featuredTitle && featuredHref ? (
                 <div className="badge-row u-mt-14">
-                  <span><a {...linkProps(featuredHref)}>{featuredLinkLabel}</a></span>
+                  <span><a {...linkProps(featuredHref)}>{archivedFeature
+                      ? (featuredHref === DISCORD_INVITE_URL ? "Check Discord for event updates" : "Open details")
+                      : featuredLinkLabel}</a></span>
                 </div>
               ) : null}
             </div>

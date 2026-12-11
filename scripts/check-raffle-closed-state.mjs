@@ -236,7 +236,7 @@ assert(nextRedirects.get("/raffle/rules") === "/raffle", "Next redirects: missin
 assertIncludes("navigation", read(files.navigation), 'href: "/raffle", label: "Raffle", nav: "raffle"');
 assertIncludes("footer", read(files.footer), '{ href: "/raffle", label: "Raffle" }');
 assertIncludes("home bulletin", read(files.home), '"href": "/raffle"');
-assertIncludes("Tome raffle guidance", read(files.tome), "the current raffle status stays public & clearly labeled");
+assertIncludes("Tome raffle guidance", read(files.tome), "The raffle page lists the current drawing status, rules, and results.");
 assertIncludes("website event cards", read(files.scheduleHelper), '.filter((item) => item.id !== "monthly-raffle")');
 assertIncludes("metadata", metadataSource, 'path: "/raffle"');
 assert(!metadataSource.includes('path: "/raffle/rules"'), "metadata: duplicate top-level raffle rules route must stay absent");

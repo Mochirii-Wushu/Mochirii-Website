@@ -1,28 +1,4 @@
 /* Privacy and data-request pages share a restrained, readable public layout. */
-body[data-page="privacy"],
-body[data-page="meta-data-deletion"]{
-  --legal-rim:rgba(43,170,135,.44);
-  --legal-rim-soft:rgba(221,239,255,.24);
-  --legal-panel:rgba(8,12,14,.86);
-}
-
-body[data-page="privacy"] .page-hero,
-body[data-page="meta-data-deletion"] .page-hero{
-  border-color:var(--legal-rim);
-  box-shadow:0 30px 82px rgba(0,0,0,.48),0 0 38px rgba(43,170,135,.11);
-}
-
-body[data-page="privacy"] .hero-intro,
-body[data-page="meta-data-deletion"] .hero-intro,
-body[data-page="privacy"] .legal-page .glass-card,
-body[data-page="meta-data-deletion"] .legal-page .glass-card{
-  border:1px solid transparent;
-  background:
-    radial-gradient(circle at 8% 0%,rgba(43,170,135,.11),transparent 38%),
-    linear-gradient(155deg,var(--legal-panel),rgba(6,9,11,.78)) padding-box,
-    linear-gradient(135deg,var(--legal-rim),rgba(255,255,255,.06) 48%,var(--legal-rim-soft)) border-box;
-}
-
 .legal-page .grid-gap{gap:clamp(20px,3vw,32px);}
 .legal-page .glass-pad{padding:clamp(20px,3vw,32px);}
 .legal-page .prose-stack p,

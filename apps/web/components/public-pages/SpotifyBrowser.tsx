@@ -154,7 +154,7 @@ export function SpotifyBrowser({
     <section className="glass-card glass-card--primary glass-pad" aria-label="Spotify playlists">
       <h2 className="section-title">Collection</h2>
       <p className="muted" id="spotifyIntro">
-        {intro || "Browse and play from the embedded shelf."}
+        {intro || "Search by title or type, or choose a tag."}
       </p>
 
       <div className="spotify-toolbar" aria-label="Playlist tools">
@@ -165,7 +165,7 @@ export function SpotifyBrowser({
           <input
             id="spotifySearch"
             type="search"
-            placeholder="Type a title, mood, or tag..."
+            placeholder="Search by title or type"
             autoComplete="off"
             value={query}
             onChange={(event) => setQuery(event.target.value)}

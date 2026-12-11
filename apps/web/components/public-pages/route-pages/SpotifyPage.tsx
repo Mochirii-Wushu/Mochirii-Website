@@ -25,12 +25,12 @@ export function SpotifyPage() {
         ariaLabel="Playlists hero"
         image="./assets/img/spotify/hero.webp"
         imageAlt="Playlists banner artwork"
-        kicker="Listening room"
+        kicker="Music"
         title="Playlists"
         center={false}
         intro={
           <div className="prose-stack">
-            <p className="muted">Soft music for reading, roaming & late-night guild hours.</p>
+            <p className="muted">Browse ambient albums, artists, and tracks.</p>
           </div>
         }
       />

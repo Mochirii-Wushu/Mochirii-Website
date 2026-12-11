@@ -29,6 +29,11 @@ const profiles = {
 const chunks = ["/_next/static/chunks/1coumcuouv5-a.js", "/_next/static/chunks/2_e1g0xtmhyam.js", "/_next/static/chunks/1s804miy6ex6j.js"];
 const schedule = JSON.parse(readFileSync(new URL("../apps/web/public/data/guild-schedule.json", import.meta.url)));
 const home = JSON.parse(readFileSync(new URL("../apps/web/public/data/home.json", import.meta.url)));
+// Keep the fixture tied to the production copy while preview editorial copy changes.
+const productionSpotlight = {
+  summary: "Selected from active website members for this month’s guild Spotlight.",
+  fallbackIntro: "Each month, one active website member is selected for the guild Spotlight.",
+};
 const cover = (value) => `${value}?v=${encodeURIComponent(schedule.discordCoverVersion)}`;
 const publicSchedule = {
   timezone: schedule.timezone,
@@ -51,8 +56,8 @@ function fixture({ profileName = "candidate-slow", clock = "2026-10-09T06:00:00.
   date = "4 Nov 2026 • UTC+8", recognition = false } = {}) {
   const profile = profiles[profileName];
   const title = name ?? "Member Spotlight";
-  const summary = recognition ? home.spotlight.recognitions[0].summary : home.spotlight.summary;
-  const intro = recognition ? home.copy.spotlightIntro : home.spotlight.fallbackIntro;
+  const summary = recognition ? home.spotlight.recognitions[0].summary : productionSpotlight.summary;
+  const intro = recognition ? home.copy.spotlightIntro : productionSpotlight.fallbackIntro;
   const open = name === null ? "Open the Member Spotlight" : `Open ${name}’s Member Spotlight`;
   const spotlight = element("section", {
     className: "glass-card glass-card--primary glass-pad u-mt-24", "aria-label": "Member spotlight", children: [
@@ -153,8 +158,8 @@ for (const profileName of Object.keys(profiles)) {
       ["/_next/static/chunks/1coumcuouv5-a.js", "https://foreign.invalid/active.js"],
       ["[57153,", "[57154,"],
       ["\"Current Spotlight\"", "\"Changed tag\""],
-      [JSON.stringify(home.spotlight.fallbackIntro), JSON.stringify(home.copy.spotlightIntro)],
-      [JSON.stringify(home.spotlight.summary), JSON.stringify(home.spotlight.recognitions[0].summary)],
+      [JSON.stringify(productionSpotlight.fallbackIntro), JSON.stringify(home.copy.spotlightIntro)],
+      [JSON.stringify(productionSpotlight.summary), JSON.stringify(home.spotlight.recognitions[0].summary)],
     ];
     for (const [before, after] of mutants) assert.notEqual(normalize(change(stream, before, after)), expected, before);
     for (const name of ["", " A", "A  B", "A\nB", "A\u202eB", "\ud800", "A".repeat(121)]) {
