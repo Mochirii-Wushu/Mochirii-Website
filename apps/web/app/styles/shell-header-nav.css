@@ -319,6 +319,7 @@
 }
 
 @media (max-width:359px){
+  .header-wrap .brand-name{font-size:clamp(.75rem, 5.8vw, 1.125rem);}
   .header-wrap .brand-sub{
     position:absolute;
     width:1px;
