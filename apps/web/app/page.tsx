@@ -7,6 +7,7 @@ import "./styles/public-home-visual.css";
 import "./styles/shell-gallery-media.css";
 import "./styles/shell-lightbox.css";
 import { Fragment } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import homeData from "@/public/data/home.json";
 import galleryData from "@/public/data/gallery.json";
@@ -342,6 +343,16 @@ export default async function Home() {
       <BodyPageMarker page="home" />
       <OptionalBirthdaySplash config={homeData.celebrationSplash} />
       <main className="page-main home-main" id="main">
+        <div className="home-wallpaper" aria-hidden="true">
+          <Image
+            src="/assets/bg/wuxia-bg.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            loading="eager"
+            fetchPriority="low"
+          />
+        </div>
         <div className="container">
           <header className="home-masthead" aria-labelledby="homeHeading">
             <div className="home-intro">

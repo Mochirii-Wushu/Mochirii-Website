@@ -105,8 +105,8 @@
     },
     {
       "path": "apps/web/app/page.tsx",
-      "bytes": 17527,
-      "sha256": "4F484FFE67464680F4067A2D533A8BD5452A47F3FC0D3858C77818D7DF8EDCD4"
+      "bytes": 17829,
+      "sha256": "7CBCA2BB431EAB497E8A406886AA576182A0DCD77049640F79408C2767B68368"
     },
     {
       "path": "apps/web/app/privacy/page.tsx",
@@ -206,7 +206,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 13000,
-      "sha256": "B2DEDDC58111FAB3750388842956ABB436D8F04B5FA51C0AE6054DBA5C490935"
+      "sha256": "BE7A49AEDF72528DD92ACC16AFA5115CC0A9B1421FE7F169042301AD2060DC27"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -231,7 +231,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133123,
-      "sha256": "C8B52E0EBED9CF7C4B762857E5559DE727E351396190B9F90A3E8F3D86D9A082"
+      "sha256": "9F83CAD18DD9AA68E64A9AA55DD9E1D5B13C4B66DCC629132094E7A975388AED"
     }
   ],
   "metadataRoutes": [

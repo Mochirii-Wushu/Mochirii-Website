@@ -1,3 +1,29 @@
+.home-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.home-wallpaper img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.home-wallpaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(12 21 18 / 83%), rgb(12 21 18 / 70%) 55%, rgb(12 21 18 / 43%));
+}
+
+@media (max-width: 760px) {
+  .home-wallpaper img { object-position: 14% center; }
+  .home-wallpaper::after {
+    background: linear-gradient(rgb(12 21 18 / 76%), rgb(12 21 18 / 68%));
+  }
+}
+
 .home-masthead {
   display: grid;
   align-items: center;

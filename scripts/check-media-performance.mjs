@@ -497,6 +497,16 @@ assert(!routeShell.includes("bg-photo") && !routeShell.includes("/assets/bg/"),
 assert(!tokenStyles.includes("/assets/bg/"), "Shared base styles must not request a decorative wallpaper.");
 assertIncludes("shared reading background", tokenStyles, "background:var(--ink0);");
 
+const homeWallpaper = /<div className="home-wallpaper" aria-hidden="true">\s*(<Image\s[^>]+\/>)\s*<\/div>/u.exec(homePage)?.[1] ?? "";
+[
+  'src="/assets/bg/wuxia-bg.webp"',
+  'alt=""',
+  "fill",
+  'sizes="100vw"',
+  'loading="eager"',
+  'fetchPriority="low"',
+].forEach((snippet) => assertIncludes("Home wallpaper", homeWallpaper, snippet));
+
 assertIncludes("shared PageHero", sharedPublicComponents, "className=\"page-hero__img\"");
 assertIncludes("shared PageHero", sharedPublicComponents, "priority");
 assertIncludes("shared image LCP hint", sharedPublicComponents, "resolvedFetchPriority");
