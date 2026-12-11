@@ -23,9 +23,11 @@ const placementLabels: Record<OfficialGuildProfilesProps["placement"], string> =
 function OfficialGuildProfileLink({
   profile,
   onNavigate,
+  hideAccountLabel,
 }: {
   profile: OfficialGuildProfile;
   onNavigate?: () => void;
+  hideAccountLabel: boolean;
 }) {
   return (
     <a
@@ -54,7 +56,7 @@ function OfficialGuildProfileLink({
         ) : (
           <span className="official-profile-platform">{profile.label}</span>
         )}
-        <span className="official-profile-account">{profile.accountLabel}</span>
+        <span className={hideAccountLabel ? "sr-only" : "official-profile-account"}>{profile.accountLabel}</span>
       </span>
       <span className="official-profile-external" aria-hidden="true">↗</span>
       <span className="sr-only"> external profile</span>
@@ -80,7 +82,11 @@ export function OfficialGuildProfiles({ placement, onNavigate }: OfficialGuildPr
       <ul className="official-profile-list">
         {profiles.map((profile) => (
           <li key={profile.id}>
-            <OfficialGuildProfileLink profile={profile} onNavigate={onNavigate} />
+            <OfficialGuildProfileLink
+              profile={profile}
+              onNavigate={onNavigate}
+              hideAccountLabel={placement === "footer"}
+            />
           </li>
         ))}
       </ul>

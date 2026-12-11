@@ -102,7 +102,7 @@ assertIncludes("SiteHeader official profiles", header, 'placement="header"');
 assertIncludes("SiteHeader mobile official profiles", header, 'placement="mobile"');
 assertIncludes("SiteHeader mobile social profile label", header, "Official Social Profiles");
 assertIncludes("SiteHeader account controls", header, `aria-controls="nav-menu-account"`);
-assertIncludes("SiteHeader account controls", header, `aria-haspopup="true"`);
+assertNotIncludes("SiteHeader uses disclosure navigation buttons", header, "aria-haspopup");
 assertIncludes("SiteHeader account controls", header, `aria-expanded={openGroup === "account"}`);
 assertIncludes("SiteHeader moderator auth marker", headerNavigation, `"data-auth-moderator"`);
 assertIncludes("SiteHeader spinner viewer auth marker", headerNavigation, `"data-auth-spinner-viewer"`);
@@ -120,6 +120,11 @@ assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavL
 
 assertIncludes("Mochirii Shop destination", navSource, 'href: "https://shop.mochirii.com"');
 assertIncludes("Mochirii Shop public nav", publicUtilityLinks, "shopLink,");
+assertIncludes("Mochirii Shop opens the mobile link list", header, [
+  '          <nav className="mobile-nav" aria-label="Primary mobile">',
+  '            <SiteNavLink className="nav-link" item={shopLink} onClick={() => closeMobile()} />',
+].join("\n"));
+assertIncludes("Mobile Visit excludes the promoted Shop link", header, "publicUtilityLinks.filter((item) => item.nav !== shopLink.nav)");
 assertIncludes("Mochirii Shop footer Updates column", between(footer, "const updateLinks", "function FooterColumn"), "shopLink,");
 assertCount("Mochirii Cosmetics email", footer, 'href="mailto:support@mochirii.com"', 1);
 assertCount("Mochirii Cosmetics phone", footer, 'href="tel:+15032727295"', 1);

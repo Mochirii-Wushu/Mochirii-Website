@@ -103,14 +103,19 @@
   font-size:13px;
   padding:8px 10px;
   border-radius:999px;
-  border:1px solid rgba(221,239,255,.08);
-  background:rgba(7,10,13,.18);
+  border:1px solid transparent;
+  background:transparent;
   cursor:pointer;
   position:relative;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
-  transition:background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
+  transition:color .2s var(--ease), border-color .2s var(--ease);
 }
-.nav-link::after{
+.nav-link[data-nav="shop"]{
+  justify-content:center;
+  border-color:rgba(214,176,88,.46);
+  color:var(--ink-0);
+}
+.nav-link[data-nav="shop"]:hover{border-color:rgba(214,176,88,.72);}
+.nav-link:not([data-nav="shop"])::after{
   content:"";
   position:absolute;
   left:14px;
@@ -125,14 +130,8 @@
 }
 .nav-link:hover{
   color:var(--ink-0);
-  background:rgba(221,239,255,.065);
-  border-color:rgba(221,239,255,.18);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.055),
-    0 8px 22px rgba(0,0,0,.16);
-  transform:translateY(-.5px);
 }
-.nav-link:hover::after,
+.nav-link:not([data-nav="shop"]):hover::after,
 .nav-group[data-open="true"] .nav-trigger::after,
 .nav-group:has(.nav-item.is-active) .nav-trigger::after,
 .nav-link[aria-current="page"]::after{
@@ -143,13 +142,6 @@
 .nav-group:has(.nav-item.is-active) .nav-trigger,
 .nav-link[aria-current="page"]{
   color:var(--ink-0);
-  border-color:rgba(214,176,88,.34);
-  background:
-    radial-gradient(circle at 50% 0%, rgba(221,239,255,.10), transparent 54%),
-    linear-gradient(90deg, rgba(43,170,135,.26), rgba(214,176,88,.16));
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.07),
-    0 10px 26px rgba(0,0,0,.18);
 }
 
 .nav-group{position:relative; display:inline-flex; align-items:center;}

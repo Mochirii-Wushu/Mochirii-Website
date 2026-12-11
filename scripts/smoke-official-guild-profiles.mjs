@@ -210,11 +210,10 @@ async function verifyDesktopHeader(page) {
   const firstProfile = profiles.locator('[data-official-profile="facebook-page"]');
   await firstProfile.focus();
   assert(await firstProfile.evaluate((element) => element === document.activeElement), "desktop profile link could not receive focus");
-  await trigger.focus();
   await page.keyboard.press("Escape");
   await waitForAttribute(trigger, "aria-expanded", "false");
   assert(await menu.isHidden(), "desktop Guild menu did not close with Escape");
-  assert(await trigger.evaluate((element) => element === document.activeElement), "desktop Guild trigger did not retain focus after Escape");
+  assert(await trigger.evaluate((element) => element === document.activeElement), "desktop Guild trigger did not regain focus after Escape");
 }
 
 async function verifyMobileMenu(page) {
@@ -230,6 +229,18 @@ async function verifyMobileMenu(page) {
   await dialog.waitFor({ state: "visible" });
   const closeButton = dialog.getByRole("button", { name: "Close menu", exact: true });
   await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Close menu");
+
+  const shop = dialog.getByRole("link", { name: "Mochirii Shop", exact: true });
+  assert(await shop.count() === 1 && await shop.isVisible(), "mobile Shop must appear once");
+  assert(await shop.getAttribute("href") === "https://shop.mochirii.com", "mobile Shop destination drifted");
+  assert(await shop.evaluate((link) => link === link.closest("nav")?.firstElementChild), "mobile Shop must precede the navigation groups");
+  await page.keyboard.press("Tab");
+  if (await shop.evaluate((link) => link.closest("nav") === document.activeElement)) {
+    // Some browsers give the scrollable navigation its own keyboard stop.
+    await page.keyboard.press("Tab");
+  }
+  assert(await shop.evaluate((link) => link === document.activeElement), "mobile Shop must be the first link reached after closing controls");
+  await assertElementInsideViewport(page, shop, "mobile Shop");
 
   const profiles = dialog.locator('[data-official-profiles="mobile"]');
   await profiles.scrollIntoViewIfNeeded();
@@ -328,6 +339,10 @@ async function verifyProfileSection(section, expectedProfiles, label) {
     const box = await link.boundingBox();
     assert(box && box.width >= 44 && box.height >= 44, `${label} ${profile.name} is smaller than 44 by 44 CSS pixels`);
     await assertElementInsideViewport(link.page(), link, `${label} ${profile.name}`);
+
+    const accountClass = label.startsWith("footer") ? "sr-only" : "official-profile-account";
+    const account = link.locator(".official-profile-copy > span:last-child");
+    assert(await account.evaluate((element, name) => element.classList.contains(name), accountClass), `${label} ${profile.name} account label presentation drifted`);
 
     const textClips = await link.evaluate((element) => [...element.querySelectorAll(".official-profile-platform,.official-profile-account")].some((child) => {
       const style = getComputedStyle(child);

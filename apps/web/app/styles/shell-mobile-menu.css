@@ -133,6 +133,8 @@
   gap:12px;
 }
 
+.mobile-nav > [data-nav="shop"]{margin-inline:6px;}
+
 .mobile-group{
   padding:10px;
   border-radius:20px;
@@ -156,6 +158,7 @@
 .mobile-link{
   display:flex;
   align-items:center;
+  overflow-wrap:anywhere;
   min-height:46px;
   box-sizing:border-box;
   text-decoration:none;

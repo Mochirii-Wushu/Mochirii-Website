@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import { DISCORD_INVITE_URL } from "@/lib/public-urls";
-import { accountWorkflowLinks, navGroups, publicUtilityLinks } from "@/lib/site-navigation";
+import { accountWorkflowLinks, navGroups, publicUtilityLinks, shopLink } from "@/lib/site-navigation";
 import {
   useEffect,
   useRef,
@@ -61,7 +61,13 @@ export function SiteHeader({
     };
 
     const handleEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setOpenGroup(null);
+      if (event.key !== "Escape") return;
+
+      const expanded = headerRef.current?.querySelector('[data-dropdown][data-open="true"]');
+      if (expanded?.contains(document.activeElement)) {
+        expanded.querySelector<HTMLButtonElement>("[data-dropdown-btn]")?.focus({ preventScroll: true });
+      }
+      setOpenGroup(null);
     };
 
     document.addEventListener("click", closeDropdowns);
@@ -135,7 +141,6 @@ export function SiteHeader({
                   className="nav-link nav-trigger"
                   type="button"
                   data-dropdown-btn
-                  aria-haspopup="true"
                   aria-expanded={isOpen}
                   aria-controls={`nav-menu-${group.id}`}
                   onClick={(event) => {
@@ -186,7 +191,7 @@ export function SiteHeader({
 
           {publicUtilityLinks.filter((item) => !item.auth).map((item) => (
             <SiteNavLink
-              className={`nav-link${item.auth ? " nav-auth-link" : ""}`}
+              className="nav-link"
               item={item}
               activeKey={activeKey}
               key={item.nav}
@@ -205,7 +210,6 @@ export function SiteHeader({
                   className="nav-link nav-trigger"
                   type="button"
                   data-dropdown-btn
-                  aria-haspopup="true"
                   aria-expanded={openGroup === "account"}
                   aria-controls="nav-menu-account"
                   onClick={(event) => {
@@ -360,6 +364,7 @@ export function SiteHeader({
           </div>
 
           <nav className="mobile-nav" aria-label="Primary mobile">
+            <SiteNavLink className="nav-link" item={shopLink} onClick={() => closeMobile()} />
             {navGroups.map((group) => (
               <div className="mobile-group" key={group.id}>
                 <div className="mobile-group-title">{group.label}</div>
@@ -384,7 +389,7 @@ export function SiteHeader({
 
             <div className="mobile-group">
               <div className="mobile-group-title">Visit</div>
-              {publicUtilityLinks.map((item) => (
+              {publicUtilityLinks.filter((item) => item.nav !== shopLink.nav).map((item) => (
                 <SiteNavLink
                   className="mobile-link"
                   item={item}
