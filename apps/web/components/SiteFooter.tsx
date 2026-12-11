@@ -138,7 +138,20 @@ export function SiteFooter({
         <section className="footer-business" aria-labelledby="footer-business-heading">
           <div>
             <h2 id="footer-business-heading">Mochirii Cosmetics</h2>
-            <a className="footer-link" href={shopLink.href}>{shopLink.label}</a>
+            <div className="footer-actions">
+              <a className="footer-link" href={shopLink.href}>{shopLink.label}</a>
+              <a
+                className="footer-link"
+                href="https://mochirii.glossgenius.com/book"
+                aria-describedby="footer-appointments-note"
+                referrerPolicy="no-referrer"
+              >
+                Mochirii Appointments
+              </a>
+            </div>
+            <p className="footer-desc" id="footer-appointments-note">
+              Opens the hosted appointment page. No appointments are currently available.
+            </p>
           </div>
           <address className="footer-business-details">
             <div className="footer-business-links">
