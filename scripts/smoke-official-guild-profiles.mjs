@@ -58,8 +58,6 @@ const footerLegalLinks = [
   { name: "Data Deletion", href: "/meta-data-deletion" },
 ];
 const footerBusinessLinks = [
-  { name: "Mochirii Shop", href: "https://shop.mochirii.com" },
-  { name: "Mochirii Appointments", href: "https://mochirii.glossgenius.com/book" },
   { name: "support@mochirii.com", href: "mailto:support@mochirii.com" },
   { name: "(503) 272-7295", href: "tel:+15032727295" },
 ];
@@ -274,13 +272,9 @@ async function verifyFooter(page) {
   const mailing = (await business.locator("address").innerText()).replace(/\s+/gu, " ");
   assert(mailing.includes("Business mailing address Mochirii LLC 5441 S Macadam Ave, Ste N, Portland, OR 97239, US"), "footer business mailing address drifted");
   await verifyFooterLinks(page, business, footerBusinessLinks);
-  const appointments = business.getByRole("link", { name: "Mochirii Appointments", exact: true });
-  const status = business.locator("#footer-appointments-note");
-  assert(await page.getByRole("link", { name: "Mochirii Appointments", exact: true }).count() === 1, "appointments link must appear once");
-  assert(await status.isVisible(), "appointments availability note is hidden");
-  assert(await appointments.getAttribute("aria-describedby") === await status.getAttribute("id"), "appointments link loses its accessibility description");
-  assert(await appointments.getAttribute("referrerpolicy") === "no-referrer", "appointments link must not send the originating URL");
-  assert((await status.innerText()).trim() === "Opens the hosted appointment page. No appointments are currently available.", "appointments availability note drifted");
+  assert(await business.evaluate((section) => section.previousElementSibling?.classList.contains("footer-actions")), "business contact must immediately follow the guild buttons");
+  assert(await footer.getByRole("link", { name: "Mochirii Shop", exact: true }).count() === 0, "Shop must stay in the header");
+  assert(await page.getByRole("link", { name: "Mochirii Appointments", exact: true }).count() === 0, "Appointments must be absent from the site");
 
   const legal = footer.getByRole("navigation", { name: "Privacy and data deletion", exact: true });
   assert(await legal.count() === 1, "footer policy navigation is missing or duplicated");

@@ -120,7 +120,7 @@ assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavL
 
 assertIncludes("Mochirii Shop destination", navSource, 'href: "https://shop.mochirii.com"');
 assertIncludes("Mochirii Shop public nav", publicUtilityLinks, "shopLink,");
-assertIncludes("Mochirii Shop footer", footer, 'href={shopLink.href}>{shopLink.label}</a>');
+assertNotIncludes("Mochirii Shop belongs in the header", footer, "shopLink");
 assertCount("Mochirii Cosmetics email", footer, 'href="mailto:support@mochirii.com"', 1);
 assertCount("Mochirii Cosmetics phone", footer, 'href="tel:+15032727295"', 1);
 assertIncludes("Mochirii Cosmetics address label", footer, "Business mailing address");

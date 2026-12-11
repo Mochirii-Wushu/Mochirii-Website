@@ -5,7 +5,7 @@ import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import type { HeaderAuthState } from "@/components/site-header/header-navigation";
 import { SpinnerViewerNavLink } from "@/components/site-header/spinner-viewer-nav-link";
 import { DISCORD_INVITE_URL, FORUMS_HOST, SOCIAL_HOST } from "@/lib/public-urls";
-import { accountWorkflowLinks, shopLink } from "@/lib/site-navigation";
+import { accountWorkflowLinks } from "@/lib/site-navigation";
 
 type FooterLink = {
   href: string;
@@ -115,6 +115,25 @@ export function SiteFooter({
                   View Recruitment
                 </Link>
               </div>
+
+              <section className="footer-business" aria-labelledby="footer-business-heading">
+                <h2 id="footer-business-heading">Mochirii Cosmetics</h2>
+                <address className="footer-business-details">
+                  <div className="footer-business-links">
+                    <a href="mailto:support@mochirii.com">support@mochirii.com</a>
+                    <a href="tel:+15032727295">(503) 272-7295</a>
+                  </div>
+                  <div>
+                    <strong>Business mailing address</strong>
+                    <br />
+                    Mochirii LLC
+                    <br />
+                    5441 S Macadam Ave, Ste N,
+                    <br />
+                    Portland, OR 97239, US
+                  </div>
+                </address>
+              </section>
             </div>
           </div>
 
@@ -134,41 +153,6 @@ export function SiteFooter({
             <OfficialGuildProfiles placement="footer" />
           </div>
         </div>
-
-        <section className="footer-business" aria-labelledby="footer-business-heading">
-          <div>
-            <h2 id="footer-business-heading">Mochirii Cosmetics</h2>
-            <div className="footer-actions">
-              <a className="footer-link" href={shopLink.href}>{shopLink.label}</a>
-              <a
-                className="footer-link"
-                href="https://mochirii.glossgenius.com/book"
-                aria-describedby="footer-appointments-note"
-                referrerPolicy="no-referrer"
-              >
-                Mochirii Appointments
-              </a>
-            </div>
-            <p className="footer-desc" id="footer-appointments-note">
-              Opens the hosted appointment page. No appointments are currently available.
-            </p>
-          </div>
-          <address className="footer-business-details">
-            <div className="footer-business-links">
-              <a href="mailto:support@mochirii.com">support@mochirii.com</a>
-              <a href="tel:+15032727295">(503) 272-7295</a>
-            </div>
-            <div>
-              <strong>Business mailing address</strong>
-              <br />
-              Mochirii LLC
-              <br />
-              5441 S Macadam Ave, Ste N,
-              <br />
-              Portland, OR 97239, US
-            </div>
-          </address>
-        </section>
 
         <div className="footer-bottom">
           <div className="footer-meta">
