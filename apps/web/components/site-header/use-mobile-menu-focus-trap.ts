@@ -23,7 +23,7 @@ function getFocusable(root: HTMLElement | null) {
   if (!root) return [];
 
   return Array.from(root.querySelectorAll<HTMLElement>(focusableSelector)).filter((el) => {
-    if (el.hidden || el.getAttribute("aria-hidden") === "true") return false;
+    if (el.tabIndex < 0 || el.hidden || el.getAttribute("aria-hidden") === "true") return false;
     if (el.closest("[hidden]")) return false;
     return el.getClientRects().length > 0;
   });
@@ -74,25 +74,20 @@ export function useMobileMenuFocusTrap({
       return;
     }
 
-    if (event.key !== "Tab") return;
+    if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
 
     const focusable = getFocusable(mobileShellRef.current);
     if (!focusable.length) return;
 
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
+    // Some browser settings skip links during native Tab navigation.
+    const currentIndex = focusable.findIndex((element) => element === document.activeElement);
+    const direction = event.shiftKey ? -1 : 1;
+    const nextIndex = currentIndex === -1
+      ? (event.shiftKey ? focusable.length - 1 : 0)
+      : (currentIndex + direction + focusable.length) % focusable.length;
 
-    if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus({ preventScroll: true });
-      return;
-    }
-
-    if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus({ preventScroll: true });
-    }
+    event.preventDefault();
+    focusable[nextIndex].focus();
   }, [closeMobile, mobileShellRef]);
 
   return { closeMobile, trapMobileTab };

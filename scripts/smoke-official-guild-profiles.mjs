@@ -235,11 +235,9 @@ async function verifyMobileMenu(page) {
   assert(await shop.getAttribute("href") === "https://shop.mochirii.com", "mobile Shop destination drifted");
   assert(await shop.evaluate((link) => link === link.closest("nav")?.firstElementChild), "mobile Shop must precede the navigation groups");
   await page.keyboard.press("Tab");
-  if (await shop.evaluate((link) => link.closest("nav") === document.activeElement)) {
-    // Some browsers give the scrollable navigation its own keyboard stop.
-    await page.keyboard.press("Tab");
-  }
   assert(await shop.evaluate((link) => link === document.activeElement), "mobile Shop must be the first link reached after closing controls");
+  await page.keyboard.press("Shift+Tab");
+  assert(await closeButton.evaluate((button) => button === document.activeElement), "mobile menu must return focus to Close when tabbing backward from Shop");
   await assertElementInsideViewport(page, shop, "mobile Shop");
 
   const profiles = dialog.locator('[data-official-profiles="mobile"]');
