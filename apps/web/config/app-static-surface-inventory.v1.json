@@ -105,8 +105,8 @@
     },
     {
       "path": "apps/web/app/page.tsx",
-      "bytes": 24110,
-      "sha256": "62012C597DF81455BCFB6489803444ECDEEDBD16189972589D28448BBB969743"
+      "bytes": 23183,
+      "sha256": "BCBA1AE6F660CBCD04C58D134AF7673CE7699124A6DA26BB75CDF85A3D86659B"
     },
     {
       "path": "apps/web/app/privacy/page.tsx",
@@ -186,7 +186,7 @@
     {
       "path": "apps/web/config/app-route-evidence.v1.json",
       "bytes": 66971,
-      "sha256": "B9EEA83EDA22AE7C4175674A7D2AB642DFADB8EDD24B30FDAF8CC67E96B17846"
+      "sha256": "E9F5AAC7A5B65F2BF11591845BA6C5DD5F08C7A20DA30CA31620D0D2DC9B7D7C"
     },
     {
       "path": "apps/web/config/app-route-matrix.v1.json",
@@ -206,7 +206,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 13000,
-      "sha256": "AACB213DCC9EE4C402C920701C7AF247FD51E12DFA9791B52B1D1355394E48C2"
+      "sha256": "175CDE4F1356540FAFECA24CE153DD1D0CA5E8D7C6FD4F39D8F3C0FE233D47F8"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -231,7 +231,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133123,
-      "sha256": "A8A2FBCD54BB1BB2CBFA3E2D20499486C2D37425873DF7CA47330664644EDD63"
+      "sha256": "DC19585BD8AECB98B8D4AE00AB1EA33E3CEBBA5D918CEB659058311934ADE18C"
     }
   ],
   "metadataRoutes": [

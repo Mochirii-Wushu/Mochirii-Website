@@ -502,25 +502,6 @@ body[data-page="home"] .section-title{
   text-shadow:0 8px 22px rgba(0,0,0,.36);
 }
 
-.home-business-contact{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:14px 36px;
-  font-style:normal;
-  overflow-wrap:anywhere;
-}
-
-.home-business-contact .hero-cta-row{
-  min-width:0;
-  margin:0;
-}
-
-.home-business-contact .hero-cta:focus-visible{
-  outline:2px solid var(--ink-0);
-  outline-offset:3px;
-}
-
 body[data-page="home"] .home-featured__img,
 body[data-page="home"] .home-spotlight__img,
 body[data-page="home"] .home-bulletin__img,

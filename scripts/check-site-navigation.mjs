@@ -121,9 +121,10 @@ assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavL
 assertIncludes("Mochirii Shop destination", navSource, 'href: "https://shop.mochirii.com"');
 assertIncludes("Mochirii Shop public nav", publicUtilityLinks, "shopLink,");
 assertIncludes("Mochirii Shop footer", footer, 'href={shopLink.href}>{shopLink.label}</a>');
-assertIncludes("Mochirii Cosmetics email", homePage, 'href="mailto:support@mochirii.com"');
-assertIncludes("Mochirii Cosmetics phone", homePage, 'href="tel:+15032727295"');
-assertIncludes("Mochirii Cosmetics address label", homePage, "Business mailing address");
+assertCount("Mochirii Cosmetics email", footer, 'href="mailto:support@mochirii.com"', 1);
+assertCount("Mochirii Cosmetics phone", footer, 'href="tel:+15032727295"', 1);
+assertIncludes("Mochirii Cosmetics address label", footer, "Business mailing address");
+assertNotIncludes("Mochirii Cosmetics contact belongs in the footer", homePage, "Business mailing address");
 
 assertNotIncludes("SiteHeader public nav", publicUtilityLinks, `href: "/social", label: "Social"`);
 assertNotIncludes("SiteHeader public utility Social", publicUtilityLinks, `href: SOCIAL_HOST, label: "Social"`);
@@ -168,10 +169,9 @@ assertIncludes("SiteFooter authenticated Spinner", footer, "hidden={!authState.s
 assertIncludes("SiteFooter official profiles", footer, '<OfficialGuildProfiles placement="footer" />');
 assertIncludes("Official social profile heading", officialGuildProfiles, "Official Social Profiles");
 assertNotIncludes("Official social profile heading", officialGuildProfiles, "Official profiles");
-assertIncludes("SiteFooter legal navigation", footer, 'aria-label="Privacy and support"');
+assertIncludes("SiteFooter legal navigation", footer, 'aria-label="Privacy and data deletion"');
 assertIncludes("SiteFooter Privacy", footer, '<Link href="/privacy">Privacy</Link>');
 assertIncludes("SiteFooter Data Deletion", footer, '<Link href="/meta-data-deletion">Data Deletion</Link>');
-assertIncludes("SiteFooter support", footer, '<a href="mailto:support@mochirii.com">support@mochirii.com</a>');
 assertIncludes("SiteFooter legal target sizing", footerStyles, "min-height:48px");
 assertIncludes("SiteFooter legal target width", footerStyles, "min-width:48px");
 assertIncludes("SiteFooter legal keyboard focus", footerStyles, ".footer-legal a:focus-visible");

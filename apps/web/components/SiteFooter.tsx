@@ -135,17 +135,37 @@ export function SiteFooter({
           </div>
         </div>
 
+        <section className="footer-business" aria-labelledby="footer-business-heading">
+          <div>
+            <h2 id="footer-business-heading">Mochirii Cosmetics</h2>
+            <a className="footer-link" href={shopLink.href}>{shopLink.label}</a>
+          </div>
+          <address className="footer-business-details">
+            <div className="footer-business-links">
+              <a href="mailto:support@mochirii.com">support@mochirii.com</a>
+              <a href="tel:+15032727295">(503) 272-7295</a>
+            </div>
+            <div>
+              <strong>Business mailing address</strong>
+              <br />
+              Mochirii LLC
+              <br />
+              5441 S Macadam Ave, Ste N,
+              <br />
+              Portland, OR 97239, US
+            </div>
+          </address>
+        </section>
+
         <div className="footer-bottom">
           <div className="footer-meta">
             <span id="copyright-text">© {year} Mōchirīī</span>
             <span className="dot" aria-hidden="true">•</span>
             <span className="footer-dim">Where Winds Meet</span>
           </div>
-          <a className="footer-link" href={shopLink.href}>{shopLink.label}</a>
-          <nav className="footer-legal" aria-label="Privacy and support">
+          <nav className="footer-legal" aria-label="Privacy and data deletion">
             <Link href="/privacy">Privacy</Link>
             <Link href="/meta-data-deletion">Data Deletion</Link>
-            <a href="mailto:support@mochirii.com">support@mochirii.com</a>
           </nav>
         </div>
       </div>

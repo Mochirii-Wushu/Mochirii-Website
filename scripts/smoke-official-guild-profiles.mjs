@@ -56,7 +56,11 @@ const footerProfiles = [...headerProfiles];
 const footerLegalLinks = [
   { name: "Privacy", href: "/privacy" },
   { name: "Data Deletion", href: "/meta-data-deletion" },
+];
+const footerBusinessLinks = [
+  { name: "Mochirii Shop", href: "https://shop.mochirii.com" },
   { name: "support@mochirii.com", href: "mailto:support@mochirii.com" },
+  { name: "(503) 272-7295", href: "tel:+15032727295" },
 ];
 
 const permittedPreActivationOrigins = new Set([new URL(SUPABASE_PROJECT_URL).origin]);
@@ -262,11 +266,23 @@ async function verifyFooter(page) {
   await verifyProfileSection(profiles, footerProfiles, "footer Official Social Profiles");
   await assertElementInsideViewport(page, profiles, "footer Official Social Profiles");
 
-  const legal = footer.getByRole("navigation", { name: "Privacy and support", exact: true });
-  assert(await legal.count() === 1, "footer Privacy and support navigation is missing or duplicated");
-  assert(await legal.locator("a").count() === footerLegalLinks.length, "footer Privacy and support link inventory drifted");
-  for (const expected of footerLegalLinks) {
-    const link = legal.getByRole("link", { name: expected.name, exact: true });
+  const business = footer.getByRole("region", { name: "Mochirii Cosmetics", exact: true });
+  assert(await page.getByRole("region", { name: "Mochirii Cosmetics", exact: true }).count() === 1, "business contact must appear once");
+  assert(await business.count() === 1, "business contact must appear in the footer");
+  assert(await business.locator("a").count() === footerBusinessLinks.length, "footer business link inventory drifted");
+  const mailing = (await business.locator("address").innerText()).replace(/\s+/gu, " ");
+  assert(mailing.includes("Business mailing address Mochirii LLC 5441 S Macadam Ave, Ste N, Portland, OR 97239, US"), "footer business mailing address drifted");
+  await verifyFooterLinks(page, business, footerBusinessLinks);
+
+  const legal = footer.getByRole("navigation", { name: "Privacy and data deletion", exact: true });
+  assert(await legal.count() === 1, "footer policy navigation is missing or duplicated");
+  assert(await legal.locator("a").count() === footerLegalLinks.length, "footer policy link inventory drifted");
+  await verifyFooterLinks(page, legal, footerLegalLinks);
+}
+
+async function verifyFooterLinks(page, scope, expectedLinks) {
+  for (const expected of expectedLinks) {
+    const link = scope.getByRole("link", { name: expected.name, exact: true });
     assert(await link.count() === 1, `footer is missing the exact ${expected.name} link`);
     assert(await link.isVisible(), `footer ${expected.name} link is not visible`);
     assert(await link.getAttribute("href") === expected.href, `footer ${expected.name} link has the wrong destination`);
