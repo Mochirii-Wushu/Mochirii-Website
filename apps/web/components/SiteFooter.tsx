@@ -5,7 +5,7 @@ import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import type { HeaderAuthState } from "@/components/site-header/header-navigation";
 import { SpinnerViewerNavLink } from "@/components/site-header/spinner-viewer-nav-link";
 import { DISCORD_INVITE_URL, FORUMS_HOST, SOCIAL_HOST } from "@/lib/public-urls";
-import { accountWorkflowLinks } from "@/lib/site-navigation";
+import { accountWorkflowLinks, shopLink } from "@/lib/site-navigation";
 
 type FooterLink = {
   href: string;
@@ -34,6 +34,7 @@ const updateLinks = [
   { href: "/announcements", label: "Announcements" },
   { href: "/events", label: "Events" },
   { href: "/raffle", label: "Raffle" },
+  shopLink,
 ] satisfies FooterLink[];
 
 function FooterColumn({

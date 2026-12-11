@@ -262,8 +262,9 @@ async function verifyFooter(page) {
   const footer = page.locator(".site-footer");
   await footer.scrollIntoViewIfNeeded();
   const profiles = footer.locator('[data-official-profiles="footer"]');
-  await verifyProfileSection(profiles, footerProfiles, "footer Official Social Profiles");
-  await assertElementInsideViewport(page, profiles, "footer Official Social Profiles");
+  assert(await profiles.getByRole("heading", { name: "Official Socials", exact: true, level: 2 }).count() === 1, "footer Official Socials heading missing");
+  await verifyProfileSection(profiles, footerProfiles, "footer Official Socials");
+  await assertElementInsideViewport(page, profiles, "footer Official Socials");
 
   const business = footer.getByRole("region", { name: "Mochirii Cosmetics", exact: true });
   assert(await page.getByRole("region", { name: "Mochirii Cosmetics", exact: true }).count() === 1, "business contact must appear once");
@@ -273,7 +274,14 @@ async function verifyFooter(page) {
   assert(mailing.includes("Business mailing address Mochirii LLC 5441 S Macadam Ave, Ste N, Portland, OR 97239, US"), "footer business mailing address drifted");
   await verifyFooterLinks(page, business, footerBusinessLinks);
   assert(await business.evaluate((section) => section.previousElementSibling?.classList.contains("footer-actions")), "business contact must immediately follow the guild buttons");
-  assert(await footer.getByRole("link", { name: "Mochirii Shop", exact: true }).count() === 0, "Shop must stay in the header");
+  const shopName = { name: "Mochirii Shop", exact: true };
+  const updates = footer.locator(".footer-col").filter({ has: page.getByText("Updates", { exact: true }) });
+  const shop = updates.getByRole("link", shopName);
+  assert(await footer.getByRole("link", shopName).count() === 1, "footer Shop must appear once");
+  assert(await shop.count() === 1 && await shop.isVisible(), "footer Shop is missing from Updates");
+  assert(await shop.getAttribute("href") === "https://shop.mochirii.com", "footer Shop destination drifted");
+  assert(await shop.getAttribute("target") === null, "footer Shop unexpectedly opens a new browsing context");
+  await assertElementInsideViewport(page, shop, "footer Shop");
   assert(await page.getByRole("link", { name: "Mochirii Appointments", exact: true }).count() === 0, "Appointments must be absent from the site");
 
   const legal = footer.getByRole("navigation", { name: "Privacy and data deletion", exact: true });

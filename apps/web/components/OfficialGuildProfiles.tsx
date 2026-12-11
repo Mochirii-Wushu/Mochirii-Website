@@ -73,7 +73,7 @@ export function OfficialGuildProfiles({ placement, onNavigate }: OfficialGuildPr
       data-official-profiles={placement}
     >
       {placement === "footer" ? (
-        <h2 className="footer-col-title official-profiles-title">Official Social Profiles</h2>
+        <h2 className="footer-col-title official-profiles-title">Official Socials</h2>
       ) : placement === "header" ? (
         <div className="official-profiles-title">Official Social Profiles</div>
       ) : null}

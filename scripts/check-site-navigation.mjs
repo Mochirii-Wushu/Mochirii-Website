@@ -120,7 +120,7 @@ assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavL
 
 assertIncludes("Mochirii Shop destination", navSource, 'href: "https://shop.mochirii.com"');
 assertIncludes("Mochirii Shop public nav", publicUtilityLinks, "shopLink,");
-assertNotIncludes("Mochirii Shop belongs in the header", footer, "shopLink");
+assertIncludes("Mochirii Shop footer Updates column", between(footer, "const updateLinks", "function FooterColumn"), "shopLink,");
 assertCount("Mochirii Cosmetics email", footer, 'href="mailto:support@mochirii.com"', 1);
 assertCount("Mochirii Cosmetics phone", footer, 'href="tel:+15032727295"', 1);
 assertIncludes("Mochirii Cosmetics address label", footer, "Business mailing address");
@@ -167,7 +167,8 @@ assertNotIncludes("SiteFooter signed-out HTML", footer, `href="/spinner"`);
 assertIncludes("SiteFooter authenticated Spinner", footer, "<SpinnerViewerNavLink");
 assertIncludes("SiteFooter authenticated Spinner", footer, "hidden={!authState.spinnerViewer}");
 assertIncludes("SiteFooter official profiles", footer, '<OfficialGuildProfiles placement="footer" />');
-assertIncludes("Official social profile heading", officialGuildProfiles, "Official Social Profiles");
+assertIncludes("Official social profile heading in the header", officialGuildProfiles, 'official-profiles-title">Official Social Profiles</div>');
+assertIncludes("Official socials heading in the footer", officialGuildProfiles, 'official-profiles-title">Official Socials</h2>');
 assertNotIncludes("Official social profile heading", officialGuildProfiles, "Official profiles");
 assertIncludes("SiteFooter legal navigation", footer, 'aria-label="Privacy and data deletion"');
 assertIncludes("SiteFooter Privacy", footer, '<Link href="/privacy">Privacy</Link>');
