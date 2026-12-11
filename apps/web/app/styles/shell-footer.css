@@ -160,6 +160,9 @@
   color:var(--ink-0);
   font-size:1rem;
 }
+.footer-business .footer-actions .footer-link{
+  min-height:48px;
+}
 .footer-business-details{
   display:flex;
   align-items:center;
