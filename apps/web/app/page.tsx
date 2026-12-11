@@ -638,6 +638,30 @@ export default async function Home() {
               View Guild Gallery
             </Link>
           </section>
+
+          <section
+            className="glass-card glass-card--soft glass-pad u-mt-24"
+            aria-labelledby="business-contact-heading"
+          >
+            <h2 className="section-title section-title--sm" id="business-contact-heading">
+              Mochirii Cosmetics
+            </h2>
+            <address className="home-business-contact">
+              <div className="hero-cta-row">
+                <a className="hero-cta" href="mailto:support@mochirii.com">support@mochirii.com</a>
+                <a className="hero-cta" href="tel:+15032727295">(503) 272-7295</a>
+              </div>
+              <div>
+                <strong>Business mailing address</strong>
+                <br />
+                Mochirii LLC
+                <br />
+                5441 S Macadam Ave, Ste N,
+                <br />
+                Portland, OR 97239, US
+              </div>
+            </address>
+          </section>
         </div>
       </main>
     </>

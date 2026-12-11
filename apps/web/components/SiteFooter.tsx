@@ -5,7 +5,7 @@ import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import type { HeaderAuthState } from "@/components/site-header/header-navigation";
 import { SpinnerViewerNavLink } from "@/components/site-header/spinner-viewer-nav-link";
 import { DISCORD_INVITE_URL, FORUMS_HOST, SOCIAL_HOST } from "@/lib/public-urls";
-import { accountWorkflowLinks } from "@/lib/site-navigation";
+import { accountWorkflowLinks, shopLink } from "@/lib/site-navigation";
 
 type FooterLink = {
   href: string;
@@ -141,6 +141,7 @@ export function SiteFooter({
             <span className="dot" aria-hidden="true">•</span>
             <span className="footer-dim">Where Winds Meet</span>
           </div>
+          <a className="footer-link" href={shopLink.href}>{shopLink.label}</a>
           <nav className="footer-legal" aria-label="Privacy and support">
             <Link href="/privacy">Privacy</Link>
             <Link href="/meta-data-deletion">Data Deletion</Link>

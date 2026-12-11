@@ -118,6 +118,13 @@ assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavL
 assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavLink, "if (opened) {");
 assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavLink, "window.location.assign(item.href);");
 
+assertIncludes("Mochirii Shop destination", navSource, 'href: "https://shop.mochirii.com"');
+assertIncludes("Mochirii Shop public nav", publicUtilityLinks, "shopLink,");
+assertIncludes("Mochirii Shop footer", footer, 'href={shopLink.href}>{shopLink.label}</a>');
+assertIncludes("Mochirii Cosmetics email", homePage, 'href="mailto:support@mochirii.com"');
+assertIncludes("Mochirii Cosmetics phone", homePage, 'href="tel:+15032727295"');
+assertIncludes("Mochirii Cosmetics address label", homePage, "Business mailing address");
+
 assertNotIncludes("SiteHeader public nav", publicUtilityLinks, `href: "/social", label: "Social"`);
 assertNotIncludes("SiteHeader public utility Social", publicUtilityLinks, `href: SOCIAL_HOST, label: "Social"`);
 assertNotIncludes("SiteHeader public utility Forums", publicUtilityLinks, `href: FORUMS_HOST, label: "Forums"`);
