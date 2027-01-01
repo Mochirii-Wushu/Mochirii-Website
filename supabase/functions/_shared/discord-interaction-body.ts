@@ -1,23 +1,24 @@
 const maximum = 64 * 1024;
 
-export async function readInteractionBytes(request: Pick<Request, "headers" | "body">): Promise<Uint8Array> {
+export async function readInteractionBytes(request: Pick<Request, "headers" | "body">, byteLimit = maximum): Promise<Uint8Array> {
+  if (!Number.isSafeInteger(byteLimit) || byteLimit < 1 || byteLimit > maximum) throw new RangeError();
   const declared = request.headers.get("content-length");
   if (request.headers.has("content-encoding") ||
       (declared !== null && !/^(0|[1-9][0-9]*)$/.test(declared))) throw new SyntaxError("Invalid encoding.");
-  if (Number(declared) > maximum) throw new RangeError();
+  if (Number(declared) > byteLimit) throw new RangeError();
   const reader = request.body?.getReader();
   if (!reader) throw new SyntaxError("Missing body.");
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new SyntaxError("Incomplete request.")), 1200);
   });
-  const bytes = new Uint8Array(maximum);
+  const bytes = new Uint8Array(byteLimit);
   let used = 0;
   try {
     while (true) {
       const { done, value } = await Promise.race([reader.read(), deadline]);
       if (done) break;
-      if (!value.length || used + value.length > maximum) throw new RangeError();
+      if (!value.length || used + value.length > byteLimit) throw new RangeError();
       bytes.set(value, used);
       used += value.length;
     }
@@ -32,7 +33,7 @@ export async function readInteractionBytes(request: Pick<Request, "headers" | "b
 
 // Called only after signature verification. JSON.parse validates grammar.
 // A key belongs to its own object, including when two options have the same field names.
-export function parseInteraction(bytes: Uint8Array): Record<string, unknown> {
+export function parseBoundedJsonObject(bytes: Uint8Array) {
   const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
   const scopes: Set<string>[] = [];
   for (let i = 0; i < text.length; i++) {
@@ -58,7 +59,13 @@ export function parseInteraction(bytes: Uint8Array): Record<string, unknown> {
     }
   }
   const payload = JSON.parse(text);
-  if (!payload || Array.isArray(payload) || ![1, 2, 3, 5].includes(payload.type)) throw new SyntaxError("Unexpected interaction.");
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new SyntaxError("Expected object.");
+  return payload;
+}
+
+export function parseInteraction(bytes: Uint8Array): Record<string, unknown> {
+  const payload = parseBoundedJsonObject(bytes);
+  if (![1, 2, 3, 5].includes(payload.type)) throw new SyntaxError("Unexpected interaction.");
   if (payload.type === 1) return payload;
   const id = (v: unknown) => typeof v === "string" && /^[1-9]\d{15,19}$/.test(v) && BigInt(v) <= 18446744073709551615n;
   const member = payload.member;

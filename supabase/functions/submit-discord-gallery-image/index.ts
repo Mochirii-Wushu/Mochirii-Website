@@ -1,5 +1,6 @@
 import { withProtectedCors } from "../_shared/cors.ts";
 import { readInteractionBytes } from "../_shared/discord-interaction-body.ts";
+import { GALLERY_MAX_BYTES, parseGalleryKeys, verifyGalleryIngest, type GalleryPayload } from "../_shared/discord-gallery-v1-receiver.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 import { getServiceRoleKey } from "../_shared/supabase-service-role.ts";
@@ -9,6 +10,9 @@ type IngestConfig = {
   supabaseUrl: string;
   serviceRoleKey: string;
   ingestSecret: string;
+  ingestProtocol?: string;
+  hmacKeysJson?: string;
+  ingressOrigin?: string;
   configuredGuildId: string;
   configuredChannelId: string;
   configuredRequiredRoleIds: string[];
@@ -36,6 +40,7 @@ function jsonResponse(body: JsonRecord, status = 200): Response {
     headers: {
       ...CORS_HEADERS,
       "Content-Type": "application/json",
+      "Cache-Control": "no-store",
     },
   });
 }
@@ -209,6 +214,9 @@ function serverConfig(): IngestConfig {
     supabaseUrl: Deno.env.get("SUPABASE_URL") || "",
     serviceRoleKey: getServiceRoleKey(),
     ingestSecret: Deno.env.get("DISCORD_GALLERY_INGEST_SECRET") || "",
+    ingestProtocol: Deno.env.get("DISCORD_GALLERY_INGEST_PROTOCOL") || "legacy",
+    hmacKeysJson: Deno.env.get("DISCORD_GALLERY_INGEST_HMAC_KEYS_JSON") || "",
+    ingressOrigin: Deno.env.get("DISCORD_GALLERY_INGEST_ORIGIN") || "",
     configuredGuildId: Deno.env.get("DISCORD_GUILD_ID") || "",
     configuredChannelId: Deno.env.get("DISCORD_GALLERY_CHANNEL_ID") || "",
     configuredRequiredRoleIds: parseCsv(Deno.env.get("DISCORD_REQUIRED_ROLE_IDS")),
@@ -240,9 +248,12 @@ async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl:
     return jsonResponse({ ok: false, message: "Method not allowed." }, 405);
   }
 
-  const {
-    supabaseUrl, serviceRoleKey, ingestSecret, configuredGuildId, configuredChannelId, configuredRequiredRoleIds,
-  } = config ?? serverConfig();
+  config = config ?? serverConfig();
+  if (config.ingestProtocol === "hmac-v1") return await ingestSigned(req,config,fetchImpl);
+  if ((config.ingestProtocol && config.ingestProtocol !== "legacy") || [...req.headers.keys()].some(k => k.startsWith("x-mochirii-gallery-"))) {
+    return jsonResponse({ok:false,message:"Gallery submission unavailable."},503);
+  }
+  const {supabaseUrl, serviceRoleKey, ingestSecret, configuredGuildId, configuredChannelId, configuredRequiredRoleIds} = config;
   const guildConfigMatches = configuredGuildId === EXPECTED_DISCORD_GUILD_ID;
   const roleConfigMatches = expectedRoleConfigMatches(configuredRequiredRoleIds);
 
@@ -621,4 +632,77 @@ async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl:
     },
     message: "Image submitted to the pending gallery queue for moderator approval.",
   });
+}
+
+
+// This protocol is separately configured and database-gated. A failed HMAC
+// request never falls back to the legacy bearer writer.
+async function ingestSigned(req: Request, config: IngestConfig, fetchImpl: typeof fetch): Promise<Response> {
+  const keys = parseGalleryKeys(config.hmacKeysJson || "");
+  const unavailable = () => jsonResponse({ok:false,message:"Gallery submission unavailable."},503);
+  if (!keys || !config.supabaseUrl || !config.serviceRoleKey || !config.ingressOrigin ||
+      config.configuredGuildId !== EXPECTED_DISCORD_GUILD_ID || !expectedRoleConfigMatches(config.configuredRequiredRoleIds)) return unavailable();
+  let origin: URL;
+  try { origin = new URL(config.ingressOrigin); } catch { return unavailable(); }
+  if (origin.origin !== config.ingressOrigin || origin.protocol !== "https:") return unavailable();
+  const admin = createClient(config.supabaseUrl,config.serviceRoleKey,{
+    auth:{persistSession:false,autoRefreshToken:false},global:{fetch:fetchImpl},
+  });
+  const verified = await verifyGalleryIngest(req,{
+    keys,allowedOrigin:origin.origin,
+    context:{guildId:config.configuredGuildId,channelId:config.configuredChannelId,requiredRoleIds:config.configuredRequiredRoleIds},
+    consumeNonce:async (keyId,nonce,expiresAt) => {
+      const {data,error} = await admin.rpc("discord_gallery_v1_consume_nonce",{p_key_id:keyId,p_nonce:nonce,p_expires_at:expiresAt});
+      if (error || typeof data !== "boolean") throw new Error("Nonce unavailable");
+      return data;
+    },
+  });
+  if (!verified.ok) return jsonResponse({ok:false,message:"Gallery submission could not be authenticated."},verified.status);
+  const payload: GalleryPayload=verified.payload;
+  // Do not store a Discord CDN URL, authorization context or request nonce in an admission record.
+  const meta = {guildId:payload.guildId,channelId:payload.channelId,messageId:payload.messageId,attachmentId:payload.attachmentId,
+    discordUserId:payload.discordUserId,mimeType:payload.mimeType,sizeBytes:payload.sizeBytes,originalFilename:payload.originalFilename,
+    title:payload.title,caption:payload.caption,instagramOptIn:payload.instagramOptIn};
+  const reservation=await admin.rpc("discord_gallery_v1_reserve",{p_meta:meta});
+  if (reservation.error) return unavailable();
+  const r=asRecord(reservation.data);
+  if (r.ok!==true) return jsonResponse({ok:false,message:"Gallery admission unavailable or held for review."},409);
+  const queued=(row:JsonRecord,duplicate:boolean)=>jsonResponse({ok:true,duplicate,data:{
+    submissionId:row.submissionId,status:row.status,createdAt:row.createdAt},
+    message:"Image is in the gallery moderation queue."});
+  if (r.state==="submitted") return queued(r,true);
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const uploadId=r.uploadId,writerId=r.writerId,path=r.path;
+  if (r.state!=="reserved" || typeof uploadId!=="string" || !uuid.test(uploadId) ||
+      typeof writerId!=="string" || !uuid.test(writerId) || typeof path!=="string") return unavailable();
+  const [owner,folder,file,extra]=path.split("/");
+  if (extra!==undefined || !/^[0-9a-f-]{36}$/.test(owner) || folder!=="tus-v1" ||
+      file!==uploadId+"."+payload.mimeType.slice(6)) return unavailable();
+  let response:Response;
+  try {
+    response=await fetchImpl(payload.attachmentUrl,{
+      redirect:"manual",signal:AbortSignal.timeout(30_000),
+      headers:{Accept:payload.mimeType,"User-Agent":"Mochirii-Reaper-Gallery-Ingest/1.0"},
+    });
+  } catch { return unavailable(); }
+  const size=response.headers.get("content-length");
+  if (response.status!==200 || response.url!==payload.attachmentUrl || response.redirected ||
+      response.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!==payload.mimeType ||
+      (size!==null && (!/^[0-9]+$/.test(size)||Number(size)!==payload.sizeBytes))) {
+    void response.body?.cancel().catch(()=>{});return jsonResponse({ok:false,message:"Gallery image could not be read."},400);
+  }
+  let bytes:Uint8Array|null;
+  try { bytes=await readAttachment(response,payload.sizeBytes); } catch { return unavailable(); }
+  if (!bytes || bytes.byteLength>GALLERY_MAX_BYTES || sniffMime(bytes)!==payload.mimeType)
+    return jsonResponse({ok:false,message:"Gallery image could not be read."},400);
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new Uint8Array(bytes))),
+    byte=>byte.toString(16).padStart(2,"0")).join("");
+  const uploaded=await admin.storage.from(MEMBER_GALLERY_BUCKET).upload(path,bytes,{contentType:payload.mimeType,upsert:false});
+  // A lost provider acknowledgement may hide a committed object. Retain the
+  // reservation; never delete, overwrite or auto-claim the uncertain object.
+  if (uploaded.error) return unavailable();
+  const complete=await admin.rpc("discord_gallery_v1_complete",{p_id:uploadId,p_writer:writerId,p_digest:digest});
+  const item=asRecord(complete.data);
+  if (complete.error || item.ok!==true || item.state!=="submitted" || item.submissionId!==uploadId) return unavailable();
+  return queued(item,false);
 }

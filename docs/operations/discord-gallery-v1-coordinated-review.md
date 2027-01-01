@@ -1,0 +1,26 @@
+# Gallery receiver v1 coordinated review
+
+Status: local source only. Do not activate, contact a provider, register a command, deploy an Edge Function, push a migration or change secrets from this document. Website retains the current production writer. Reaper retains its existing independent signed producer and disabled Gateway rollback; no second writer is authorized.
+
+## Contract and release limits
+
+The canonical Website entry point remains submit-discord-gallery-image. Its legacy branch is retained for the existing production writer while shared reservation processing is disabled. A separately configured hmac-v1 protocol accepts only the exact bounded Reaper v1 HMAC request and has no legacy fallback. The existing 14-field wire payload is preserved. The receiver verifies exact bytes (16 KiB), one-use nonce (60-second clock skew), HTTPS configured runtime origin and exact normalized pathname; then independently binds the guild, channel and both required roles using the agreed context vector. Discord attachments are limited to 8 MiB in the signed branch, require canonical MIME, declared length and matching byte signature, and are reserved before download.
+
+The new migration is forward-only, additive and disabled by default; both private.gallery_processing_policy and private.discord_gallery_v1_policy must be explicitly enabled by the authorized owner after approval. The nonce table is service-only RPC access and capped. Gallery admission uses the same conservative quota lock and ledger as the Website. Stored owner is derived from the linked active account; no browser may upload, overwrite or complete a service reservation. The reserved path is service-owned, immutable, exact MIME and size. The completion binds the storage generation and trusted SHA-256; the existing private decoding worker checks actual bytes again before moderation. An uncertain upload remains held, not deleted or overwritten. An empty expired reservation can reacquire its lease with a fresh nonce; a committed retry does not change consent. A held stored object requires independently reviewed recovery, never automatic replay. Completed reservations and consent records are retained. No claim of a hard provider billing cap.
+
+A signed optional Instagram choice does not authorize Facebook or TikTok, nor does moderation constitute publication approval. The source command describes submitting to the Gallery moderation queue and offers optional Instagram sharing if approved. The prior observed registry evidence recorded command names only; exact live registered option/consent text, authoritative application/producer, role bindings and provider ingress normalization are unverified. The review owner must obtain an approved sanitized live metadata readback before activation. Do not infer consent from historical posts or transfer real member data to tests.
+
+## Activation and rollback review (not executed)
+
+Confirm the exact existing Website and Reaper reviewed commits, hosted tests and DB recovery. Verify service-only grants, actual provider runtime request origin/path, normalization of raw request-target before WHATWG parsing, exact registered command and consent wording, and one authoritative producer. The Edge Request does not reveal the earlier raw target; the synthetic alias test deliberately demonstrates this limit. Independently verify actual role/channel bindings without exposing member records. Use the existing approved configuration process to set protocol, ingress origin and HMAC keys (never in source or logs); do not set an active value based solely on local tests. Do not enable new flags until the producer and consumer are coordinated, old writer quiesced, and preflight is approved.
+
+Rollback: stop delivery, remove the private Discord policy enable row through an approved owner transaction, and verify new admission and processing claims deny. Preserve all nonces, reservations, object generations, consent and moderation records; reconcile uncertain objects before any cleanup. Reverting application source alone does not undo a schema migration. Restoring legacy service requires explicit single-writer approval and reconciliation; do not disable shared processing to bypass quotas. Already approved public content is not retroactively changed. No production state was changed in local verification.
+
+## Verified reference guidance
+
+- Discord interactions: https://docs.discord.com/developers/interactions/receiving-and-responding (signed interaction envelope, reply deadlines).
+- Supabase RLS: https://supabase.com/docs/guides/database/postgres/row-level-security (explicit grants and role isolation).
+- Supabase Storage access control: https://supabase.com/docs/guides/storage/security/access-control (service path bypasses browser RLS, avoid overwrite and tightly gate it).
+- Supabase changelog: https://supabase.com/changelog.md (reviewed 1 January 2027).
+
+Synthetic checks in discord-gallery-v1-receiver_test.ts, submit-discord-gallery-image/index_test.ts and discord_gallery_v1_admission_test.sql; prior gallery_processed_media_test.sql remains the Website regression. All tests must run on the exact reviewed source using isolated database fixtures; no actual Discord attachment, member, account, or production service action.

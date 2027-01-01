@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 const root = process.cwd();
 const deno = process.env.DENO_BIN || "deno";
 const suites = [
-  ["Discord gallery ingest", ["--node-modules-dir=auto", "--import-map=supabase/functions/submit-discord-gallery-image/deno.json", "supabase/functions/submit-discord-gallery-image/index_test.ts"]],
+  ["Discord gallery ingest", ["--node-modules-dir=auto", "--import-map=supabase/functions/submit-discord-gallery-image/deno.json", "supabase/functions/submit-discord-gallery-image/index_test.ts", "supabase/functions/_shared/discord-gallery-v1-receiver_test.ts"]],
   ["Twitch live status", ["supabase/functions/twitch-live-status/index_test.ts"]],
   ["legacy profile privacy", ["--node-modules-dir=auto", "--import-map=supabase/functions/get-member-profile/deno.json", "supabase/functions/_shared/legacy-profile-reader_test.ts"]],
   ["Mochi Cakes", ["--node-modules-dir=auto", "--import-map=supabase/functions/mochi-cakes/deno.json", "supabase/functions/mochi-cakes/handler_test.ts"]],

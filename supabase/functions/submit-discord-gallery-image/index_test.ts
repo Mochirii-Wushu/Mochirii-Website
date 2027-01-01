@@ -196,3 +196,64 @@ Deno.test("only a confirmed constraint rejection and empty successful path looku
   const result = await exercise({ insert });
   assert(result.status === 500 && result.calls.join() === "duplicate,profile,download,upload,insert,references,cleanup");
 });
+
+Deno.test("signed receiver requires replay and reservation before download, retains uncertain objects and never falls back", async () => {
+  const { galleryContextDigest, GALLERY_INGEST_PATH } = await import("../_shared/discord-gallery-v1-receiver.ts");
+  const secret = "synthetic-v1-key-material".repeat(2), origin = "https://receiver.synthetic.test";
+  const signedConfig = { ...config, ingressOrigin:origin, ingestProtocol:"hmac-v1", hmacKeysJson:JSON.stringify({fixture:secret}) };
+  const auth = await galleryContextDigest({guildId:config.configuredGuildId,channelId:config.configuredChannelId,requiredRoleIds:config.configuredRequiredRoleIds});
+  const body=JSON.stringify({...payload,mimeType:"image/png",title:"Synthetic",caption:null,instagramOptIn:false,
+    authorizationContextVersion:"discord-gallery-authorization-context.v1",authorizationContextSha256:auth});
+  const encoder=new TextEncoder();
+  const hex=(buf:ArrayBuffer)=>Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,"0")).join("");
+  const key=await crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const timestamp=Math.floor(Date.now()/1000).toString();
+  async function signedRequest() {
+    const nonce=hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+    const digest=hex(await crypto.subtle.digest("SHA-256",encoder.encode(body)));
+    const signature=hex(await crypto.subtle.sign("HMAC",key,encoder.encode(["v1","fixture","POST",GALLERY_INGEST_PATH,timestamp,nonce,digest].join("\n"))));
+    return new Request(origin+GALLERY_INGEST_PATH,{method:"POST",body,headers:{"content-type":"application/json",
+      "x-mochirii-gallery-key-id":"fixture","x-mochirii-gallery-timestamp":timestamp,"x-mochirii-gallery-nonce":nonce,
+      "x-mochirii-gallery-signature":"v1="+signature}});
+  }
+  const uploadId="10000000-0000-4000-8000-000000000011",writerId="10000000-0000-4000-8000-000000000012";
+  const path=profile.id+"/tus-v1/"+uploadId+".png";
+  for (const mode of ["ok","replay","denied","upload-uncertain","duplicate","mime-mismatch"]) {
+    const calls:string[]=[];
+    const transport:typeof fetch=async(input,init)=>{
+      const target=new URL(input instanceof Request?input.url:String(input));
+      if(target.href===url){
+        calls.push("download");
+        assert(init?.redirect==="manual" && !new Headers(init.headers).has("authorization"));
+        return attachment(png,{"content-type":mode==="mime-mismatch"?"image/jpeg":"image/png"});
+      }
+      if(target.pathname.endsWith("/discord_gallery_v1_consume_nonce")) {
+        calls.push("nonce");return Response.json(mode!=="replay");
+      }
+      if(target.pathname.endsWith("/discord_gallery_v1_reserve")){
+        calls.push("reserve");
+        const sent=await new Request(input,init).json();
+        assert(!Object.hasOwn(sent.p_meta,"attachmentUrl") && sent.p_meta.instagramOptIn===false);
+        return Response.json(mode==="denied"?{ok:false}:mode==="duplicate"?{ok:true,state:"submitted",submissionId:uploadId,status:"pending",createdAt:"2027-01-01"}:
+          {ok:true,state:"reserved",uploadId,writerId,path});
+      }
+      if(target.pathname.startsWith("/storage/v1/object/member-gallery/")){
+        calls.push("upload");
+        assert(new Headers(init?.headers).get("x-upsert")==="false");
+        return mode==="upload-uncertain"?Response.json({message:"uncertain"},{status:500}):Response.json({Key:"synthetic"});
+      }
+      if(target.pathname.endsWith("/discord_gallery_v1_complete")){
+        calls.push("complete");const sent=await new Request(input,init).json();
+        assert(sent.p_id===uploadId&&sent.p_writer===writerId&&sent.p_digest===hex(await crypto.subtle.digest("SHA-256",png)));
+        return Response.json({ok:true,state:"submitted",submissionId:uploadId,status:"pending",createdAt:"2027-01-01"});
+      }
+      throw new Error("Unexpected synthetic transport");
+    };
+    const result=await submitGalleryImage(await signedRequest(),signedConfig,transport);
+    const expected=({ok:["nonce","reserve","download","upload","complete"],replay:["nonce"],denied:["nonce","reserve"],
+      "upload-uncertain":["nonce","reserve","download","upload"],duplicate:["nonce","reserve"],"mime-mismatch":["nonce","reserve","download"]} as Record<string,string[]>)[mode];
+    assert(JSON.stringify(calls)===JSON.stringify(expected),mode+":"+JSON.stringify(calls));
+    assert(result.ok===(mode==="ok"||mode==="duplicate"),mode+":"+result.status);
+    assert(result.headers.get("cache-control")==="no-store");
+  }
+});
