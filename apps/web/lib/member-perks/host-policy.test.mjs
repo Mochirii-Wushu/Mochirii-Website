@@ -140,22 +140,27 @@ test("the explicit inert key sentinel never enables browser authentication", asy
     'const SUPABASE_PROJECT_REF = "aaaaaaaaaaaaaaaaaaaa";',
   );
   const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
-  const keys = ["NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
+  const keys = ["NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SITE_URL"];
   const previous = keys.map((key) => process.env[key]);
   try {
-    assert.equal(assertHostPolicy({ ...valid, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "mochirii-review-disabled" }), "review");
+    assert.equal(assertHostPolicy({ ...valid, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "mochirii-review-disabled",
+      NEXT_PUBLIC_SITE_URL: valid.NEXT_PUBLIC_SUPABASE_URL, MOCHIRII_SOCIAL_OAUTH_CLIENT_ID: "mochirii-review-disabled" }), "review");
     process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW = "1";
     process.env.NEXT_PUBLIC_SUPABASE_URL = valid.NEXT_PUBLIC_SUPABASE_URL;
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "mochirii-review-disabled";
+    process.env.NEXT_PUBLIC_SITE_URL = valid.NEXT_PUBLIC_SUPABASE_URL;
     const review = await import("data:text/javascript;base64," + Buffer.from(output + "\n// review").toString("base64"));
     assert.equal(review.isSupabaseConfigured(), false);
     assert.equal(review.getSupabasePublicConfig().publishableKey, "");
+    assert.equal(review.getSupabasePublicConfig().siteUrl, "");
     delete process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW;
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://aaaaaaaaaaaaaaaaaaaa.supabase.co";
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "synthetic-ordinary";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://mochirii.com";
     const ordinary = await import("data:text/javascript;base64," + Buffer.from(output + "\n// ordinary").toString("base64"));
     assert.equal(ordinary.isSupabaseConfigured(), true);
     assert.equal(ordinary.getSupabasePublicConfig().publishableKey, "synthetic-ordinary");
+    assert.equal(ordinary.getSupabasePublicConfig().siteUrl, "https://mochirii.com");
   } finally {
     keys.forEach((key, i) => { if (previous[i] === undefined) delete process.env[key]; else process.env[key] = previous[i]; });
   }
@@ -176,6 +181,8 @@ test("production artwork and release approvals do not grant credit earning appro
     MOCHIRII_CAKES_EARNING_APPROVED: "1" }), "production");
   assert.throws(() => assertHostPolicy({ ...valid, MOCHIRII_CAKES_EARNING_APPROVED: "1" }));
   assert.throws(() => assertHostPolicy({ ...approved, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "mochirii-review-disabled" }));
+  assert.throws(() => assertHostPolicy({ ...approved, NEXT_PUBLIC_SITE_URL: valid.NEXT_PUBLIC_SUPABASE_URL }));
+  assert.throws(() => assertHostPolicy({ ...approved, MOCHIRII_SOCIAL_OAUTH_CLIENT_ID: "mochirii-review-disabled" }));
 });
 test("review shell renders neither telemetry component even with the system analytics identifier", async () => {
   const { readFile } = await import("node:fs/promises");
@@ -210,6 +217,32 @@ test("review shell renders neither telemetry component even with the system anal
     assert.match(render(), /data-probe="analytics"/);
     assert.match(render(), /data-probe="speed"/);
   } finally {
+    keys.forEach((key, i) => { if (previous[i] === undefined) delete process.env[key]; else process.env[key] = previous[i]; });
+  }
+});
+test("hosted social authorization returns unavailable with no provider calls even if the inert ID is configured", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const ts = (await import("typescript")).default;
+  const source = (await readFile(new URL("../../app/api/oauth/decision/route.ts", import.meta.url), "utf8"))
+    .replace('import { createClient } from "@supabase/supabase-js";', "function createClient() { throw new Error('Unexpected provider client'); }")
+    .replace('import { NextResponse } from "next/server";', "const NextResponse = Response;")
+    .replace('import { runSocialAuthorizationDecision } from "@/lib/oauth/authorization-decision-core";', "function runSocialAuthorizationDecision() { throw new Error('Unexpected authorization'); }")
+    .replace('import { approvedSocialOAuthRedirect } from "@/lib/oauth/approved-social-redirect";', "function approvedSocialOAuthRedirect() { throw new Error('Unexpected authorization redirect'); }")
+    .replace('import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";', 'const SUPABASE_PUBLISHABLE_KEY = "synthetic-test-only"; const SUPABASE_URL = "https://mochirii-review.invalid";')
+    .replace('import { socialServiceEntitlementEnvelopeDecision } from "@/lib/supabase/social-service-entitlement";', "function socialServiceEntitlementEnvelopeDecision() { throw new Error('Unexpected entitlement'); }");
+  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
+  const keys = ["NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW", "MOCHIRII_SOCIAL_OAUTH_CLIENT_ID"];
+  const previous = keys.map((key) => process.env[key]);
+  const oldFetch = globalThis.fetch;
+  try {
+    process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW = "1";
+    process.env.MOCHIRII_SOCIAL_OAUTH_CLIENT_ID = "mochirii-review-disabled";
+    globalThis.fetch = async () => { throw new Error("Unexpected network call"); };
+    const { POST } = await import("data:text/javascript;base64," + Buffer.from(output).toString("base64"));
+    const response = await POST(new Request("https://mochirii-review.invalid/api/oauth/decision", { method: "POST" }));
+    assert.equal(response.status, 503);
+  } finally {
+    globalThis.fetch = oldFetch;
     keys.forEach((key, i) => { if (previous[i] === undefined) delete process.env[key]; else process.env[key] = previous[i]; });
   }
 });

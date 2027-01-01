@@ -49,7 +49,8 @@ export function assertHostPolicy(env) {
         env.MOCHIRII_CAKES_EXPANSION_APPROVED !== "1" ||
         env.MOCHIRII_PRODUCTION_RELEASE_APPROVED !== "1" ||
         reviewFlags.some((key) => !inactive(env[key])) ||
-        env.NEXT_PUBLIC_SUPABASE_URL === reviewSupabase || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY === reviewKeySentinel) {
+        env.NEXT_PUBLIC_SUPABASE_URL === reviewSupabase || env.NEXT_PUBLIC_SITE_URL === reviewSupabase ||
+        env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY === reviewKeySentinel || env.MOCHIRII_SOCIAL_OAUTH_CLIENT_ID === reviewKeySentinel) {
       throw new Error("Production builds require main and explicit production release and public artwork approval, without review configuration.");
     }
     if (!inactive(env.MOCHIRII_CAKES_CONTRIBUTIONS_ENABLED) &&
@@ -71,14 +72,16 @@ export function assertHostPolicy(env) {
   // URL is set. The review uses an inert URL and must never have a usable key.
   if (env.NEXT_PUBLIC_SUPABASE_URL !== reviewSupabase ||
       (env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY && env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY !== reviewKeySentinel) ||
-      (env.NEXT_PUBLIC_SITE_URL && env.NEXT_PUBLIC_SITE_URL !== "https://" + env.VERCEL_URL)) {
-    throw new Error("Hosted review requires an inert Supabase URL, an absent or inert NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, and no production site URL.");
+      (env.MOCHIRII_SOCIAL_OAUTH_CLIENT_ID && env.MOCHIRII_SOCIAL_OAUTH_CLIENT_ID !== reviewKeySentinel) ||
+      (env.NEXT_PUBLIC_SITE_URL && env.NEXT_PUBLIC_SITE_URL !== reviewSupabase &&
+       env.NEXT_PUBLIC_SITE_URL !== "https://" + env.VERCEL_URL)) {
+    throw new Error("Hosted review requires an inert Supabase/site configuration and absent or inert NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and MOCHIRII_SOCIAL_OAUTH_CLIENT_ID values.");
   }
 
   for (const [key, value] of Object.entries(env)) {
     if (value === undefined || value === "") continue;
     if (reviewFlags.includes(key) || key === "NEXT_PUBLIC_SUPABASE_URL" ||
-        key === "NEXT_PUBLIC_SITE_URL" || key === "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ||
+        key === "NEXT_PUBLIC_SITE_URL" || key === "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || key === "MOCHIRII_SOCIAL_OAUTH_CLIENT_ID" ||
         // These two system-populated Vercel identifiers are not application
         // provider secrets or telemetry emitters. The review shell mounts neither telemetry component.
         key === "VERCEL_OIDC_TOKEN" || key === "VERCEL_ANALYTICS_ID") continue;

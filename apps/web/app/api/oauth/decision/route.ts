@@ -11,7 +11,8 @@ type DecisionBody = {
 };
 
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
-const SOCIAL_OAUTH_CLIENT_ID = (process.env.MOCHIRII_SOCIAL_OAUTH_CLIENT_ID || "").trim();
+const SOCIAL_OAUTH_CLIENT_ID = process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1"
+  ? "" : (process.env.MOCHIRII_SOCIAL_OAUTH_CLIENT_ID || "").trim();
 
 type OAuthConsentPayload = {
   redirect_url?: unknown;
