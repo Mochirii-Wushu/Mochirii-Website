@@ -2,7 +2,8 @@ import { SUPABASE_PROJECT_REF } from "@/lib/public-urls";
 
 export { SUPABASE_PROJECT_REF };
 export const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
-export const SUPABASE_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
+const hostedReview = process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1";
+export const SUPABASE_PUBLISHABLE_KEY = hostedReview ? "" : process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 export const NEXT_PUBLIC_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
 export const NEXT_PUBLIC_AUTH_PROVIDER_IDS = process.env.NEXT_PUBLIC_AUTH_PROVIDER_IDS || "discord,google,twitch,apple";
 export const NEXT_PUBLIC_AUTH_PROVIDER_PLACEHOLDER_IDS = process.env.NEXT_PUBLIC_AUTH_PROVIDER_PLACEHOLDER_IDS || "";
@@ -33,7 +34,7 @@ export const SUBMISSION_FIELDS = {
 } as const;
 
 export function isSupabaseConfigured() {
-  return Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
+  return !hostedReview && Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
 }
 
 export function getSupabasePublicConfig() {

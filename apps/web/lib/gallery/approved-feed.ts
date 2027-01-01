@@ -45,6 +45,9 @@ function asFeed(value: unknown): ApprovedGalleryFeed | null {
 }
 
 export async function listApprovedGallerySubmissions(signal?: AbortSignal): Promise<PublicGalleryFeedResult> {
+  if (process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1") {
+    return { ok: true, status: 200, statusText: "OK", data: { submissions: [], count: 0 }, message: null };
+  }
   try {
     const response = await fetch(publicApprovedGalleryFeedUrl(), {
       method: "POST",

@@ -66,7 +66,7 @@ function SpotifyEmbed({
   const heightClass = height === compactEmbedHeight ? "spotify-embed--compact" : "spotify-embed--standard";
 
   useEffect(() => {
-    if (shouldLoad) return;
+    if (process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1" || shouldLoad) return;
 
     const shell = shellRef.current;
     if (!shell || typeof window === "undefined" || !("IntersectionObserver" in window)) {
@@ -95,7 +95,7 @@ function SpotifyEmbed({
       data-deferred-spotify-embed="true"
       aria-label={`Spotify player shell: ${title}`}
     >
-      {shouldLoad ? (
+      {process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW !== "1" && shouldLoad ? (
         <iframe
           src={src}
           width="100%"

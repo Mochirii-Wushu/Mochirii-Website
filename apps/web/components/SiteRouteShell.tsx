@@ -47,7 +47,7 @@ function OrdinarySiteShell({ children, reviewCakes, year }: ShellProps) {
       </div>
       {children}
       <SiteFooter authState={auth.authState} launchSpinnerViewer={auth.launchSpinnerViewer} reviewCakes={reviewCakes} year={year} />
-      {pathname && pathname !== "/shop" && (
+      {process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW !== "1" && pathname && pathname !== "/shop" && (
         <>
           <Analytics />
           <SpeedInsights />
