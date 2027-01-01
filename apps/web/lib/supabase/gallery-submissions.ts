@@ -1,16 +1,20 @@
+import { SITE_ORIGIN } from "@/lib/public-urls";
+import { galleryChoices, galleryPlatforms, inspectGalleryFile, type GalleryPlatform } from "./gallery-consent";
 import { requireBrowserSupabaseClient } from "./client";
 import {
   ACCEPTED_IMAGE_TYPES,
   INSTAGRAM_WEBSITE_OPT_IN_COPY_VERSION,
   MAX_UPLOAD_BYTES,
   MEMBER_GALLERY_BUCKET,
+  SUPABASE_PUBLISHABLE_KEY,
   SUBMISSION_FIELDS,
+  SUPABASE_PROJECT_REF,
+  SUPABASE_URL,
 } from "./config";
-import { requireAuth } from "./auth";
+import { getCurrentSession, requireAuth } from "./auth";
+import { localGalleryProject, type GalleryTransfer } from "../gallery/resumable-upload";
 import { requireActiveMember } from "./profile";
 import {
-  createError,
-  createResult,
   failedResult,
   okResult,
   type GallerySubmission,
@@ -23,39 +27,16 @@ function fieldLabel(key: string) {
   return key.replaceAll("_", " ").replace(/^\w/, (letter) => letter.toUpperCase());
 }
 
-function extensionFromFile(file: File) {
-  const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && ["jpg", "jpeg", "png", "webp"].includes(fromName)) return fromName === "jpg" ? "jpeg" : fromName;
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  return "jpeg";
-}
-
-function safeFilenamePart(name: string) {
-  const base = name
-    .replace(/\.[^.]+$/, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
-
-  return base || "gallery-image";
-}
-
-function buildStoragePath(userId: string, file: File) {
-  const randomPart =
-    typeof window !== "undefined" && typeof window.crypto?.randomUUID === "function"
-      ? window.crypto.randomUUID()
-      : Math.random().toString(36).slice(2, 12);
-  const filename = `${Date.now()}-${randomPart}-${safeFilenamePart(file.name)}.${extensionFromFile(file)}`;
-  return `${userId}/${filename}`;
+function isolatedFromLiveStorage() {
+  const backend = new URL(SUPABASE_URL);
+  return backend.hostname !== SUPABASE_PROJECT_REF + ".supabase.co" || window.location.origin === SITE_ORIGIN;
 }
 
 export function validateGalleryFile(file: File | null | undefined) {
   if (!file) throw new Error("Choose an image file before uploading.");
   if (!acceptedTypes.has(file.type)) throw new Error("Upload a JPEG, PNG, or WebP image.");
   if (file.size <= 0) throw new Error("The selected file is empty.");
-  if (file.size > MAX_UPLOAD_BYTES) throw new Error("Images must be 50 MB or smaller.");
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error("Images must be 50 MiB or smaller.");
 }
 
 export function cleanSubmissionMetadata(metadata: GallerySubmissionMetadata = {}) {
@@ -71,62 +52,139 @@ export function cleanSubmissionMetadata(metadata: GallerySubmissionMetadata = {}
   return clean as Pick<GallerySubmissionMetadata, keyof typeof SUBMISSION_FIELDS>;
 }
 
-export async function uploadMemberGalleryImage(file: File | null | undefined, metadata: GallerySubmissionMetadata = {}) {
+export function stagedGalleryUpload() {
+  return process.env.NEXT_PUBLIC_GALLERY_STAGE === "true"
+    && typeof window !== "undefined" && localGalleryProject(SUPABASE_URL)
+    && window.location.hostname === new URL(SUPABASE_URL).hostname;
+}
+
+export async function uploadMemberGalleryImage(
+  file: File | null, metadata: GallerySubmissionMetadata, transfer: GalleryTransfer,
+  signal: AbortSignal, progress: (percent: number) => void,
+) {
+  const { owner, id } = transfer;
   try {
-    const client = requireBrowserSupabaseClient();
-    validateGalleryFile(file);
-    const validFile = file as File;
-
+    if (!isolatedFromLiveStorage()) return failedResult("Image uploads are unavailable in this preview.");
+    if (!file) return failedResult("Choose an image file before uploading.");
+    const details = await prepareGalleryImage(file, metadata);
     const access = await requireActiveMember({ refresh: true });
-    if (!access.ok || !access.data?.user) return access;
-
-    const user = access.data.user;
-    const cleanMetadata = cleanSubmissionMetadata(metadata);
-    const storagePath = buildStoragePath(user.id, validFile);
-    const { data: uploadData, error: uploadError } = await client.storage
-      .from(MEMBER_GALLERY_BUCKET)
-      .upload(storagePath, validFile, {
-        cacheControl: "3600",
-        contentType: validFile.type,
-        upsert: false,
-      });
-
-    if (uploadError) return failedResult(uploadError);
-
-    const row = {
-      user_id: user.id,
-      storage_bucket: MEMBER_GALLERY_BUCKET,
-      storage_path: storagePath,
-      original_filename: validFile.name.slice(0, 255) || "gallery-image",
-      mime_type: validFile.type,
-      size_bytes: validFile.size,
-      ...cleanMetadata,
-      instagram_opt_in: metadata.instagramOptIn === true,
-      instagram_opt_in_at: metadata.instagramOptIn === true ? new Date().toISOString() : null,
-      instagram_opt_in_source: metadata.instagramOptIn === true ? "website_upload" : null,
-      instagram_opt_in_copy_version: metadata.instagramOptIn === true ? INSTAGRAM_WEBSITE_OPT_IN_COPY_VERSION : null,
-    };
-
-    const { data: submission, error: insertError } = await client
-      .from("gallery_submissions")
-      .insert(row)
-      .select("*")
-      .single();
-
-    if (insertError) {
-      await client.storage.from(MEMBER_GALLERY_BUCKET).remove([storagePath]).catch(() => {});
-      return failedResult(insertError, { upload: uploadData, storagePath });
+    if (!owner || !access.ok || access.data?.user?.id !== owner || access.data.profile?.id !== owner) {
+      return failedResult("Check your sign-in and membership before submitting.");
     }
 
-    return okResult(
-      {
-        upload: uploadData,
-        submission: submission as GallerySubmission,
-      },
-      "Image submitted for moderation.",
-    );
+    const client = requireBrowserSupabaseClient();
+    if (stagedGalleryUpload()) {
+      const { uploadGalleryOriginal } = await import("../gallery/resumable-upload");
+      signal.throwIfAborted();
+      const reservation = { p_upload_id: id, p_owner: owner };
+      const { data, error } = await client.rpc("gallery_reserve_upload", {
+        ...reservation, p_size_bytes: file.size, p_mime_type: file.type, p_digest: details.content_sha256,
+      }).abortSignal(signal);
+      if (error || !data?.ok || data.upload_id !== id) {
+        return failedResult("This upload could not start. Check your membership and pending submissions.");
+      }
+      if (data.state === "reserved") {
+        await uploadGalleryOriginal(file, transfer, {
+          project: SUPABASE_URL, publicKey: SUPABASE_PUBLISHABLE_KEY, signal, progress,
+          session: async () => {
+            const session = (await getCurrentSession()).data?.session;
+            return session ? { owner: session.user.id, token: session.access_token } : null;
+          },
+        });
+      } else if (data.state !== "stored" && data.state !== "submitted") {
+        return failedResult(unconfirmed);
+      }
+      signal.throwIfAborted();
+      const result = await client.rpc("gallery_complete_upload", {
+        ...reservation, p_metadata: { ...details, gallery_permission: true },
+      }).abortSignal(signal);
+      if (result.error || result.data?.submission_id !== id) {
+        return failedResult(result.error?.code === "23505"
+          ? "This image is already awaiting review. Check My Submissions."
+          : unconfirmed);
+      }
+      return okResult(null, "Image submitted for moderation.");
+    }
+
+    const bucket = client.storage.from(MEMBER_GALLERY_BUCKET);
+    const extension = file.type.slice(6);
+    const storagePath = owner + "/" + crypto.randomUUID() + "." + extension;
+    // An anonymous Blob keeps the local filename out of multipart uploads.
+    const { error: uploadError } = await bucket.upload(storagePath, file.slice(0, file.size, file.type), {
+      cacheControl: "0",
+      contentType: file.type,
+      upsert: false,
+    });
+    if (uploadError) return failedResult("The image could not be uploaded. Check your connection and try again.");
+
+    const { error, status } = await client.from("gallery_submissions").insert({
+      user_id: owner,
+      storage_bucket: MEMBER_GALLERY_BUCKET,
+      storage_path: storagePath,
+      original_filename: "gallery-image." + extension,
+      mime_type: file.type,
+      size_bytes: file.size,
+      ...details,
+    });
+    if (error) {
+      // A transport failure can hide a committed insert. Never remove a source
+      // that might now belong to a submission or retry a submission implicitly.
+      if (!status || status < 400 || status >= 500 || status === 408) return failedResult(unconfirmed);
+      const removed = await bucket.remove([storagePath]).catch(() => null);
+      if (!removed || removed.error) return failedResult("The image was not submitted. Ask a moderator to check the private upload.");
+      return failedResult(error.code === "23505"
+        ? "This image is already awaiting review. Check My Submissions."
+        : "The image could not be submitted. Check your membership and image details.");
+    }
+    return okResult(null, "Image submitted for moderation.");
   } catch (error) {
-    return failedResult(error);
+    if (signal.aborted) return failedResult("Upload paused. Check My Submissions before resuming with the same image.");
+    return failedResult(error instanceof ImageInputError ? error.message : unconfirmed);
+  }
+}
+
+const unconfirmed = "Submission could not be confirmed. Check My Submissions before trying again.";
+class ImageInputError extends Error {}
+
+async function prepareGalleryImage(file: File, metadata: GallerySubmissionMetadata) {
+  try {
+    validateGalleryFile(file);
+    const fields = cleanSubmissionMetadata(metadata);
+    if (!fields.title) throw new Error("Describe the image in the title.");
+    const choices = galleryChoices(metadata);
+    if (!stagedGalleryUpload()) return { ...fields, ...choices, content_sha256: await inspectGalleryFile(file) };
+    // Check dimensions and animation before the browser decodes untrusted media.
+    const { inspectGalleryInput } = await import("../gallery/media-policy");
+    const bytes = await file.arrayBuffer();
+    try {
+      if (inspectGalleryInput(new Uint8Array(bytes)).mimeType !== file.type) throw new Error();
+    } catch {
+      throw new Error("Choose a still image up to 40 megapixels and 16,384 pixels on each side.");
+    }
+    return { ...fields, ...choices, content_sha256: await inspectGalleryFile(file, bytes) };
+  } catch (error) {
+    throw new ImageInputError(error instanceof Error && !(error instanceof DOMException)
+      ? error.message : "Choose a readable image and try again.");
+  }
+}
+
+export async function withdrawGalleryConsent(id: string, platform: GalleryPlatform) {
+  const unavailable = "The change could not be confirmed. Refresh your submissions and check again.";
+  try {
+    if (!isolatedFromLiveStorage()) return failedResult("Changes are unavailable in this preview.");
+    if (!Object.hasOwn(galleryPlatforms, platform)) return failedResult(unavailable);
+    const { data, error } = await requireBrowserSupabaseClient().rpc("withdraw_gallery_consent", {
+      p_submission_id: id,
+      p_platform: platform,
+    });
+    if (error || !["withdrawn", "already-withdrawn", "takedown-review"].includes(data?.status)) {
+      return failedResult(unavailable);
+    }
+    return okResult(data.status, data.status === "takedown-review"
+      ? "Permission withdrawn. A moderator must check whether a post needs removal."
+      : "Sharing permission withdrawn for " + galleryPlatforms[platform] + ".");
+  } catch {
+    return failedResult(unavailable);
   }
 }
 
@@ -134,26 +192,24 @@ export async function listMyGallerySubmissions() {
   try {
     const client = requireBrowserSupabaseClient();
     const auth = await requireAuth();
-    if (!auth.ok || !auth.data?.user) return auth;
+    if (!auth.ok || !auth.data?.user) return failedResult<GallerySubmission[]>("Sign in to see your submissions.");
 
-    const { data, error, status, statusText } = await client
-      .from("gallery_submissions")
-      .select("id,storage_bucket,storage_path,original_filename,mime_type,size_bytes,title,caption,category,status,rejection_reason,reviewed_at,created_at,updated_at,submission_source,instagram_opt_in,instagram_opt_in_at,instagram_opt_in_source,instagram_opt_in_copy_version")
-      .eq("user_id", auth.data.user.id)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      return createResult<GallerySubmission[]>({
-        ok: false,
-        status,
-        statusText,
-        data: null,
-        error: createError(error),
-      });
-    }
-
-    return okResult((Array.isArray(data) ? data : []) as GallerySubmission[]);
-  } catch (error) {
-    return failedResult<GallerySubmission[]>(error);
+    const owner = auth.data.user.id;
+    const fields = "id,original_filename,mime_type,size_bytes,title,caption,category,status,rejection_reason,reviewed_at,created_at,updated_at,submission_source,instagram_opt_in,instagram_opt_in_at,instagram_opt_in_source,instagram_opt_in_copy_version";
+    const read = (columns: string) => client.from("gallery_submissions").select(columns)
+      .eq("user_id", owner).order("created_at", { ascending: false });
+    let result = await read(fields + ",facebook_opt_in,tiktok_opt_in,gallery_credit_alias");
+    // A pre-migration backend can still show previous website and Instagram choices.
+    // Never retry a failed write with fewer permission fields.
+    if (result.error?.code === "42703") result = await read(fields);
+    const { data, error } = result;
+    if (error) return failedResult<GallerySubmission[]>("Your submissions could not be loaded.");
+    const rows = (Array.isArray(data) ? data : []) as unknown as GallerySubmission[];
+    // Instagram-only permissions never imply consent for another destination.
+    return okResult(rows.map((row) => row.instagram_opt_in_copy_version === INSTAGRAM_WEBSITE_OPT_IN_COPY_VERSION
+      ? { ...row, facebook_opt_in: false, tiktok_opt_in: false }
+      : row));
+  } catch {
+    return failedResult<GallerySubmission[]>("Your submissions could not be loaded.");
   }
 }

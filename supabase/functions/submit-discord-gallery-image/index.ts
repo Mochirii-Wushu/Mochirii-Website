@@ -1,9 +1,18 @@
 import { withProtectedCors } from "../_shared/cors.ts";
+import { readInteractionBytes } from "../_shared/discord-interaction-body.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 import { getServiceRoleKey } from "../_shared/supabase-service-role.ts";
 
 type JsonRecord = Record<string, unknown>;
+type IngestConfig = {
+  supabaseUrl: string;
+  serviceRoleKey: string;
+  ingestSecret: string;
+  configuredGuildId: string;
+  configuredChannelId: string;
+  configuredRequiredRoleIds: string[];
+};
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -123,15 +132,15 @@ function filenameFromInput(value: unknown, mime: string, attachmentId: string): 
   return /\.[a-z0-9]{2,5}$/i.test(withName) ? withName : `${withName}.${extensionForMime(mime)}`;
 }
 
-function validAttachmentUrl(value: unknown): string | null {
-  const text = safeString(value, 4096);
-  if (!text) return null;
+function validAttachmentUrl(value: unknown, attachmentId: string | null): string | null {
+  if (typeof value !== "string" || value.length > 4096 || value.includes("#")) return null;
 
   try {
-    const url = new URL(text);
-    const hasAttachmentPath =
-      url.pathname.includes("/attachments/") || url.pathname.includes("/ephemeral-attachments/");
-    if (url.protocol !== "https:" || !DISCORD_CDN_HOSTS.has(url.hostname) || !hasAttachmentPath) {
+    const url = new URL(value);
+    const path = /^\/(?:ephemeral-)?attachments\/\d{16,22}\/(\d{16,22})\/[^/]+$/.exec(url.pathname);
+    const hasAttachmentPath = path?.[1] === attachmentId;
+    if (url.protocol !== "https:" || url.port || url.username || url.password || url.href !== value ||
+      !DISCORD_CDN_HOSTS.has(url.hostname) || !hasAttachmentPath) {
       return null;
     }
     return url.toString();
@@ -168,15 +177,61 @@ function bearerOrHeaderSecret(req: Request): string {
 
 async function readJsonBody(req: Request): Promise<JsonRecord | null> {
   try {
-    return asRecord(await req.json());
+    const bytes = await readInteractionBytes(req);
+    return asRecord(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
   } catch {
     return null;
   }
 }
 
-Deno.serve((req: Request) => withProtectedCors(req, handleRequest(req)));
+// One allocation, bounded by validated Discord metadata even without Content-Length.
+async function readAttachment(response: Response, declaredSize: number): Promise<Uint8Array | null> {
+  const reader = response.body?.getReader();
+  if (!reader) return null;
+  try {
+    const bytes = new Uint8Array(declaredSize);
+    let offset = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return offset === declaredSize ? bytes : null;
+      if (!value.length || value.length > declaredSize - offset) return null;
+      bytes.set(value, offset);
+      offset += value.length;
+    }
+  } finally {
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+function serverConfig(): IngestConfig {
+  return {
+    supabaseUrl: Deno.env.get("SUPABASE_URL") || "",
+    serviceRoleKey: getServiceRoleKey(),
+    ingestSecret: Deno.env.get("DISCORD_GALLERY_INGEST_SECRET") || "",
+    configuredGuildId: Deno.env.get("DISCORD_GUILD_ID") || "",
+    configuredChannelId: Deno.env.get("DISCORD_GALLERY_CHANNEL_ID") || "",
+    configuredRequiredRoleIds: parseCsv(Deno.env.get("DISCORD_REQUIRED_ROLE_IDS")),
+  };
+}
+
+if (import.meta.main) Deno.serve((req: Request) => withProtectedCors(req, handleRequest(req)));
 
 async function handleRequest(req: Request): Promise<Response> {
+  return await submitGalleryImage(req, undefined, fetch);
+}
+
+export async function submitGalleryImage(req: Request, config: IngestConfig | undefined, fetchImpl: typeof fetch): Promise<Response> {
+  try {
+    return await ingest(req, config, fetchImpl);
+  } catch {
+    // Provider failures can contain private object paths or attachment credentials.
+    console.error("submit-discord-gallery-image request failed");
+    return jsonResponse({ ok: false, error: "submission_failed", message: "Gallery submission could not be queued." }, 500);
+  }
+}
+
+async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl: typeof fetch): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS_HEADERS });
   }
@@ -185,12 +240,9 @@ async function handleRequest(req: Request): Promise<Response> {
     return jsonResponse({ ok: false, message: "Method not allowed." }, 405);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-  const serviceRoleKey = getServiceRoleKey();
-  const ingestSecret = Deno.env.get("DISCORD_GALLERY_INGEST_SECRET") || "";
-  const configuredGuildId = Deno.env.get("DISCORD_GUILD_ID") || "";
-  const configuredChannelId = Deno.env.get("DISCORD_GALLERY_CHANNEL_ID") || "";
-  const configuredRequiredRoleIds = parseCsv(Deno.env.get("DISCORD_REQUIRED_ROLE_IDS"));
+  const {
+    supabaseUrl, serviceRoleKey, ingestSecret, configuredGuildId, configuredChannelId, configuredRequiredRoleIds,
+  } = config ?? serverConfig();
   const guildConfigMatches = configuredGuildId === EXPECTED_DISCORD_GUILD_ID;
   const roleConfigMatches = expectedRoleConfigMatches(configuredRequiredRoleIds);
 
@@ -252,9 +304,9 @@ async function handleRequest(req: Request): Promise<Response> {
   const messageId = snowflake(body.messageId);
   const attachmentId = snowflake(body.attachmentId);
   const discordUserId = snowflake(body.discordUserId);
-  const attachmentUrl = validAttachmentUrl(body.attachmentUrl);
+  const attachmentUrl = validAttachmentUrl(body.attachmentUrl, attachmentId);
   const declaredMime = normalizedMime(body.mimeType);
-  const declaredSize = Number(body.sizeBytes || 0);
+  const declaredSize = body.sizeBytes;
   const title = safeString(body.title, 80);
   const caption = safeString(body.caption, 300);
   const instagramOptIn = booleanTrue(body.instagramOptIn);
@@ -266,7 +318,7 @@ async function handleRequest(req: Request): Promise<Response> {
     !attachmentId ||
     !discordUserId ||
     !attachmentUrl ||
-    !Number.isFinite(declaredSize) ||
+    typeof declaredSize !== "number" || !Number.isSafeInteger(declaredSize) ||
     declaredSize <= 0 ||
     declaredSize > MAX_SIZE_BYTES
   ) {
@@ -281,6 +333,7 @@ async function handleRequest(req: Request): Promise<Response> {
   }
 
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    global: { fetch: fetchImpl },
     auth: {
       persistSession: false,
       autoRefreshToken: false,
@@ -296,10 +349,7 @@ async function handleRequest(req: Request): Promise<Response> {
     .maybeSingle();
 
   if (existingError) {
-    console.error("submit-discord-gallery-image duplicate lookup failed", {
-      code: existingError.code,
-      message: existingError.message,
-    });
+    console.error("submit-discord-gallery-image duplicate lookup failed");
 
     return jsonResponse(
       {
@@ -332,10 +382,7 @@ async function handleRequest(req: Request): Promise<Response> {
     .maybeSingle();
 
   if (profileError) {
-    console.error("submit-discord-gallery-image profile lookup failed", {
-      code: profileError.code,
-      message: profileError.message,
-    });
+    console.error("submit-discord-gallery-image profile lookup failed");
 
     return jsonResponse(
       {
@@ -375,16 +422,16 @@ async function handleRequest(req: Request): Promise<Response> {
 
   let attachmentResponse: Response;
   try {
-    attachmentResponse = await fetch(attachmentUrl, {
+    attachmentResponse = await fetchImpl(attachmentUrl, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(30_000),
       headers: {
         Accept: [...ALLOWED_MIME_TYPES].join(", "),
         "User-Agent": "Mochirii-Reaper-Gallery-Ingest/1.0",
       },
     });
-  } catch (error) {
-    console.error("submit-discord-gallery-image attachment fetch failed", {
-      message: error instanceof Error ? error.message : String(error),
-    });
+  } catch {
+    console.error("submit-discord-gallery-image attachment fetch failed");
 
     return jsonResponse(
       {
@@ -396,11 +443,9 @@ async function handleRequest(req: Request): Promise<Response> {
     );
   }
 
-  if (!attachmentResponse.ok) {
-    console.error("submit-discord-gallery-image attachment fetch returned non-ok", {
-      status: attachmentResponse.status,
-      statusText: attachmentResponse.statusText,
-    });
+  if (attachmentResponse.status !== 200 || attachmentResponse.url !== attachmentUrl || attachmentResponse.redirected) {
+    void attachmentResponse.body?.cancel().catch(() => {});
+    console.error("submit-discord-gallery-image unexpected attachment response");
 
     return jsonResponse(
       {
@@ -412,9 +457,11 @@ async function handleRequest(req: Request): Promise<Response> {
     );
   }
 
-  const contentLength = Number(attachmentResponse.headers.get("content-length") || 0);
+  const lengthHeader = attachmentResponse.headers.get("content-length");
+  const contentLength = Number(lengthHeader);
   const responseMime = normalizedMime(attachmentResponse.headers.get("content-type"));
-  if (Number.isFinite(contentLength) && contentLength > MAX_SIZE_BYTES) {
+  if (contentLength > MAX_SIZE_BYTES) {
+    void attachmentResponse.body?.cancel().catch(() => {});
     return jsonResponse(
       {
         ok: false,
@@ -425,7 +472,20 @@ async function handleRequest(req: Request): Promise<Response> {
     );
   }
 
-  const bytes = new Uint8Array(await attachmentResponse.arrayBuffer());
+  if (lengthHeader !== null && (!/^\d+$/.test(lengthHeader) || contentLength !== declaredSize)) {
+    void attachmentResponse.body?.cancel().catch(() => {});
+    return jsonResponse({ ok: false, error: "invalid_attachment_content", message: "Attachment size did not match." }, 400);
+  }
+
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await readAttachment(attachmentResponse, declaredSize);
+  } catch {
+    return jsonResponse({ ok: false, error: "attachment_fetch_failed", message: "Discord attachment could not be downloaded." }, 502);
+  }
+  if (!bytes) {
+    return jsonResponse({ ok: false, error: "invalid_attachment_content", message: "Attachment size did not match." }, 400);
+  }
   const sniffedMime = sniffMime(bytes);
 
   if (bytes.byteLength <= 0 || bytes.byteLength > MAX_SIZE_BYTES || !sniffedMime) {
@@ -482,9 +542,7 @@ async function handleRequest(req: Request): Promise<Response> {
       });
     }
 
-    console.error("submit-discord-gallery-image storage upload failed", {
-      message: uploadError.message,
-    });
+    console.error("submit-discord-gallery-image storage upload failed");
 
     return jsonResponse(
       {
@@ -496,7 +554,7 @@ async function handleRequest(req: Request): Promise<Response> {
     );
   }
 
-  const { data: insertedData, error: insertError } = await adminClient
+  const { data: insertedData, error: insertError, status: insertStatus } = await adminClient
     .from("gallery_submissions")
     .insert({
       user_id: userId,
@@ -524,12 +582,23 @@ async function handleRequest(req: Request): Promise<Response> {
     .maybeSingle();
 
   if (insertError || !insertedData) {
-    await adminClient.storage.from(MEMBER_GALLERY_BUCKET).remove([storagePath]);
+    // Only a definitive constraint rejection plus an empty path lookup permits
+    // cleanup. A missing response may hide a committed moderation row.
+    if (insertError && !insertedData && (insertStatus === 400 || insertStatus === 409) &&
+      ["23502", "23503", "23505", "23514"].includes(insertError.code)) {
+      const references = await adminClient
+        .from("gallery_submissions")
+        .select("id")
+        .eq("storage_bucket", MEMBER_GALLERY_BUCKET)
+        .eq("storage_path", storagePath)
+        .limit(1);
+      if (references.status === 200 && !references.error && Array.isArray(references.data) && references.data.length === 0) {
+        const cleanup = await adminClient.storage.from(MEMBER_GALLERY_BUCKET).remove([storagePath]);
+        if (cleanup.error) console.error("submit-discord-gallery-image unreferenced upload cleanup failed");
+      }
+    }
 
-    console.error("submit-discord-gallery-image submission insert failed", {
-      code: insertError?.code,
-      message: insertError?.message || "Missing inserted row",
-    });
+    console.error("submit-discord-gallery-image submission insert failed");
 
     return jsonResponse(
       {

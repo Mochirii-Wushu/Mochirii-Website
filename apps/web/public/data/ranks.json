@@ -44,6 +44,10 @@
           ]
         },
         {
+          "name": "Steward",
+          "body": []
+        },
+        {
           "name": "Hall Leader",
           "body": [
             "Looks after one hall & handles its wider needs."
@@ -62,9 +66,15 @@
       ],
       "ranks": [
         {
-          "name": "Dharmapala",
+          "name": "Dharmapāla",
           "body": [
             "Leads day-to-day coordination & settles routine concerns."
+          ]
+        },
+        {
+          "name": "Petal Keeper",
+          "body": [
+            "Shares updates & helps members join guild life."
           ]
         },
         {
@@ -74,10 +84,8 @@
           ]
         },
         {
-          "name": "Petal Keeper",
-          "body": [
-            "Shares updates & helps members join guild life."
-          ]
+          "name": "Kitoko",
+          "body": []
         }
       ]
     },
@@ -86,14 +94,13 @@
       "description": "Members give Mōchirīī its life. Each rank marks trust shown through habits over time.",
       "image": "./assets/img/ranks/members.webp",
       "pills": [
-        "Rice Sprout",
-        "Softwind",
+        "Mōchī Blossom",
         "Young Bamboo",
-        "Mochi Blossom"
+        "Rice Sprout"
       ],
       "ranks": [
         {
-          "name": "Mochi Blossom",
+          "name": "Mōchī Blossom",
           "body": [
             "A trusted veteran who has shared many seasons & helped the guild feel like home."
           ]
@@ -102,12 +109,6 @@
           "name": "Young Bamboo",
           "body": [
             "A rooted member who joins in often & contributes with most activities."
-          ]
-        },
-        {
-          "name": "Softwind",
-          "body": [
-            "A familiar face who knows the guild & takes part with generosity."
           ]
         },
         {

@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { readClientReferences as parseManifest } from "./client-reference-manifest.mjs";
 import path from "node:path";
 import { brotliCompressSync, constants as zlibConstants } from "node:zlib";
 
@@ -24,6 +25,7 @@ const publicRoutes = [
   "/raffle",
   "/raffle/rules/[version]",
   "/ranks",
+  "/shop",
   "/recruitment",
   "/spotify",
   "/spotlight",
@@ -60,15 +62,6 @@ for (const route of discoveredRoutes) {
 }
 for (const route of classifiedRoutes) {
   if (!discoveredRoutes.includes(route)) failures.push(`classified route ${route} has no app page`);
-}
-
-function parseManifest(file, route) {
-  const source = readFileSync(file, "utf8");
-  const marker = `globalThis.__RSC_MANIFEST[${JSON.stringify(route)}] = `;
-  const start = source.indexOf(marker);
-  const end = source.lastIndexOf(";");
-  if (start < 0 || end < start) throw new Error(`${route} client-reference manifest assignment was not found.`);
-  return JSON.parse(source.slice(start + marker.length, end));
 }
 
 function entryFiles(entries, suffix) {

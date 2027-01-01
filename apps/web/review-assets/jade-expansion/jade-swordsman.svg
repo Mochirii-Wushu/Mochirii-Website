@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" stroke-linecap="round" stroke-linejoin="round">
+  <title>Jade Swordsman</title>
+  <desc>A winking mochi in a jade robe and gold headband, carrying a sword under a crescent moon.</desc>
+  <defs>
+    <radialGradient id="sky" cx=".55" cy=".65" r=".72">
+      <stop stop-color="#498b71"/>
+      <stop offset="1" stop-color="#0c322b"/>
+    </radialGradient>
+    <linearGradient id="rice" x2=".2" y2="1">
+      <stop stop-color="#fffdf5"/>
+      <stop offset=".8" stop-color="#fff1dc"/>
+      <stop offset="1" stop-color="#eacbab"/>
+    </linearGradient>
+    <linearGradient id="silk" x2=".65" y2="1">
+      <stop stop-color="#56ad88"/>
+      <stop offset="1" stop-color="#145548"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".3" y2="1">
+      <stop stop-color="#ffe6a0"/>
+      <stop offset="1" stop-color="#c48a47"/>
+    </linearGradient>
+    <clipPath id="medallion"><circle cx="128" cy="128" r="127"/></clipPath>
+  </defs>
+  <g clip-path="url(#medallion)">
+    <circle cx="128" cy="128" r="128" fill="url(#sky)"/>
+    <path fill="#f4d48d" d="M79 29a27 27 0 1 0 21 42A29 29 0 0 1 79 29Z"/>
+    <g fill="#ffe8b1">
+      <path d="M136 19l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM178 37l2 6 7 2-7 2-2 6-2-6-7-2 7-2z"/>
+      <circle cx="118" cy="46" r="2"/><circle cx="151" cy="54" r="2"/><circle cx="46" cy="80" r="2"/>
+    </g>
+    <path fill="#28604d" d="M0 115l35-26 17 10 28-19 39 33 58-40 28 24 27-15 24 16v114H0Z"/>
+    <path fill="#164638" d="M0 123l16-8 37 15 23-5 56 28 87-37 37 12v128H0Z"/>
+    <g fill="none" stroke="#a5d7b3" stroke-width="3" opacity=".6">
+      <path d="M9 109h42q9 0 9-7t-10-4M20 116h22M195 106h53M221 113h24"/>
+    </g>
+    <g transform="translate(183 119) rotate(28)" stroke="#11382f" stroke-width="4">
+      <path d="M-12 10v-59L1-79l12 30v59Z" fill="#f7ebce"/>
+      <path d="M1-73v83" stroke="#b1c9bf" stroke-width="3"/>
+      <path d="M-9 19H9V67H-9Z" fill="#773548"/>
+      <path d="M-21 9q20 9 42 0l4 11q-24 13-50 0Z" fill="url(#gold)"/>
+      <path d="M-8 30l15 9M-8 45l15 9" stroke="#edc778"/>
+    </g>
+    <path d="M68 100q-21-10-37 21l18-5-12 11q25 1 35-19" fill="#ba3951" stroke="#4b2e25" stroke-width="4"/>
+    <path d="M52 161c0-57 33-98 76-98 44 0 76 42 76 98 0 36-30 50-76 50s-76-14-76-50Z" fill="url(#rice)" stroke="#15382d" stroke-width="6"/>
+    <path d="M65 125q6-25 28-38" fill="none" stroke="#fff" stroke-width="6"/>
+    <path d="M66 102q62-20 124 0l6 14q-68-24-136 0Z" fill="url(#silk)" stroke="#15382d" stroke-width="4"/>
+    <path d="M68 105q60-18 120 0" fill="none" stroke="#f9db93" stroke-width="3"/>
+    <path d="M128 79l16 15-16 16-16-16Z" fill="url(#gold)" stroke="#653e23" stroke-width="3"/>
+    <path d="M128 85l9 9-9 9-9-9Z" fill="#2d826b"/>
+    <path d="M128 85l-9 9h18Z" fill="#9ce6bd"/>
+    <g fill="#24372c">
+      <ellipse cx="97" cy="141" rx="7.5" ry="11"/>
+      <circle cx="99" cy="136" r="3" fill="#fff"/>
+      <path d="M148 143q11-14 22 0M117 150q10 15 21 0" fill="none" stroke="#24372c" stroke-width="5.5"/>
+    </g>
+    <g fill="#ec9c99"><ellipse cx="81" cy="156" rx="10" ry="5"/><ellipse cx="174" cy="156" rx="10" ry="5"/></g>
+    <path d="M39 245q0-43 38-70l51 20 50-20q39 24 39 70v12H39Z" fill="url(#silk)" stroke="#15382d" stroke-width="6"/>
+    <path d="M76 175q16 7 56 36l45-36 12 8-65 64-58-64Z" fill="#fff4df" stroke="#15382d" stroke-width="4"/>
+    <path d="M59 193q44 40 101 63H83l-34-49ZM192 192l-66 51 20 13 62-44Z" fill="#185046" stroke="#0d322b" stroke-width="4"/>
+    <path d="M58 195l69 54M196 195l-54 44" stroke="#eac87d" stroke-width="5"/>
+    <circle cx="128" cy="239" r="15" fill="url(#gold)" stroke="#15382d" stroke-width="4"/>
+    <path d="M128 229l8 10-8 10-8-10Z" fill="#21614e"/>
+  </g>
+  <circle cx="128" cy="128" r="124" fill="none" stroke="#f4d48d" stroke-width="3"/>
+</svg>

@@ -61,14 +61,12 @@ export function LeadersPage() {
                   <OverlayCard image={leader.image || "./assets/img/leaders/leader-silhouette.webp"} alt={leader.alt || `${text(leader.role, "Leader")} portrait`} aspectRatio="3 / 4">
                     <div className="overlay-card__meta">
                       <BadgeRow items={[text(leader.role, "Role")]} />
-                      <span className="meta-text">{text(leader.availability)}</span>
+                      {leader.availability ? <span className="meta-text">{text(leader.availability)}</span> : null}
                     </div>
                     <h3 className="section-title section-title--sm u-mt-10">
                       {text(leader.name, "Leader")}
                     </h3>
-                    <p className="muted u-mt-10">
-                      {text(leader.summary)}
-                    </p>
+                    {leader.summary ? <p className="muted u-mt-10">{text(leader.summary)}</p> : null}
                     <LeaderProfileButton
                       slug={text(leader.memberProfileSlug)}
                       fallbackHref={cleanRoute(leader.profileHref, "")}

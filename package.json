@@ -10,6 +10,8 @@
   "description": "Canonical Mochirii website, storefront, and backend repository.",
   "scripts": {
     "toolchain:check": "node scripts/check-local-toolchain.mjs",
+    "test:twitch-live": "node --experimental-default-type=module --experimental-strip-types --test apps/web/lib/twitch-live/status.test.mts apps/web/lib/twitch-live/proxy.test.mts && deno test --lock=deno.lock --frozen=true supabase/functions/twitch-live-status/index_test.ts",
+    "smoke:twitch-live": "node scripts/smoke-home-twitch-live.mjs",
     "test:local-toolchain": "node --test scripts/lib/local-toolchain.test.mjs",
     "check": "node scripts/check-all.mjs",
     "check:accessibility-route-matrix": "node scripts/check-accessibility-route-matrix.mjs",

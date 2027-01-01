@@ -197,9 +197,12 @@ if (!/--font-noto-serif-sc:"bodyFont",\s*Noto Serif SC Fallback/.test(fontCss)) 
 if (emittedFonts.size !== 2) failures.push(`font bundle emits ${emittedFonts.size} font files; expected 2`);
 
 const fontPreloads = homeFontPreloads();
-if (fontPreloads.length !== 2) failures.push(`Home emits ${fontPreloads.length} font preloads; expected 2`);
+if (fontPreloads.length !== 0) failures.push("Shell fonts must load once via CSS, without duplicate preload hints");
+if ((layout.match(/\bpreload:\s*false\b/g) || []).length !== expectedFonts.length) {
+  failures.push("Both shell fonts must explicitly use CSS discovery");
+}
 for (const emitted of emittedFonts) {
-  if (!fontPreloads.some((href) => href.endsWith(`/${emitted}`))) failures.push(`Home does not preload ${emitted}`);
+  if (fontCss.split(emitted).length !== 2) failures.push(`Expected one CSS source for ${emitted}`);
 }
 
 if (failures.length) {
@@ -212,5 +215,5 @@ const fontBytes = [...emittedFonts].reduce((total, file) => total + statSync(pat
 console.log("Font bundle guard passed.");
 console.log(`- Font-bearing CSS: ${formatKiB(fontCssBrotli)} Brotli across ${fontCssFiles.length} chunk(s).`);
 console.log(`- Font payload: ${formatKiB(fontBytes)} across ${emittedFonts.size} Latin WOFF2 file(s).`);
-console.log(`- Home preloads exactly ${fontPreloads.length} font file(s).`);
+console.log(`- Home uses ${emittedFonts.size} CSS sources and ${fontPreloads.length} font preloads.`);
 console.log("- Existing CSS variables, weights, swap behavior, and metric-adjusted fallbacks are preserved.");

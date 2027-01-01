@@ -18,6 +18,11 @@ Home should route visitors onward without duplicating:
 Current Home order is Hero with Guild Seal, Guild Bulletin, Guild Guide, Member Spotlight, Guild Gallery, then the
 global footer. Keep current/actionable information and primary destinations ahead of supporting identity material.
 
+When the separately configured live-stream feature is enabled, its live-only
+card appears after Hero with Guild Seal and before Guild Bulletin. Offline,
+unknown, expired and unconfigured states render no card or reserved gap. See
+[`operations/home-twitch-live.md`](operations/home-twitch-live.md).
+
 ## 2. Data Source
 
 - Home data lives in `apps/web/public/data/home.json`.
@@ -138,6 +143,18 @@ Official Social Profiles are direct HTTPS links, not embeds. Keep provider URLs 
 widgets or SDKs, and do not load provider assets or requests before a visitor activates a link. General-purpose
 provider marks belong only under `apps/web/public/assets/social-profiles` and must satisfy that directory's provenance
 and permission contract; authentication-provider marks are not reusable.
+
+The owner-approved homepage stream is a narrow exception for its own focused
+component, not the profile links or shared shell. It uses a same-origin public
+status endpoint; only explicit Watch here activation may load the official
+Twitch iframe. Do not load provider SDKs, thumbnails, preconnections or frames
+before activation. Preserve the existing header/footer no-embed tests.
+Activation is kept only in component memory for the current observed broadcast
+fingerprint. A changed fingerprint, unavailable status, expiry or backgrounding
+requires another click. Cached status cannot extend its original expiry, and
+polling cannot guarantee detection of every reconnect or unobserved broadcast.
+Home/non-Home navigation obtains a fresh document to apply the destination's
+exact frame policy; do not widen shared CSP merely to support client routing.
 
 ## 6. App Router Ownership
 

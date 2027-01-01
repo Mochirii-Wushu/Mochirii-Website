@@ -61,6 +61,16 @@
       ]
     },
     {
+      "path": "/api/twitch/live",
+      "kind": "handler",
+      "source": "app/api/twitch/live/route.ts",
+      "surface": "public",
+      "productionSmoke": false,
+      "methods": [
+        "GET"
+      ]
+    },
+    {
       "path": "/auth",
       "kind": "page",
       "source": "app/auth/page.tsx",
@@ -209,6 +219,13 @@
       "source": "app/recruitment/page.tsx",
       "surface": "public",
       "productionSmoke": true
+    },
+    {
+      "path": "/shop",
+      "kind": "page",
+      "source": "app/shop/page.tsx",
+      "surface": "public",
+      "productionSmoke": false
     },
     {
       "path": "/social",

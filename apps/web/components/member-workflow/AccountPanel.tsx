@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ProviderLogo } from "@/components/member-workflow/ProviderLogo";
 import { MemberSocialLinks } from "@/components/member-workflow/MemberSocialLinks";
@@ -15,6 +16,7 @@ import { measureAuthenticatedRouteTask } from "@/lib/observability/authenticated
 import { enabledOAuthProviders, placeholderOAuthProviders, type OAuthProviderId } from "@/lib/supabase/auth-providers";
 import { getLinkedIdentities, linkProviderIdentity, openPrivateSpinnerSession, openPrivateSpinnerViewerHandoff } from "@/lib/supabase/auth";
 import { getCurrentProfile, profileHasVerifiedRoles, signedInName, updateCurrentProfile, verifyMemberAccess } from "@/lib/supabase/profile";
+import { GallerySharingControls } from "./GallerySharingControls";
 import { listMyGallerySubmissions } from "@/lib/supabase/gallery-submissions";
 import { checkLeaderGalleryModerationAccess } from "@/lib/supabase/moderation";
 import { onAuthStateChange, requireAuth, signOut } from "@/lib/supabase/auth";
@@ -79,7 +81,12 @@ function formStateFromProfile(profile: MemberProfile | null): FormState {
   }, {} as FormState);
 }
 
-export function AccountPanel() {
+const Companion = dynamic(() => import("./JianghuCompanion"), {
+  loading: () => <p role="status">Opening your notebook…</p>,
+});
+
+export function AccountPanel({ companion = false }: { companion?: boolean }) {
+  const [notebook, setNotebook] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<MemberProfile | null>(null);
@@ -102,12 +109,14 @@ export function AccountPanel() {
   const [liveDrawHandoffRequested, setLiveDrawHandoffRequested] = useState(false);
   const liveDrawHandoffStartedRef = useRef(false);
   const accountLoadGenerationRef = useRef(0);
+  const [activeGeneration, setActiveGeneration] = useState(0);
 
-  const loadSubmissions = useCallback(async (loadGeneration?: number) => {
-    if (loadGeneration !== undefined && accountLoadGenerationRef.current !== loadGeneration) return;
+  const [submissionLimit, setSubmissionLimit] = useState(5);
+  const loadSubmissions = useCallback(async (loadGeneration: number) => {
+    if (accountLoadGenerationRef.current !== loadGeneration) return;
     setSubmissionsError("");
     const result = await listMyGallerySubmissions();
-    if (loadGeneration !== undefined && accountLoadGenerationRef.current !== loadGeneration) return;
+    if (accountLoadGenerationRef.current !== loadGeneration) return;
     if (!result.ok) {
       setSubmissions([]);
       setSubmissionsError(result.message || "Gallery submissions could not be loaded.");
@@ -116,11 +125,11 @@ export function AccountPanel() {
     setSubmissions(Array.isArray(result.data) ? result.data : []);
   }, []);
 
-  const loadSocialAccounts = useCallback(async (loadGeneration?: number) => {
-    if (loadGeneration !== undefined && accountLoadGenerationRef.current !== loadGeneration) return;
+  const loadSocialAccounts = useCallback(async (loadGeneration: number) => {
+    if (accountLoadGenerationRef.current !== loadGeneration) return;
     setSocialError("");
     const result = await listMySocialAccounts();
-    if (loadGeneration !== undefined && accountLoadGenerationRef.current !== loadGeneration) return;
+    if (accountLoadGenerationRef.current !== loadGeneration) return;
     if (!result.ok) {
       setSocialAccounts([]);
       setSocialError(result.message || "Guild social status could not be loaded.");
@@ -169,6 +178,15 @@ export function AccountPanel() {
     const loadGeneration = accountLoadGenerationRef.current + 1;
     accountLoadGenerationRef.current = loadGeneration;
     setBusy(true);
+    setUser(null);
+    setProfile(null);
+    setMemberAccess(null);
+    setLinkedIdentities([]);
+    setFormState(emptyFormState);
+    setSubmissions([]);
+    setSocialAccounts([]);
+    setSubmissionLimit(5);
+    setVerifyStatus("");
     setVerifyError("");
     setProfileError("");
     setSubmissionsError("");
@@ -180,17 +198,11 @@ export function AccountPanel() {
     const auth = await requireAuth();
     if (accountLoadGenerationRef.current !== loadGeneration) return;
     if (!auth.ok || !auth.data?.user) {
-      setUser(null);
-      setProfile(null);
-      setMemberAccess(null);
-      setLinkedIdentities([]);
-      setSubmissions([]);
-      setSocialAccounts([]);
-      setModeratorAvailable(false);
       setBusy(false);
       return;
     }
 
+    setActiveGeneration(loadGeneration);
     setUser(auth.data.user);
     const [profileResult, accessResult] = await Promise.all([
       getCurrentProfile(),
@@ -212,7 +224,7 @@ export function AccountPanel() {
     // guard prevents an earlier account's result from replacing current state.
     void checkLeaderGalleryModerationAccess().then((moderation) => {
       if (accountLoadGenerationRef.current === loadGeneration) {
-        setModeratorAvailable(moderation.ok === true);
+        setModeratorAvailable(moderation.ok === true && moderation.data?.hasAccess === true && moderation.data.moderatorId === auth.data?.user?.id);
       }
     }).catch(() => {
       if (accountLoadGenerationRef.current === loadGeneration) {
@@ -229,6 +241,12 @@ export function AccountPanel() {
     const subscription = onAuthStateChange(() => {
       void measureAuthenticatedRouteTask("account", loadAccount);
     });
+    if (!subscription.ok) {
+      const generation = accountLoadGenerationRef.current;
+      queueMicrotask(() => {
+        if (accountLoadGenerationRef.current === generation) setBusy(false);
+      });
+    }
     return () => {
       accountLoadGenerationRef.current += 1;
       subscription.data?.subscription?.unsubscribe();
@@ -293,11 +311,13 @@ export function AccountPanel() {
     setBusy(true);
     setVerifyError("");
     setVerifyStatus("Checking member verification and linked sign-in methods.");
-    const result = await refreshMemberAccess({ refreshDiscord: true });
+    const result = await refreshMemberAccess({ refreshDiscord: true, loadGeneration: activeGeneration });
+    if (activeGeneration !== accountLoadGenerationRef.current) return;
     const message = result.ok
       ? result.data?.message || result.message || "Member verification checked."
       : result.message || "Member verification failed.";
     await loadAccount();
+    if (activeGeneration + 1 !== accountLoadGenerationRef.current) return;
 
     if (!result.ok) {
       setVerifyError(message);
@@ -313,6 +333,7 @@ export function AccountPanel() {
     setVerifyError("");
     setVerifyStatus(`Opening ${providerId} account link.`);
     const result = await linkProviderIdentity(providerId, { redirectTo: "/account" });
+    if (activeGeneration !== accountLoadGenerationRef.current) return;
     if (!result.ok) {
       setVerifyError(result.message || "Provider link could not start.");
       setVerifyStatus("");
@@ -332,6 +353,13 @@ export function AccountPanel() {
     }, {} as EditableProfilePayload);
 
     const result = await updateCurrentProfile(payload);
+    if (activeGeneration !== accountLoadGenerationRef.current) return;
+    if (result.ok && result.data && result.data.id !== user?.id) {
+      setProfileError("Reload your account to review your profile.");
+      setProfileStatus("");
+      setBusy(false);
+      return;
+    }
     if (!result.ok) {
       setProfileError(result.message || "Profile could not be saved.");
       setProfileStatus("");
@@ -421,6 +449,17 @@ export function AccountPanel() {
             <StatusPill tone={access.ok ? "active" : access.tone}>{access.ok ? "Active" : prettyStatus(profile?.member_status)}</StatusPill>
           </div>
 
+          <nav className="auth-actions" aria-label="Account tasks">
+            {access.ok && <Link className="hero-cta hero-cta--primary" href="/gallery-submit">Upload image</Link>}
+            <a className="hero-cta" href="#accountSubmissionsTitle">My submissions</a>
+            <a className="hero-cta" href="#linkedMethodsTitle">Connected accounts</a>
+            {access.ok && companion && (
+              <button className="hero-cta" type="button" aria-expanded={notebook === user.id}
+                onClick={() => setNotebook(notebook === user.id ? null : user.id)}>Jianghu Companion</button>
+            )}
+            <a className="hero-cta" href="#profileForm">Profile settings</a>
+          </nav>
+          {access.ok && companion && notebook === user.id && <Companion key={user.id} />}
           <dl className="status-grid account-overview-grid" aria-label="Account overview">
             <div>
               <dt>Display name</dt>
@@ -627,7 +666,7 @@ export function AccountPanel() {
               <p className="kicker">My Gallery</p>
               <h2 className="section-title" id="accountSubmissionsTitle">Submission Summary</h2>
             </div>
-            <Link className="hero-cta" href="/gallery-submit">Open Upload Page</Link>
+            {access.ok && <Link className="hero-cta" href="/gallery-submit">Open Upload Page</Link>}
           </div>
 
           <div className="account-summary-grid" id="gallerySubmissionSummary" aria-label="Gallery submission status summary">
@@ -640,12 +679,19 @@ export function AccountPanel() {
           </div>
 
           <div className="submission-list" id="accountSubmissionsList" aria-live="polite">
-            {submissions.length ? submissions.slice(0, 5).map((item) => <SubmissionItem item={item} key={item.id} />) : (
+            {submissions.length ? submissions.slice(0, submissionLimit).map((item) => (
+              <div key={item.id}>
+                <SubmissionItem item={item} />
+                <GallerySharingControls item={item} onChange={() => loadSubmissions(activeGeneration)} />
+              </div>
+            )) : (
               <WorkflowEmptyState title={busy ? "Loading submissions" : "No gallery submissions yet"}>
                 {busy ? "Checking your submitted gallery images." : "Your latest member gallery submissions will appear here."}
               </WorkflowEmptyState>
             )}
           </div>
+          {submissions.length > submissionLimit && <button type="button" className="hero-cta"
+            onClick={() => setSubmissionLimit(n => n + 5)}>Show more submissions</button>}
           <WorkflowNotice id="accountSubmissionsError" tone="danger" role="alert" hidden={!submissionsError}>{submissionsError}</WorkflowNotice>
         </section>
       </section>
@@ -698,7 +744,7 @@ export function AccountPanel() {
           <WorkflowNotice tone="danger" role="alert" hidden={!socialError}>{socialError}</WorkflowNotice>
         </section>
 
-        <MemberSocialLinks currentUserId={user.id} />
+        <MemberSocialLinks key={user.id} currentUserId={user.id} />
 
         <form className="glass-card glass-card--soft glass-pad auth-form" id="profileForm" onSubmit={saveProfile}>
           <p className="kicker">Profile</p>

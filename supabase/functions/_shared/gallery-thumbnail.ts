@@ -182,3 +182,39 @@ export function galleryThumbnailStoragePath(
 ): string {
   return `_approved/thumbs/${submissionId}/${revisionId}.webp`;
 }
+
+// Versioned originals use a reserved path under the uploader's private folder.
+// A digest alone is not a format discriminator: earlier uploads have one too.
+export function galleryReviewSource(row: JsonRecord): "legacy" | "prepared" | "invalid" {
+  const path = String(row.storage_path ?? "");
+  if (!path) return "invalid";
+  const folder = path.split("/")[1];
+  if (!folder?.startsWith("tus-")) return "legacy";
+  const mime = String(row.mime_type ?? "");
+  return folder === "tus-v1" && /^image\/(jpeg|png|webp)$/.test(mime)
+    && path === row.user_id + "/tus-v1/" + row.id + "." + mime.slice(6)
+    && /^[0-9a-f]{64}$/.test(String(row.content_sha256 ?? "")) ? "prepared" : "invalid";
+}
+
+// Sharing consent is separate from gallery approval. A prepared upload's
+// original must stay private even if its display derivative is unavailable.
+export function gallerySharePreviewPath(row: JsonRecord): string | null {
+  if (row.status !== "approved" || row.instagram_opt_in !== true || row.storage_bucket !== "member-gallery") return null;
+
+  const source = galleryReviewSource(row);
+  if (source === "prepared") {
+    const path = row.display_webp_path;
+    if (typeof path !== "string") return null;
+    const [root, folder, submission, file, extra] = path.split("/");
+    return root === "_approved" && folder === "images" && submission === row.id &&
+        /^[0-9a-f]{64}\.webp$/.test(file) && extra === undefined
+      ? path
+      : null;
+  }
+
+  const original = row.storage_path;
+  if (source !== "legacy" || typeof original !== "string" || original.length > 1000 ||
+      original.trim() !== original || /[\\%?#\u0000-\u001f]/.test(original) ||
+      original.split("/").some((part) => !part || part === "." || part === ".." || /^tus-/i.test(part))) return null;
+  return original;
+}

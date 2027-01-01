@@ -2,6 +2,7 @@ import { withProtectedCors } from "../_shared/cors.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import {
   CORS_HEADERS,
+  galleryPublicationHold,
   type JsonRecord,
   jsonResponse,
   readRequiredJsonBody,
@@ -17,7 +18,8 @@ function cleanPermalink(value: unknown): string | null {
 
   try {
     const url = new URL(link);
-    if (!["http:", "https:"].includes(url.protocol)) return null;
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash ||
+        !["www.instagram.com", "instagram.com"].includes(url.hostname) || !/^\/(?:p|reel)\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) return null;
     return url.href;
   } catch {
     return null;
@@ -53,6 +55,9 @@ async function handleRequest(req: Request): Promise<Response> {
 
   const access = await requireModeratorAccess(req);
   if (!access.ok) return access.response;
+
+  const hold = galleryPublicationHold();
+  if (hold) return hold;
 
   const bodyResult = await readRequiredJsonBody(req);
   if (!bodyResult.ok) return bodyResult.response;

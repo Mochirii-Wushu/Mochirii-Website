@@ -96,7 +96,13 @@ assertIncludes("site navigation dropdown Mochi Pets", navGroups, `href: "/games/
 assertIncludes("SiteHeader group auth filtering", header, ".filter((item) => !navItemHidden(item, authState))");
 assertIncludes("SiteHeader deferred auth import", headerAuthState, 'import("./header-auth-runtime")');
 assertIncludes("SiteHeader moderator probe", headerAuthRuntime, "checkLeaderGalleryModerationAccess");
-assertIncludes("SiteHeader lazy moderator trigger", header, `void ensureModeratorAccess();`);
+assertNotIncludes("no late menu role request", header, "ensureModeratorAccess");
+assertIncludes("account and role resolve together", headerAuthRuntime, "readHeaderModeratorAccess(userResult.data.user.id)");
+assertIncludes("moderator decision", headerAuthRuntime, "result.data?.hasAccess === true");
+assertIncludes("moderator identity binding", headerAuthRuntime, "result.data.moderatorId === userId");
+if (header.split("accountWorkflowLinks.filter((item) => !navItemHidden(item, authState))").length !== 3) {
+  throw new Error("Filter both account menus before rendering links");
+}
 assertIncludes("SiteHeader mobile moderator trigger", header, "setMobileOpen(true)");
 assertIncludes("SiteHeader official profiles", header, 'placement="header"');
 assertIncludes("SiteHeader mobile official profiles", header, 'placement="mobile"');
@@ -118,6 +124,25 @@ assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavL
 assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavLink, "if (opened) {");
 assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavLink, "window.location.assign(item.href);");
 
+const shop = read("apps/web/app/shop/page.tsx");
+assertIncludes("Guild Shop destination", navSource, 'href: "/shop", label: "Mochirii Shop", nav: "shop"');
+assertIncludes("Shop placeholder", shop, '>Coming Soon</h1>');
+assertIncludes("Shop return", shop, 'href="/"');
+assertIncludes("Shop telemetry exclusion", read("apps/web/components/SiteRouteShell.tsx"), 'pathname !== "/shop"');
+for (const detail of ["shop.mochirii.com", "<form", "redirect(", "<iframe", "<script", "checkout"]) {
+  assertNotIncludes("Shop placeholder", shop, detail);
+}
+assertNotIncludes("Guild Shop destination", navSource, "shop.mochirii.com");
+assertIncludes("Guild Shop in public utilities", publicUtilityLinks, "shopLink,");
+assertIncludes("Guild Shop in footer", footer, "shopLink,");
+assertIncludes("Mochi Cakes guild entry", navSource, 'href: "/perks", label: "Mochi Cakes"');
+assertIncludes("Mochi Cakes preview-only header", header, "reviewCakes ? navGroups.map");
+assertIncludes("Mochi Cakes preview-only footer", footer, "reviewCakes ? [...guildLinks, mochiCakesLink]");
+for (const surface of [navSource, header, footer, homePage, shop]) {
+  for (const detail of ["Mochirii LLC", "Business mailing address", "Macadam Ave", "503) 272-7295", "tel:+15032727295"]) {
+    assertNotIncludes("Guild public business-info separation", surface, detail);
+  }
+}
 assertNotIncludes("SiteHeader public nav", publicUtilityLinks, `href: "/social", label: "Social"`);
 assertNotIncludes("SiteHeader public utility Social", publicUtilityLinks, `href: SOCIAL_HOST, label: "Social"`);
 assertNotIncludes("SiteHeader public utility Forums", publicUtilityLinks, `href: FORUMS_HOST, label: "Forums"`);

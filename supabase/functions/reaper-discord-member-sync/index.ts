@@ -2,6 +2,8 @@ import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 import {
   applyPendingContainmentPlan,
+  DEFAULT_PENDING_CONTAINMENT_CONFIG,
+  type PendingContainmentConfig,
   asArray,
   asRecord,
   buildSingleMemberPendingContainmentPlan,
@@ -235,6 +237,7 @@ export async function writePendingDiscordOverwrite(change: PendingContainmentCha
 }
 
 export type MemberSyncDependencies = {
+  inventory?: PendingContainmentConfig["inventory"];
   secret: string;
   botConfigured: boolean;
   admin(): SupabaseAdminClient;
@@ -277,8 +280,10 @@ export async function handleMemberSync(req: Request, deps: MemberSyncDependencie
     if (reserved !== "acquired") return jsonResponse({ ok: false, request_id: payload.request_id, status: reserved, result: null,
       ...(reserved === "busy" || reserved === "disabled" ? { retry_after_ms: 1000 } : {}) }, 409);
     const [channels, member, roles] = await Promise.all([deps.channels(), deps.member(payload.discord_user_id), deps.roles()]);
-    const plan = await buildSingleMemberPendingContainmentPlan(admin, channels, member, payload.discord_user_id, roles);
-    if (plan.conflicts.length || plan.changes.filter((change) => change.discordWrite).length > MAX_PENDING_VERIFICATION_MUTATIONS) {
+    const plan = await buildSingleMemberPendingContainmentPlan(admin, channels, member, payload.discord_user_id, roles, {
+      ...DEFAULT_PENDING_CONTAINMENT_CONFIG, inventory: deps.inventory,
+    });
+    if (!plan.coverageVerified || plan.conflicts.length || plan.changes.filter((change) => change.discordWrite).length > MAX_PENDING_VERIFICATION_MUTATIONS) {
       await request.fail();
       return receiptResponse(payload.request_id, await readContainmentReceipt(admin, request.requestKey));
     }

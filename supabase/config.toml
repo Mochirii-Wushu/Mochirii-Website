@@ -17,6 +17,12 @@ verify_jwt = true
 import_map = "./functions/verify-member-access/deno.json"
 entrypoint = "./functions/verify-member-access/index.ts"
 
+[functions.mochi-cakes]
+enabled = true
+verify_jwt = true
+import_map = "./functions/mochi-cakes/deno.json"
+entrypoint = "./functions/mochi-cakes/index.ts"
+
 [functions.review-member-verification]
 enabled = true
 verify_jwt = true
@@ -100,6 +106,13 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/get-current-spotlight-winner/deno.json"
 entrypoint = "./functions/get-current-spotlight-winner/index.ts"
+
+# Handler-owned, feature-specific Vercel-to-function shared-secret authentication.
+[functions.twitch-live-status]
+enabled = true
+verify_jwt = false
+import_map = "./functions/twitch-live-status/deno.json"
+entrypoint = "./functions/twitch-live-status/index.ts"
 
 [functions.list-instagram-publish-queue]
 enabled = true

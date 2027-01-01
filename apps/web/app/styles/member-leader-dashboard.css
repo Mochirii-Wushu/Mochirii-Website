@@ -237,22 +237,11 @@
 }
 
 @media (max-width:720px){
-  .auth-panel__head,
-  .submission-item__head,
   .review-details__head{
     flex-direction:column;
     align-items:flex-start;
   }
 
-  .provider-grid,
-  .provider-grid--compact{
-    grid-template-columns:1fr;
-  }
-
-  .status-grid,
-  .account-overview-grid,
-  .account-action-grid,
-  .account-summary-grid,
   .review-item,
   .review-meta,
   .moderation-summary{

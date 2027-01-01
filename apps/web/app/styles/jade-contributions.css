@@ -1,0 +1,97 @@
+.jade-contributions {
+  overflow-wrap: anywhere;
+}
+
+.jade-contributions > .jade-actions,
+.jade-contribution-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.jade-contributions :is(h3, h4) {
+  color: var(--jade-cream);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.jade-contributions :is([role="status"], [role="alert"], .jade-contribution-guide) {
+  color: var(--jade-accent);
+}
+
+.jade-contributions [role="status"]:empty { display: none; }
+.jade-contributions :is(code, [role="alert"]) { display: block; margin-block-start: .5rem; }
+.jade-contributions code { color: var(--jade-cream); white-space: normal; }
+
+.jade-contribution-form,
+.jade-contribution-audit,
+.jade-contributions > section {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+}
+
+.jade-contribution-form > button { justify-self: start; }
+.jade-contribution-form .jade-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  margin-block: 0;
+}
+
+.jade-contribution-form label { display: grid; gap: .35rem; min-inline-size: 0; }
+.jade-contribution-form :is(input[type="text"], select) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  color: var(--jade-cream);
+  background: var(--jade-profile-dark);
+  padding: .5rem .75rem;
+  border: 1px solid var(--jade-control-line);
+  border-radius: .45rem;
+}
+
+.jade-contribution-form label > span { font-size: .95em; }
+.jade-contribution-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jade-contribution-list > li { background: var(--jade-profile-dark); }
+.jade-contribution-state {
+  font-weight: 700;
+  color: var(--jade-accent);
+  padding-inline-start: .6rem;
+  border-inline-start: 2px solid var(--jade-accent);
+}
+
+.jade-contribution-audit dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .75rem;
+  margin: 0;
+}
+
+.jade-contribution-audit dl > div {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--jade-control-line);
+  padding-block-start: .5rem;
+}
+
+.jade-contribution-audit dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.jade-contributions [tabindex="-1"]:focus { outline: 3px solid var(--jade-focus); outline-offset: 3px; }
+
+@media (forced-colors: active) {
+  .jade-contributions :is(input, select, .jade-contribution-state, .jade-contribution-audit dl > div) {
+    border-color: CanvasText;
+  }
+  .jade-contributions [tabindex="-1"]:focus { outline-color: Highlight; }
+}

@@ -49,8 +49,12 @@ export const navGroups: NavGroup[] = [
   },
 ];
 
+export const shopLink = { href: "/shop", label: "Mochirii Shop", nav: "shop" } satisfies NavItem;
+export const mochiCakesLink = { href: "/perks", label: "Mochi Cakes", nav: "perks" } satisfies NavItem;
+
 export const publicUtilityLinks: NavItem[] = [
   { href: "/recruitment", label: "Recruitment", nav: "recruitment" },
+  shopLink,
   { href: "/auth", label: "Login", nav: "auth", auth: "signed-out" },
 ];
 

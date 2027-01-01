@@ -1,0 +1,526 @@
+[
+  {
+    "id": "font-alegreya",
+    "family": "Alegreya",
+    "file": "alegreya.woff2",
+    "extended": "alegreya-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-baskervville",
+    "family": "Baskervville",
+    "file": "baskervville.woff2",
+    "extended": "baskervville-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-bodonimoda",
+    "family": "Bodoni Moda",
+    "file": "bodonimoda.woff2",
+    "extended": "bodonimoda-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-cinzel",
+    "family": "Cinzel",
+    "file": "cinzel.woff2",
+    "extended": "cinzel-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-cormorantgaramond",
+    "family": "Cormorant Garamond",
+    "file": "cormorantgaramond.woff2",
+    "extended": "cormorantgaramond-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-crimsonpro",
+    "family": "Crimson Pro",
+    "file": "crimsonpro.woff2",
+    "extended": "crimsonpro-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-eczar",
+    "family": "Eczar",
+    "file": "eczar.woff2",
+    "extended": "eczar-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-fraunces",
+    "family": "Fraunces",
+    "file": "fraunces.woff2",
+    "extended": "fraunces-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-gelasio",
+    "family": "Gelasio",
+    "file": "gelasio.woff2",
+    "extended": "gelasio-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-gloock",
+    "family": "Gloock",
+    "file": "gloock.woff2",
+    "extended": "gloock-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-grenze",
+    "family": "Grenze",
+    "file": "grenze.woff2",
+    "extended": "grenze-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-hedviglettersserif",
+    "family": "Hedvig Letters Serif",
+    "file": "hedviglettersserif.woff2",
+    "extended": "hedviglettersserif-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-inknutantiqua",
+    "family": "Inknut Antiqua",
+    "file": "inknutantiqua.woff2",
+    "extended": "inknutantiqua-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-instrumentserif",
+    "family": "Instrument Serif",
+    "file": "instrumentserif.woff2",
+    "extended": "instrumentserif-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-librecaslondisplay",
+    "family": "Libre Caslon Display",
+    "file": "librecaslondisplay.woff2",
+    "extended": "librecaslondisplay-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-literata",
+    "family": "Literata",
+    "file": "literata.woff2",
+    "extended": "literata-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-newsreader",
+    "family": "Newsreader",
+    "file": "newsreader.woff2",
+    "extended": "newsreader-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-petrona",
+    "family": "Petrona",
+    "file": "petrona.woff2",
+    "extended": "petrona-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-radley",
+    "family": "Radley",
+    "file": "radley.woff2",
+    "extended": "radley-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-rokkitt",
+    "family": "Rokkitt",
+    "file": "rokkitt.woff2",
+    "extended": "rokkitt-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-sourceserif4",
+    "family": "Source Serif 4",
+    "file": "SourceSerif4-Regular.ttf.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-spectral",
+    "family": "Spectral",
+    "file": "spectral.woff2",
+    "extended": "spectral-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-unna",
+    "family": "Unna",
+    "file": "unna.woff2",
+    "extended": "unna-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-vollkorn",
+    "family": "Vollkorn",
+    "file": "vollkorn.woff2",
+    "extended": "vollkorn-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-zillaslab",
+    "family": "Zilla Slab",
+    "file": "zillaslab.woff2",
+    "extended": "zillaslab-ext.woff2",
+    "group": "serif"
+  },
+  {
+    "id": "font-albertsans",
+    "family": "Albert Sans",
+    "file": "albertsans.woff2",
+    "extended": "albertsans-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-barlow",
+    "family": "Barlow",
+    "file": "barlow.woff2",
+    "extended": "barlow-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-cabin",
+    "family": "Cabin",
+    "file": "cabin.woff2",
+    "extended": "cabin-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-dmsans",
+    "family": "DM Sans",
+    "file": "dmsans.woff2",
+    "extended": "dmsans-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-dosis",
+    "family": "Dosis",
+    "file": "dosis.woff2",
+    "extended": "dosis-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-fahkwang",
+    "family": "Fahkwang",
+    "file": "fahkwang.woff2",
+    "extended": "fahkwang-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-figtree",
+    "family": "Figtree",
+    "file": "figtree.woff2",
+    "extended": "figtree-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-finlandica",
+    "family": "Finlandica",
+    "file": "finlandica.woff2",
+    "extended": "finlandica-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-geist",
+    "family": "Geist",
+    "file": "geist.woff2",
+    "extended": "geist-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-hankengrotesk",
+    "family": "Hanken Grotesk",
+    "file": "hankengrotesk.woff2",
+    "extended": "hankengrotesk-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-inclusivesans",
+    "family": "Inclusive Sans",
+    "file": "inclusivesans.woff2",
+    "extended": "inclusivesans-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-instrumentsans",
+    "family": "Instrument Sans",
+    "file": "instrumentsans.woff2",
+    "extended": "instrumentsans-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-jost",
+    "family": "Jost",
+    "file": "jost.woff2",
+    "extended": "jost-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-karla",
+    "family": "Karla",
+    "file": "karla.woff2",
+    "extended": "karla-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-manrope",
+    "family": "Manrope",
+    "file": "manrope.woff2",
+    "extended": "manrope-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-mulish",
+    "family": "Mulish",
+    "file": "mulish.woff2",
+    "extended": "mulish-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-nunito",
+    "family": "Nunito",
+    "file": "nunito.woff2",
+    "extended": "nunito-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-outfit",
+    "family": "Outfit",
+    "file": "outfit.woff2",
+    "extended": "outfit-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-poppins",
+    "family": "Poppins",
+    "file": "poppins.woff2",
+    "extended": "poppins-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-plusjakartasans",
+    "family": "Plus Jakarta Sans",
+    "file": "plusjakartasans.woff2",
+    "extended": "plusjakartasans-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-redhatdisplay",
+    "family": "Red Hat Display",
+    "file": "redhatdisplay.woff2",
+    "extended": "redhatdisplay-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-rubik",
+    "family": "Rubik",
+    "file": "rubik.woff2",
+    "extended": "rubik-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-spacegrotesk",
+    "family": "Space Grotesk",
+    "file": "spacegrotesk.woff2",
+    "extended": "spacegrotesk-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-urbanist",
+    "family": "Urbanist",
+    "file": "urbanist.woff2",
+    "extended": "urbanist-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-worksans",
+    "family": "Work Sans",
+    "file": "worksans.woff2",
+    "extended": "worksans-ext.woff2",
+    "group": "sans"
+  },
+  {
+    "id": "font-adventpro",
+    "family": "Advent Pro",
+    "file": "adventpro.woff2",
+    "extended": "adventpro-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-archivoblack",
+    "family": "Archivo Black",
+    "file": "archivoblack.woff2",
+    "extended": "archivoblack-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-baloo2",
+    "family": "Baloo 2",
+    "file": "baloo2.woff2",
+    "extended": "baloo2-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-barlowcondensed",
+    "family": "Barlow Condensed",
+    "file": "barlowcondensed.woff2",
+    "extended": "barlowcondensed-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-bigshoulders",
+    "family": "Big Shoulders",
+    "file": "bigshoulders.woff2",
+    "extended": "bigshoulders-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-bricolagegrotesque",
+    "family": "Bricolage Grotesque",
+    "file": "bricolagegrotesque.woff2",
+    "extended": "bricolagegrotesque-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-chakrapetch",
+    "family": "Chakra Petch",
+    "file": "chakrapetch.woff2",
+    "extended": "chakrapetch-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-charmonman",
+    "family": "Charmonman",
+    "file": "charmonman.woff2",
+    "extended": "charmonman-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-chivomono",
+    "family": "Chivo Mono",
+    "file": "chivomono.woff2",
+    "extended": "chivomono-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-chonburi",
+    "family": "Chonburi",
+    "file": "chonburi.woff2",
+    "extended": "chonburi-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-delagothicone",
+    "family": "Dela Gothic One",
+    "file": "delagothicone.woff2",
+    "extended": "delagothicone-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-dmmono",
+    "family": "DM Mono",
+    "file": "dmmono.woff2",
+    "extended": "dmmono-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-dynapuff",
+    "family": "DynaPuff",
+    "file": "dynapuff.woff2",
+    "extended": "dynapuff-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-exo2",
+    "family": "Exo 2",
+    "file": "exo2.woff2",
+    "extended": "exo2-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-gloriahallelujah",
+    "family": "Gloria Hallelujah",
+    "file": "gloriahallelujah.woff2",
+    "extended": "gloriahallelujah-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-grenzegotisch",
+    "family": "Grenze Gotisch",
+    "file": "grenzegotisch.woff2",
+    "extended": "grenzegotisch-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-kalam",
+    "family": "Kalam",
+    "file": "kalam.woff2",
+    "extended": "kalam-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-labelleaurore",
+    "family": "La Belle Aurore",
+    "file": "labelleaurore.woff2",
+    "extended": "labelleaurore-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-mali",
+    "family": "Mali",
+    "file": "mali.woff2",
+    "extended": "mali-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-patrickhand",
+    "family": "Patrick Hand",
+    "file": "patrickhand.woff2",
+    "extended": "patrickhand-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-poiretone",
+    "family": "Poiret One",
+    "file": "poiretone.woff2",
+    "extended": "poiretone-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-shrikhand",
+    "family": "Shrikhand",
+    "file": "shrikhand.woff2",
+    "extended": "shrikhand-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-syne",
+    "family": "Syne",
+    "file": "syne.woff2",
+    "extended": "syne-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-yomogi",
+    "family": "Yomogi",
+    "file": "yomogi.woff2",
+    "extended": "yomogi-ext.woff2",
+    "group": "display"
+  },
+  {
+    "id": "font-pacifico",
+    "family": "Pacifico",
+    "file": "pacifico.woff2",
+    "extended": "pacifico-ext.woff2",
+    "group": "display"
+  }
+]

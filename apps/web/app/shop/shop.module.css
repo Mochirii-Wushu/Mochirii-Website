@@ -1,0 +1,18 @@
+.shop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: max(22rem, 70svh);
+}
+
+.panel {
+  max-width: 38rem;
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 4rem);
+  overflow-wrap: anywhere;
+}
+
+.panel a {
+  margin-top: 1.5rem;
+  min-height: 44px;
+}

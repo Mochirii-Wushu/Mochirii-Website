@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tea-terrace",
+    "name": "Tea Terrace",
+    "slot": "banner",
+    "description": "Tea terraces curve below a red-roofed pavilion and a steaming bowl of matcha.",
+    "origin": "Original vector scene in the Mōchirīī private art revision",
+    "rights": "Private review only. Owner release approval pending.",
+    "version": "1.0",
+    "artVersion": "2.0",
+    "safeArea": "Panorama, no overlaid name",
+    "master": {
+      "file": "masters/tea-terrace-v2.svg",
+      "width": 2400,
+      "height": 800,
+      "sha256": "8a623cc97750aaa5b368ef57736d313cc99e777a71481d5626309c352c297e9a"
+    },
+    "files": [
+      {
+        "file": "webp/tea-terrace-v2-384.webp",
+        "sha256": "acfa650d6962f57710fcaa6c7d2ff327c19f506948c7ac928d1aba630ad997a6",
+        "width": 384,
+        "height": 128,
+        "bytes": 19478,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/tea-terrace-v2-960.webp",
+        "sha256": "331b7c470491ea425061ae030d66e00c84ba6a6c877752bafaa1ba0debed3c30",
+        "width": 960,
+        "height": 320,
+        "bytes": 75302,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/tea-terrace-v2-1920.webp",
+        "sha256": "7ab7c1f353bca26bc32ba3f721ffa6b766ac9385bffebbf85bd54997f0618172",
+        "width": 1920,
+        "height": 640,
+        "bytes": 192098,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/tea-terrace-v2-2400.webp",
+        "sha256": "be2da299a6f1e5024ff77af68e522433342bc2f41acfa4c7519f2b2f73034033",
+        "width": 2400,
+        "height": 800,
+        "bytes": 253796,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ]
+  }
+]

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import { DISCORD_INVITE_URL } from "@/lib/public-urls";
-import { accountWorkflowLinks, navGroups, publicUtilityLinks } from "@/lib/site-navigation";
+import { accountWorkflowLinks, mochiCakesLink, navGroups, publicUtilityLinks } from "@/lib/site-navigation";
 import {
   useEffect,
   useRef,
@@ -23,15 +23,16 @@ import { useMobileMenuFocusTrap } from "./site-header/use-mobile-menu-focus-trap
 export function SiteHeader({
   authState,
   ensureAuthLoaded,
-  ensureModeratorAccess,
   launchSpinnerViewer,
+  reviewCakes,
 }: {
   authState: HeaderAuthState;
   ensureAuthLoaded: () => Promise<void>;
-  ensureModeratorAccess: () => Promise<void>;
   launchSpinnerViewer: () => Promise<boolean>;
+  reviewCakes: boolean;
 }) {
   const pathname = usePathname();
+  const guildNavGroups = reviewCakes ? navGroups.map((group) => group.id === "guild" ? { ...group, items: [...group.items, mochiCakesLink] } : group) : navGroups;
   const activeKey = navKeyFromPath(pathname);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -61,7 +62,12 @@ export function SiteHeader({
     };
 
     const handleEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setOpenGroup(null);
+      if (event.key !== "Escape") return;
+      const dropdown = headerRef.current?.querySelector('[data-dropdown][data-open="true"]');
+      if (dropdown?.contains(document.activeElement)) {
+        dropdown.querySelector<HTMLButtonElement>("[data-dropdown-btn]")?.focus({ preventScroll: true });
+      }
+      setOpenGroup(null);
     };
 
     document.addEventListener("click", closeDropdowns);
@@ -101,7 +107,7 @@ export function SiteHeader({
       </a>
 
       <div className="header-wrap">
-        <Link className="brand" href="/">
+        <Link className="brand" href="/" prefetch={false}>
           <span className="brand-mark" aria-hidden="true">
             <Image
               className="brand-emblem"
@@ -121,7 +127,7 @@ export function SiteHeader({
         </Link>
 
         <nav className="nav" aria-label="Primary">
-          {navGroups.map((group) => {
+          {guildNavGroups.map((group) => {
             const isOpen = openGroup === group.id;
 
             return (
@@ -212,19 +218,16 @@ export function SiteHeader({
                     event.preventDefault();
                     event.stopPropagation();
                     toggleDropdown("account");
-                    void ensureModeratorAccess();
                   }}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
                       toggleDropdown("account");
-                      void ensureModeratorAccess();
                     }
 
                     if (event.key === "ArrowDown") {
                       event.preventDefault();
                       setOpenGroup("account");
-                      void ensureModeratorAccess();
                       focusFirstDropdownItem("account");
                     }
                   }}
@@ -237,7 +240,7 @@ export function SiteHeader({
                   hidden={openGroup !== "account"}
                   data-dropdown-menu
                 >
-                  {accountWorkflowLinks.map((item) => (
+                  {accountWorkflowLinks.filter((item) => !navItemHidden(item, authState)).map((item) => (
                     item.auth === "spinner-viewer" ? (
                       <SpinnerViewerNavLink
                         className="nav-item"
@@ -297,7 +300,6 @@ export function SiteHeader({
               if (mobileOpen) {
                 closeMobile({ returnFocus: true });
               } else {
-                void ensureModeratorAccess();
                 setMobileOpen(true);
               }
             }}
@@ -329,6 +331,7 @@ export function SiteHeader({
             <Link
               className="brand brand--mobile"
               href="/"
+              prefetch={false}
               onClick={() => closeMobile()}
             >
               <span className="brand-mark" aria-hidden="true">
@@ -360,7 +363,7 @@ export function SiteHeader({
           </div>
 
           <nav className="mobile-nav" aria-label="Primary mobile">
-            {navGroups.map((group) => (
+            {guildNavGroups.map((group) => (
               <div className="mobile-group" key={group.id}>
                 <div className="mobile-group-title">{group.label}</div>
                 {group.items.filter((item) => !navItemHidden(item, authState)).map((item) => (
@@ -399,7 +402,7 @@ export function SiteHeader({
             {authState.signedIn ? (
               <div className="mobile-group">
                 <div className="mobile-group-title">Account</div>
-                {accountWorkflowLinks.map((item) => (
+                {accountWorkflowLinks.filter((item) => !navItemHidden(item, authState)).map((item) => (
                   item.auth === "spinner-viewer" ? (
                     <SpinnerViewerNavLink
                       className="mobile-link"

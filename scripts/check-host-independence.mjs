@@ -110,6 +110,15 @@ const reviewedLoopbacks = new Map([
     "supabase/functions/_shared/reaper-event-sync-workflow_test.ts",
     [{ value: '"https://127.0.0.1/private"', count: 1 }],
   ],
+  // Local fixture host validation only. Neither pattern is a network destination.
+  [
+    "apps/web/lib/jade-pavilion/actions.ts",
+    [{ value: String.raw`/^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/`, count: 1 }],
+  ],
+  [
+    "apps/web/lib/member-perks/preview.ts",
+    [{ value: String.raw`/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/`, count: 1 }],
+  ],
   [
     "apps/web/lib/member-social-links/profile-links-core.ts",
     [{ value: "localhost", count: 2 }],

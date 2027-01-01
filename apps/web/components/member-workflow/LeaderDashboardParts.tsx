@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   text,
   type GalleryReviewQueue,
@@ -7,7 +8,49 @@ import {
   type MemberAccessVerification,
   type ModerationStatus,
 } from "@/lib/supabase/types";
-import { formatBytes, formatDate } from "./format";
+import Link from "next/link";
+import { formatPublicDateTime } from "@/lib/public-date";
+import ranks from "../../public/data/ranks.json";
+import { formatBytes } from "./format";
+
+function formatDate(value: unknown, fallback: string) {
+  const date = new Date(String(value));
+  return !value || Number.isNaN(date.getTime()) ? fallback : formatPublicDateTime(date, "Asia/Singapore") + " SGT";
+}
+
+function searchKey(value: string) {
+  return value.trim().normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ");
+}
+
+const rankNames = Object.values(ranks.tiers).flatMap((tier) => tier.ranks.map(({ name }) => name));
+
+export function LeaderTasks() {
+  const [query, setQuery] = useState("");
+  const matches = rankNames.filter((name) => searchKey(name).includes(searchKey(query)));
+  return (
+    <section className="glass-card glass-pad auth-panel" aria-labelledby="tasksTitle">
+      <h2 className="section-title" id="tasksTitle">Leader tasks</h2>
+      <nav className="leader-overview" aria-label="Leader tasks">
+        <a href="#reviewPanel">Gallery review</a>
+        <a href="#instagramQueuePanel">Social records</a>
+        <a href="#memberVerificationPanel">Member verification</a>
+        <a href="#spinnerLaunchPanel">Raffle spinner</a>
+        <Link href="/events" prefetch={false}>Events</Link>
+        <Link href="/leaders" prefetch={false}>Leaders</Link>
+        <Link href="/perks/how-it-works" prefetch={false}>Mochi Cakes</Link>
+      </nav>
+      <details>
+        <summary>Guild ranks</summary>
+        <label className="form-field">
+          <span>Find a rank</span>
+          <input type="search" value={query} maxLength={60} onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <p role="status">{matches.length ? matches.join(" · ") : "No matching ranks."}</p>
+        <Link href="/ranks" prefetch={false}>View all ranks</Link>
+      </details>
+    </section>
+  );
+}
 
 export const statuses: Array<{ id: ModerationStatus; label: string; empty: string }> = [
   { id: "pending", label: "Pending", empty: "No pending gallery submissions." },
@@ -17,7 +60,9 @@ export const statuses: Array<{ id: ModerationStatus; label: string; empty: strin
 ];
 
 export const instagramStatuses: Array<{ id: string; label: string; empty: string }> = [
-  { id: "queued", label: "Queued", empty: "No Instagram-ready images." },
+  { id: "queued", label: "Queued", empty: "No queued Instagram records." },
+  { id: "publishing", label: "In progress", empty: "No in-progress Instagram records." },
+  { id: "canceled", label: "Canceled", empty: "No canceled Instagram records." },
   { id: "ineligible", label: "Ineligible", empty: "No ineligible Instagram jobs." },
   { id: "failed", label: "Failed", empty: "No failed Instagram jobs." },
   { id: "published", label: "Published", empty: "No published Instagram posts." },
@@ -36,11 +81,67 @@ export const memberVerificationMethods = [
   { id: "spotify", label: "Spotify" },
 ];
 
-export type InstagramAction = "manual-share" | "publish";
-export type InstagramJobMessage = {
-  kind: "status" | "error" | "success";
-  message: string;
-};
+export const initialPageFilter = { search: "", sort: "original", platform: "" };
+
+export function selectPageItems<T extends GalleryReviewSubmission | InstagramPublishJob>(
+  items: T[] | undefined,
+  filter: typeof initialPageFilter,
+) {
+  const term = searchKey(filter.search);
+  function submission(item: GalleryReviewSubmission | InstagramPublishJob) {
+    return "submission" in item ? item.submission ?? {} : item as GalleryReviewSubmission;
+  }
+  const matches = (Array.isArray(items) ? items : []).filter((item) => {
+    const row = submission(item);
+    if (filter.platform && !row.socialJobs?.some((job) => job.platform === filter.platform)) return false;
+    return [row.title, row.category, row.caption, row.galleryCreditAlias, row.uploader?.displayName,
+      item.caption, row.socialJobs?.map((job) => job.status).join(" ")]
+      .some((field) => searchKey(text(field)).includes(term));
+  });
+  if (filter.sort === "title") return matches.sort((a, b) => text(submission(a).title).localeCompare(text(submission(b).title)));
+  if (filter.sort === "original") return matches;
+  const direction = filter.sort === "oldest" ? 1 : -1;
+  return matches.sort((a, b) => direction * ((Date.parse(text(a.createdAt)) || 0) - (Date.parse(text(b.createdAt)) || 0)));
+}
+
+export function QueueTools({ name, filter, shown, onChange }: {
+  name: string;
+  filter: typeof initialPageFilter;
+  shown: number;
+  onChange: (value: typeof initialPageFilter) => void;
+}) {
+  return (
+    <div className="leader-tools" role="group" aria-label={`${name} page filters`}>
+      <label className="form-field">
+        <span>Search this {name} page</span>
+        <input type="search" maxLength={100} value={filter.search} placeholder="Title, caption or category"
+          onChange={(event) => onChange({ ...filter, search: event.target.value })} />
+      </label>
+      {name === "gallery" ? (
+        <label className="form-field">
+          <span>Social review on this page</span>
+          <select value={filter.platform} onChange={(event) => onChange({ ...filter, platform: event.target.value })}>
+            <option value="">All submissions</option>
+            <option value="instagram">Instagram</option>
+            <option value="facebook">Facebook</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+        </label>
+      ) : null}
+      <label className="form-field">
+        <span>Sort this page</span>
+        <select value={filter.sort} onChange={(event) => onChange({ ...filter, sort: event.target.value })}>
+          <option value="original">Queue order</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="title">Title A–Z</option>
+        </select>
+      </label>
+      <button className="hero-cta" type="button" onClick={() => onChange(initialPageFilter)}>Clear filters</button>
+      <span role="status">{shown} shown on this page</span>
+    </div>
+  );
+}
 
 export function normalizeStatus(value: unknown): ModerationStatus {
   const status = text(value, "pending").toLowerCase();
@@ -55,24 +156,51 @@ export function instagramStatusConfig(status: string) {
   return instagramStatuses.find((entry) => entry.id === status) || instagramStatuses[0];
 }
 
-function uploaderName(item: GalleryReviewSubmission) {
-  const uploader = item.uploader || {};
-  return uploader.discordGlobalName || uploader.displayName || uploader.discordUsername || "Mōchirīī Member";
-}
+type DeferReview = (platform: "facebook" | "tiktok", reason: string) => void;
 
-function discordDetail(item: GalleryReviewSubmission) {
-  const uploader = item.uploader || {};
-  if (uploader.discordGlobalName && uploader.discordUsername) return `${uploader.discordGlobalName} · ${uploader.discordUsername}`;
-  return uploader.discordUsername || uploader.discordUserId || "Discord identity on file";
-}
-
-function instagramConsentLabel(item: GalleryReviewSubmission) {
-  return item.instagramOptIn ? "Instagram opt-in" : "Site Gallery only";
+function PlatformReview({ item, busy, onDefer }: {
+  item: GalleryReviewSubmission;
+  busy: boolean;
+  onDefer?: DeferReview;
+}) {
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const platforms = [
+    ["instagram", "Instagram", item.instagramOptIn],
+    ["facebook", "Facebook", item.facebookOptIn],
+    ["tiktok", "TikTok", item.tiktokOptIn],
+  ] as const;
+  return (
+    <section className="review-history" aria-label="Sharing permissions">
+      <h4>Sharing permissions</h4>
+      <p>Gallery approval is separate. Each platform needs its own permission and review.</p>
+      {platforms.map(([id, label, optedIn]) => {
+        const job = item.socialJobs?.find((entry) => entry.platform === id);
+        const note = notes[id] ?? "";
+        return (
+          <div key={id} className="leader-platform">
+            <strong>{label}</strong> · {optedIn === true ? "Opted in" : "No current permission"}
+            {job ? <span> · {text(job.status, "Unknown").replaceAll("_", " ")} · {formatDate(job.updatedAt, "Date unavailable")}</span> : null}
+            {id !== "instagram" && item.status === "approved" && optedIn === true && job?.status === "manual_review" && onDefer ? (
+              <details>
+                <summary>Defer {label} review</summary>
+                <label className="form-field">
+                  <span>Reason for deferring {label} (required, no personal details)</span>
+                  <input value={note} maxLength={500} disabled={busy} onChange={(event) => setNotes({ ...notes, [id]: event.target.value })} />
+                </label>
+                <button type="button" className="hero-cta" disabled={busy || !note.trim()}
+                  onClick={() => onDefer(id, note.trim())}>Confirm deferral for {label}</button>
+              </details>
+            ) : null}
+          </div>
+        );
+      })}
+    </section>
+  );
 }
 
 function moderatorName(event: NonNullable<GalleryReviewSubmission["moderationEvents"]>[number]) {
   const moderator = event.moderator || {};
-  return moderator.discordGlobalName || moderator.displayName || moderator.discordUsername || "Moderator";
+  return moderator.displayName || "Moderator";
 }
 
 function memberVerificationMethodLabel(value: unknown) {
@@ -80,15 +208,18 @@ function memberVerificationMethodLabel(value: unknown) {
   return memberVerificationMethods.find((entry) => entry.id === method)?.label || "Manual Review";
 }
 
-export function QueueSummary({ queue, shown }: { queue: GalleryReviewQueue | null; shown: number }) {
+export function QueueSummary({ queue, social }: { queue: GalleryReviewQueue | null; social?: GalleryReviewQueue["summary"] }) {
   const summary = queue?.summary || {};
   const cards = [
-    ["Pending", summary.pending],
-    ["Approved", summary.approved],
+    ["Pending gallery", summary.pending],
+    ["Approved gallery", summary.approved],
     ["Needs thumbnail", summary.missingThumbnails],
     ["Rejected", summary.rejected],
     ["Archived", summary.archived],
-    ["Shown", shown],
+    ["Instagram queued", social?.queued],
+    ["Instagram published", social?.published],
+    ["Shared manually", social?.shared_manually],
+    ["Instagram failed", social?.failed],
   ];
 
   return (
@@ -96,7 +227,7 @@ export function QueueSummary({ queue, shown }: { queue: GalleryReviewQueue | nul
       {cards.map(([label, value]) => (
         <div className="moderation-summary__card" key={label}>
           <span>{label}</span>
-          <strong>{Number(value || 0)}</strong>
+          <strong>{value ?? "—"}</strong>
         </div>
       ))}
     </div>
@@ -111,6 +242,7 @@ export function SubmissionCard({
   cleanupArmed,
   onReasonChange,
   onModerate,
+  onDefer,
   onArmCleanup,
   onCancelCleanup,
   onDeleteRejected,
@@ -121,13 +253,14 @@ export function SubmissionCard({
   reason: string;
   cleanupArmed: boolean;
   onReasonChange: (value: string) => void;
+  onDefer?: DeferReview;
   onModerate: (item: GalleryReviewSubmission, action: "approved" | "rejected" | "thumbnail") => void;
   onArmCleanup: (item: GalleryReviewSubmission) => void;
   onCancelCleanup: (item: GalleryReviewSubmission) => void;
   onDeleteRejected: (item: GalleryReviewSubmission) => void;
 }) {
   const status = normalizeStatus(item.status || activeStatus);
-  const title = text(item.title || item.originalFilename, "Untitled image");
+  const title = text(item.title, "Untitled image");
   const events = Array.isArray(item.moderationEvents) ? item.moderationEvents : [];
   const sourceLabel = text(item.source, "website").toLowerCase() === "discord" ? "Discord" : "Website";
 
@@ -146,7 +279,7 @@ export function SubmissionCard({
         <div className="review-details__head">
           <div>
             <h3>{title}</h3>
-            <p className="muted">{uploaderName(item)} · {discordDetail(item)}</p>
+            <p className="muted">{item.uploader?.displayName || "Mōchirīī Member"}</p>
           </div>
           <span className={`submission-status submission-status--${status}`}>{status}</span>
         </div>
@@ -162,7 +295,7 @@ export function SubmissionCard({
             ["Gallery thumbnail", item.thumbnailSizeBytes ? formatBytes(item.thumbnailSizeBytes) : "Not prepared"],
             ["Submitted", formatDate(item.createdAt, "Not set")],
             ["Reviewed", item.reviewedAt ? formatDate(item.reviewedAt, "Not reviewed") : "Not reviewed"],
-            ["Instagram", instagramConsentLabel(item)],
+            ["Gallery credit", item.galleryCreditAlias || "No alias selected"],
           ].map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
@@ -170,11 +303,9 @@ export function SubmissionCard({
             </div>
           ))}
         </dl>
-        <details className="review-storage">
-          <summary>Storage reference</summary>
-          <code>{item.storagePath || "Not available"}</code>
-          {item.discord?.messageId ? <code>Discord message: {item.discord.messageId}</code> : null}
-        </details>
+        {item.mediaReady === false ? <p className="review-decision">Display image is still being prepared.</p> : null}
+        {item.duplicateCount ? <p className="review-decision">{item.duplicateCount} other submissions match these exact bytes. Check their history and rights.</p> : null}
+        <PlatformReview item={item} busy={busy} onDefer={onDefer} />
         <section className="review-history" aria-label="Moderation history">
           <h4>Moderation History</h4>
           {events.length ? (
@@ -208,7 +339,8 @@ export function SubmissionCard({
               />
             </label>
             <div className="auth-actions">
-              <button className="hero-cta hero-cta--primary" type="button" onClick={() => onModerate(item, "approved")} disabled={busy}>Approve</button>
+              <button className="hero-cta hero-cta--primary" type="button" onClick={() => onModerate(item, "approved")}
+                disabled={busy || item.mediaReady === false || !item.signedPreviewUrl}>Approve for gallery</button>
               <button className="hero-cta" type="button" onClick={() => onModerate(item, "rejected")} disabled={busy}>Decline</button>
             </div>
           </>
@@ -217,13 +349,13 @@ export function SubmissionCard({
           <section className="review-history" aria-label="Gallery thumbnail preparation">
             <h4>Gallery Thumbnail</h4>
             <p className="review-action-note">
-              {item.thumbnailStoragePath
-                ? "Prepare a new immutable thumbnail revision when the current gallery image needs repair."
+              {item.thumbnailRevisionId
+                ? "Replace the gallery thumbnail if the current image needs repair."
                 : "Prepare the bounded gallery image before this submission can appear in the public album."}
             </p>
             <div className="auth-actions">
               <button className="hero-cta" type="button" onClick={() => onModerate(item, "thumbnail")} disabled={busy}>
-                {item.thumbnailStoragePath ? "Refresh gallery thumbnail" : "Prepare gallery thumbnail"}
+                {item.thumbnailRevisionId ? "Refresh gallery thumbnail" : "Prepare gallery thumbnail"}
               </button>
             </div>
           </section>
@@ -233,7 +365,7 @@ export function SubmissionCard({
             <h4>Rejected Cleanup</h4>
             <p className="review-action-note" role={cleanupArmed ? "status" : undefined}>
               {cleanupArmed
-                ? "Confirm permanent cleanup only for smoke-test artifacts or owner-approved rejected items."
+                ? "Only remove a rejected image with the owner’s approval."
                 : "Cleanup permanently removes this rejected item from the moderation queue and Storage."}
             </p>
             <div className="auth-actions">
@@ -263,54 +395,28 @@ export function InstagramJobCard({
   busy,
   caption,
   altText,
-  permalinkValue,
-  moderatorNote,
-  confirmation,
-  jobMessage,
-  metaPublishAvailable,
   onCaptionChange,
   onAltTextChange,
-  onPermalinkChange,
-  onModeratorNoteChange,
   onCopyCaption,
   onCopyAltText,
-  onArmManualShare,
-  onConfirmManualShare,
-  onArmPublish,
-  onConfirmPublish,
-  onCancelAction,
 }: {
   job: InstagramPublishJob;
   busy: boolean;
   caption: string;
   altText: string;
-  permalinkValue: string;
-  moderatorNote: string;
-  confirmation?: InstagramAction;
-  jobMessage?: InstagramJobMessage;
-  metaPublishAvailable: boolean;
   onCaptionChange: (value: string) => void;
   onAltTextChange: (value: string) => void;
-  onPermalinkChange: (value: string) => void;
-  onModeratorNoteChange: (value: string) => void;
   onCopyCaption: () => void;
   onCopyAltText: () => void;
-  onArmManualShare: (job: InstagramPublishJob) => void;
-  onConfirmManualShare: (job: InstagramPublishJob) => void;
-  onArmPublish: (job: InstagramPublishJob) => void;
-  onConfirmPublish: (job: InstagramPublishJob) => void;
-  onCancelAction: (job: InstagramPublishJob) => void;
 }) {
   const submission = job.submission || {};
-  const title = text(submission.title || submission.originalFilename, "Untitled image");
+  const title = text(submission.title, "Untitled image");
   const sourceLabel = text(submission.source, "website").toLowerCase() === "discord" ? "Discord" : "Website";
-  const status = text(job.status, "queued").toLowerCase();
-  const canEditPublishText = status === "queued" || status === "failed";
-  const canPublish = canEditPublishText && metaPublishAvailable;
-  const canShareManually = status === "queued";
-  const permalink = text(job.instagramPermalink);
-  const manualShareArmed = confirmation === "manual-share";
-  const publishArmed = confirmation === "publish";
+  const status = text(job.status, "unknown").toLowerCase();
+  const needsVerification = job.needsVerification !== false || status === "failed" || status === "publishing";
+  const canEditPublishText = submission.instagramOptIn === true && submission.status === "approved" && status === "queued";
+  const link = text(job.instagramPermalink);
+  const permalink = /^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/?$/.test(link) ? link : "";
 
   return (
     <article className={`review-item review-item--${status}`} data-instagram-job-id={job.id || ""}>
@@ -329,15 +435,10 @@ export function InstagramJobCard({
             <h3>{title}</h3>
             <p className="muted">{submission.uploader?.displayName || "Mōchirīī Member"} - {sourceLabel}</p>
           </div>
-          <span className={`submission-status submission-status--${status}`}>{status}</span>
+          <span className="submission-status">{status.replaceAll("_", " ")}</span>
         </div>
+        {needsVerification ? <p className="review-decision">Needs verification. Check the original post, its ID and current permission. Do not repost.</p> : null}
         {job.eligibilityReason ? <p className="review-decision">Eligibility: {job.eligibilityReason}</p> : null}
-        {job.lastError ? <p className="review-decision">Last error: {job.lastError}</p> : null}
-        {jobMessage ? (
-          <p className={`review-action-message review-action-message--${jobMessage.kind}`} role={jobMessage.kind === "error" ? "alert" : "status"}>
-            {jobMessage.message}
-          </p>
-        ) : null}
         {permalink ? (
           <p>
             <a href={permalink} target="_blank" rel="noopener noreferrer">Open Instagram post</a>
@@ -345,7 +446,9 @@ export function InstagramJobCard({
         ) : null}
         <dl className="review-meta">
           {[
-            ["Consent", submission.instagramOptIn ? "Instagram opt-in" : "No opt-in"],
+            ["Consent", submission.instagramOptIn === true ? "Instagram opt-in" : "No current permission"],
+            ["Category", submission.category || "Uncategorized"],
+            ["Instagram post ID", job.instagramMediaId || "Not recorded"],
             ["Consent source", submission.instagramOptInSource || "Not set"],
             ["Type", submission.mimeType || "Unknown"],
             ["Size", formatBytes(submission.sizeBytes)],
@@ -379,70 +482,20 @@ export function InstagramJobCard({
             onChange={(event) => onAltTextChange(event.target.value.slice(0, 1000))}
           />
         </label>
-        <label className="form-field">
-          <span>Instagram permalink after manual post</span>
-          <input
-            type="url"
-            maxLength={500}
-            value={permalinkValue}
-            disabled={busy || !canShareManually}
-            onChange={(event) => onPermalinkChange(event.target.value.slice(0, 500))}
-            placeholder="https://www.instagram.com/p/..."
-          />
-        </label>
-        <label className="form-field">
-          <span>Manual share note</span>
-          <textarea
-            maxLength={500}
-            rows={2}
-            value={moderatorNote}
-            disabled={busy || !canShareManually}
-            onChange={(event) => onModeratorNoteChange(event.target.value.slice(0, 500))}
-            placeholder="Optional moderator note."
-          />
-        </label>
-        {!canShareManually ? (
-          <p className="review-action-note">Manual sharing is available only for queued Instagram jobs.</p>
+        {job.events?.length ? (
+          <details className="review-history">
+            <summary>Review history</summary>
+            <ol>{job.events.map((event) => (
+              <li key={event.id || `${event.action}-${event.createdAt}`}>{text(event.action, "Reviewed").replaceAll("_", " ")} · {formatDate(event.createdAt, "Date unavailable")}</li>
+            ))}</ol>
+          </details>
         ) : null}
-        {manualShareArmed ? (
-          <p className="review-action-note" role="status">
-            Confirm only after this image has been posted manually from the official account.
-          </p>
-        ) : null}
-        {publishArmed ? (
-          <p className="review-action-note" role="status">
-            Confirm only with action-time approval to publish this image through the Meta API.
-          </p>
-        ) : null}
+        <p className="review-action-note">Caption edits stay on this page. Publishing and manual updates are on hold.</p>
         <div className="auth-actions">
-          {job.signedPreviewUrl ? (
-            <a className="hero-cta" href={job.signedPreviewUrl} download target="_blank" rel="noopener noreferrer">Download image</a>
-          ) : (
-            <button className="hero-cta" type="button" disabled>Download image</button>
-          )}
-          <button className="hero-cta" type="button" disabled={busy || !caption.trim()} onClick={onCopyCaption}>Copy caption</button>
-          <button className="hero-cta" type="button" disabled={busy || !altText.trim()} onClick={onCopyAltText}>Copy alt text</button>
-          <button
-            className="hero-cta hero-cta--primary"
-            type="button"
-            disabled={busy || !canShareManually}
-            onClick={() => manualShareArmed ? onConfirmManualShare(job) : onArmManualShare(job)}
-          >
-            {manualShareArmed ? "Confirm manual share" : "Mark shared manually"}
-          </button>
-          {confirmation ? (
-            <button className="hero-cta" type="button" disabled={busy} onClick={() => onCancelAction(job)}>
-              Cancel
-            </button>
-          ) : null}
-          <button
-            className="hero-cta"
-            type="button"
-            disabled={busy || !canPublish}
-            onClick={() => publishArmed ? onConfirmPublish(job) : onArmPublish(job)}
-          >
-            {publishArmed ? "Confirm Meta publish" : metaPublishAvailable ? "Publish with Meta API" : "Meta API unavailable"}
-          </button>
+          <button className="hero-cta" type="button" disabled={busy || !canEditPublishText || !caption.trim()} onClick={onCopyCaption}>Copy caption</button>
+          <button className="hero-cta" type="button" disabled={busy || !canEditPublishText || !altText.trim()} onClick={onCopyAltText}>Copy alt text</button>
+          <button className="hero-cta" type="button" disabled>Mark shared manually</button>
+          <button className="hero-cta" type="button" disabled>Publishing on hold</button>
         </div>
       </div>
     </article>
@@ -450,17 +503,14 @@ export function InstagramJobCard({
 }
 
 export function MemberVerificationResult({
-  userId,
   verification,
 }: {
-  userId?: string | null;
   verification?: MemberAccessVerification | null;
 }) {
   if (!verification) return null;
 
   const status = text(verification.status, "pending").toLowerCase();
   const rows = [
-    ["User", userId || "Not set"],
     ["Status", status],
     ["Method", memberVerificationMethodLabel(verification.method)],
     ["Reviewed", verification.reviewedAt ? formatDate(verification.reviewedAt, "Not set") : "Not set"],
@@ -492,25 +542,22 @@ export function InstagramApiStatusCard({
 }) {
   const configured = Boolean(status?.configured);
   const accountReachable = Boolean(status?.accountReachable);
-  const publishEnabled = Boolean(status?.publishEnabled);
-  const ready = configured && accountReachable && publishEnabled;
-  const label = ready ? "Configured" : configured ? "Needs review" : "Not configured";
-  const message = text(status?.message, "Meta API status has not been checked yet.");
+  const label = !status ? "Not checked" : configured && accountReachable ? "Account reachable" : "Needs review";
 
   return (
-    <div className={`review-decision instagram-api-status instagram-api-status--${ready ? "ready" : configured ? "review" : "missing"}`}>
+    <div className="review-decision instagram-api-status">
       <div>
         <strong>Meta API Status: {label}</strong>
-        <p>{message}</p>
+        <p>Checking the account does not authorize publishing.</p>
       </div>
       <dl className="review-meta instagram-api-status__meta" aria-label="Meta API diagnostic details">
         <div>
           <dt>Account check</dt>
-          <dd>{accountReachable ? "Passed" : "Not passed"}</dd>
+          <dd>{!status ? "Not checked" : accountReachable ? "Passed" : "Not passed"}</dd>
         </div>
         <div>
           <dt>Publishing</dt>
-          <dd>{publishEnabled ? "Available" : "Unavailable"}</dd>
+          <dd>On hold</dd>
         </div>
         <div>
           <dt>Checked</dt>

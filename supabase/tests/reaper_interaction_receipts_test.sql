@@ -1,0 +1,35 @@
+begin;
+select plan(20);
+select ok((select relrowsecurity from pg_class where oid = 'private.reaper_interaction_receipts'::regclass),'receipt RLS');
+select ok(not has_table_privilege('authenticated','private.reaper_interaction_receipts','select'),'members cannot read receipts');
+select ok(not has_table_privilege('anon','private.reaper_interaction_receipts','insert'),'guests cannot insert');
+select ok(not has_table_privilege('service_role','private.reaper_interaction_receipts','update'),'no direct service updates');
+select ok(not has_function_privilege('anon','public.reaper_interaction_receipt_v1(text,text,uuid)','execute'),'anon denied');
+select ok(not has_function_privilege('authenticated','public.reaper_interaction_receipt_v1(text,text,uuid)','execute'),'authenticated denied');
+select ok(has_function_privilege('service_role','public.reaper_interaction_receipt_v1(text,text,uuid)','execute'),'service only');
+set local "request.jwt.claim.role" = 'authenticated';
+select throws_ok($$select public.reaper_interaction_receipt_v1('claim','900000000000000001')$$,'42501','Service access required','role independently checked');
+set local "request.jwt.claim.role" = 'service_role';
+select throws_ok($$select public.reaper_interaction_receipt_v1('claim','18446744073709551616')$$,'22023','Invalid interaction','uint64 overflow');
+create function pg_temp.act(action text, n int, lease uuid default null) returns jsonb language sql as $$
+select public.reaper_interaction_receipt_v1(action,(900000000000000000+n)::text,lease);
+$$;
+create function pg_temp.fence(n int) returns uuid language sql as $$
+select lease from private.reaper_interaction_receipts where interaction_id=(900000000000000000+n)::text;
+$$;
+select is(pg_temp.act('claim',1)->>'status','acquired','first claim');
+select is(pg_temp.act('claim',1),'{"status":"duplicate-in-flight"}'::jsonb,'no second lease');
+select is(pg_temp.act('complete',1,gen_random_uuid()),'false'::jsonb,'stale completion refused');
+select is(pg_temp.act('complete',1,pg_temp.fence(1)),'true'::jsonb,'valid completion');
+select is(pg_temp.act('claim',1),'{"status":"duplicate-complete"}'::jsonb,'dedupe');
+update private.reaper_interaction_receipts set settled_at=now()-interval '8 days' where interaction_id='900000000000000001';
+select is(pg_temp.act('claim',2)->>'status','acquired','another claim');
+select ok(pg_temp.fence(1) is null,'expire completed');
+select is(pg_temp.act('hold',2,pg_temp.fence(2)),'true'::jsonb,'uncertain send held');
+select is(pg_temp.act('claim',2)->>'status','unavailable','held never retried');
+insert into private.reaper_interaction_receipts(interaction_id,admitted_at) values ('900000000000000003',now()-interval '16 minutes');
+select is(pg_temp.act('claim',3)->>'status','unavailable','lost worker held');
+insert into private.reaper_interaction_receipts(interaction_id) select (910000000000000000+n)::text from generate_series(1,64) n;
+select is(pg_temp.act('claim',4)->>'status','unavailable','queue cap');
+select * from finish();
+rollback;

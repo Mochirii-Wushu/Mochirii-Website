@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { twitchLiveConfiguration } from "@/lib/twitch-live/configuration";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { BadgeRow, PageHero } from "../common";
 
 const SUPPORT_EMAIL = "support@mochirii.com";
 
 export function PrivacyPage() {
+  const streamEnabled = twitchLiveConfiguration() !== null;
   return (
     <>
       <BodyPageMarker page="privacy" />
@@ -36,7 +38,7 @@ export function PrivacyPage() {
           <div className="grid-12 grid-gap">
             <section className="col-8 glass-card glass-card--primary glass-pad" aria-labelledby="privacyScopeTitle">
               <p className="kicker">
-                Last updated <time dateTime="2026-08-30">30 Aug 2026</time>
+                Last updated {streamEnabled ? <time dateTime="2026-10-19">19 Oct 2026</time> : <time dateTime="2026-08-30">30 Aug 2026</time>}
               </p>
               <h2 className="section-title" id="privacyScopeTitle">Website scope</h2>
               <div className="prose-stack">
@@ -98,6 +100,22 @@ export function PrivacyPage() {
                 </section>
               </div>
             </section>
+
+            {streamEnabled && (
+              <section className="col-12 glass-card glass-card--soft glass-pad" aria-labelledby="privacyStreamTitle">
+                <h2 className="section-title" id="privacyStreamTitle">Watching a live stream</h2>
+                <p>
+                  When the homepage stream is available, its live-status check does not load Twitch in your browser.
+                  Choosing Watch here loads the Twitch player, which connects your browser to Twitch and is subject to{" "}
+                  <a href="https://www.twitch.tv/p/en/legal/privacy-notice/" target="_blank" rel="noopener noreferrer">
+                    Twitch&apos;s privacy notice
+                  </a>. You can instead choose Watch on Twitch to open the channel directly.
+                  The live check identifies the broadcast. It does not identify viewers. Close the player at any time.
+                  Watching again requires another click if the broadcast changes, the check expires or fails,
+                  or you leave, hide or reload this page.
+                </p>
+              </section>
+            )}
 
             <section className="col-12 glass-card glass-card--primary glass-pad" aria-labelledby="privacyLimitsTitle">
               <h2 className="section-title" id="privacyLimitsTitle">Current limits</h2>

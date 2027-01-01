@@ -54,10 +54,12 @@ export function SiteNavLink({
               ? { "data-auth-spinner-viewer": true }
             : {};
 
-  if (item.external) {
+  // Load Shop in a fresh document without the previous page's analytics listeners.
+  if (item.external || item.nav === "shop") {
     return (
       <a
-        className={className}
+        className={`${className}${isActive ? " is-active" : ""}`}
+        aria-current={isActive ? "page" : undefined}
         href={item.href}
         data-nav={item.nav}
         onClick={onClick}
@@ -73,6 +75,7 @@ export function SiteNavLink({
     <Link
       className={`${className}${isActive ? " is-active" : ""}`}
       href={item.href}
+      prefetch={activeKey === "home" || item.href === "/" || item.auth ? false : null}
       data-nav={item.nav}
       aria-current={isActive ? "page" : undefined}
       onClick={onClick}

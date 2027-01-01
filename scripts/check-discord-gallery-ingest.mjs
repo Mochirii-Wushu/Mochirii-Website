@@ -104,7 +104,15 @@ assertIncludes("import map", importMap, '"@supabase/supabase-js": "npm:@supabase
   "bearerOrHeaderSecret(req) !== ingestSecret",
   'return jsonResponse({ ok: false, message: "Method not allowed." }, 405);',
   'if (req.method === "OPTIONS")',
-  "validAttachmentUrl(body.attachmentUrl)",
+  "validAttachmentUrl(body.attachmentUrl, attachmentId)",
+  "await readInteractionBytes(req)",
+  'redirect: "manual"',
+  "signal: AbortSignal.timeout(30_000)",
+  "attachmentResponse.url !== attachmentUrl",
+  "await readAttachment(attachmentResponse, declaredSize)",
+  "value.length > declaredSize - offset",
+  "offset === declaredSize",
+  "reader.cancel()",
   "sniffMime(bytes)",
   "responseMime",
   "downloadedSize: bytes.byteLength",
@@ -119,6 +127,10 @@ assertIncludes("import map", importMap, '"@supabase/supabase-js": "npm:@supabase
   "missingStoredRoleIds.length > 0",
   ".upload(storagePath, bytes,",
   "upsert: false",
+  "insertStatus === 400 || insertStatus === 409",
+  "references.status === 200 && !references.error",
+  ".eq(\"storage_path\", storagePath)",
+  "references.data.length === 0",
   "await adminClient.storage.from(MEMBER_GALLERY_BUCKET).remove([storagePath]);",
   'submission_source: "discord"',
   "discord_guild_id: guildId",
@@ -151,6 +163,13 @@ assertMatches(
   functionSource,
   /bytes\.byteLength <= 0 \|\| bytes\.byteLength > MAX_SIZE_BYTES \|\| !sniffedMime/,
   "downloaded attachment bytes must be non-empty and bounded.",
+);
+
+assertNotMatches(
+  "submit-discord-gallery-image",
+  functionSource,
+  /attachmentResponse\.(?:arrayBuffer|bytes|text|blob|json)\(|\.(?:message|statusText)\b|String\(error\)/,
+  "read the attachment stream within its bound and do not expose provider errors.",
 );
 
 assertNotMatches(

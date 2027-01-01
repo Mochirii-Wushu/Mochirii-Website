@@ -1,4 +1,5 @@
 import {
+  canDeferGuestAuth,
   createDedupedLoader,
   scheduleDeferredTask,
   type DeferredTaskHost,
@@ -112,4 +113,20 @@ Deno.test("scheduleDeferredTask falls back to a cancellable timer", () => {
   assert(runs === 1, "the fallback timer must run the task");
   cancel();
   assert(cancelled === 23, "cleanup must cancel the fallback timer");
+});
+
+Deno.test("only cold guest visits can skip the idle import", () => {
+  const url = "https://guild.example.test";
+  const home = { pathname: "/", search: "", hash: "" };
+  const absent = () => null;
+  assert(canDeferGuestAuth(url, home, absent), "guest");
+  assert(canDeferGuestAuth(url, { ...home, pathname: "/perks/rewards" }, absent), "catalogue");
+  assert(canDeferGuestAuth(url, { ...home, pathname: "/shop" }, absent), "shop guest");
+  assert(!canDeferGuestAuth(url, { ...home, pathname: "/shop" }, () => "present"), "shop account");
+  assert(!canDeferGuestAuth(url, home, key => key === "sb-guild-auth-token" ? "present" : null), "session");
+  assert(!canDeferGuestAuth(url, home, () => { throw new Error("blocked"); }), "storage denied");
+  assert(!canDeferGuestAuth(url, { ...home, search: "?code=sample" }, absent), "callback");
+  assert(!canDeferGuestAuth(url, { ...home, hash: "#return" }, absent), "fragment");
+  assert(!canDeferGuestAuth(url, { ...home, pathname: "/account" }, absent), "private page");
+  assert(!canDeferGuestAuth(undefined, home, absent), "no config");
 });

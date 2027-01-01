@@ -1,0 +1,59 @@
+.leader-overview,
+.leader-tools,
+#queueSummary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+  align-items: end;
+  overflow-wrap: anywhere;
+}
+
+.leader-overview a,
+.leader-platform summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink-0);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+
+.leader-tools > *,
+.leader-tools :is(input, select),
+.leader-platform input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.leader-platform {
+  margin-block: .75rem;
+  overflow-wrap: anywhere;
+}
+
+:is(#reviewPanel, #memberVerificationPanel, #instagramQueuePanel, #spinnerLaunchPanel) {
+  scroll-margin-top: 8rem;
+  overflow-wrap: anywhere;
+}
+
+:is(.leader-overview, #reviewPanel, #instagramQueuePanel, #memberVerificationPanel) :focus-visible {
+  outline: 3px solid var(--ink-0);
+  outline-offset: 3px;
+}
+
+@media (max-width: 32rem) {
+  :is(#reviewPanel, #instagramQueuePanel, #memberVerificationPanel) :is(.review-item, .review-meta, .review-details) {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  :is(#reviewPanel, #instagramQueuePanel, #memberVerificationPanel) :is(.review-details__head, .auth-panel__head) {
+    flex-wrap: wrap;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.leader-overview, #reviewPanel, #instagramQueuePanel, #memberVerificationPanel) :focus-visible {
+    outline-color: Highlight;
+  }
+}

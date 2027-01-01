@@ -34,6 +34,7 @@ const files = {
   spotlightPollPublisher: "supabase/functions/publish-member-spotlight-winner/index.ts",
   spotlightPollPublicWinner: "supabase/functions/get-current-spotlight-winner/index.ts",
   pixelfedSocialSync: "supabase/functions/sync-pixelfed-social-account/index.ts",
+  twitchStatus: "supabase/functions/twitch-live-status/index.ts",
   report: "reports/free-security-hardening-2026-06-08.md",
   cspReport: "reports/csp-enforcement-verification-2026-06-08.md",
   deployment: "docs/operations/deployment.md",
@@ -95,6 +96,7 @@ const spinnerDiscordOutbox = read(files.spinnerDiscordOutbox);
 const reaperSpinnerSecuritySource = `${reaperSpinnerDispatch}\n${spinnerDiscordOutbox}`;
 const approvedFeed = read(files.approvedFeed);
 const visibleProfileCards = read(files.visibleProfileCards);
+const legacyProfileReader = read("supabase/functions/_shared/legacy-profile-reader.ts");
 const mochiPetsAlphaShared = read(files.mochiPetsAlphaShared);
 const mochiPetsAlphaAction = read(files.mochiPetsAlphaAction);
 const mochiPetsAlphaProgress = read(files.mochiPetsAlphaProgress);
@@ -105,6 +107,7 @@ const spotlightPollSender = read(files.spotlightPollSender);
 const spotlightPollPublisher = read(files.spotlightPollPublisher);
 const spotlightPollPublicWinner = read(files.spotlightPollPublicWinner);
 const pixelfedSocialSync = read(files.pixelfedSocialSync);
+const twitchStatus = read(files.twitchStatus);
 const report = read(files.report);
 const cspReport = read(files.cspReport);
 const deployment = read(files.deployment);
@@ -223,6 +226,7 @@ const expectedUnauthenticatedFunctions = [
   "mochi-pets-alpha-action",
   "mochi-pets-alpha-progress",
   "sync-pixelfed-social-account",
+  "twitch-live-status",
 ];
 
 const quarantinedUnauthenticatedFunctions = new Set([
@@ -283,6 +287,11 @@ for (const name of verifyJwtFalseFunctions) {
 }
 
 const unauthenticatedFunctionGuardSpecs = {
+  "twitch-live-status": {
+    source: twitchStatus,
+    kind: "feature-specific shared-secret read-only stream status",
+    snippets: ["TWITCH_LIVE_PROXY_SECRET", 'req.headers.get("x-mochirii-stream-key")', "constantTimeEqual(expected, supplied)", 'response(UNKNOWN, 401)', "TWITCH_LIVE_ENABLED"],
+  },
   "list-approved-gallery-submissions": {
     source: approvedFeed,
     kind: "public read-only signed gallery DTO",
@@ -297,7 +306,7 @@ const unauthenticatedFunctionGuardSpecs = {
   "list-visible-profile-cards": {
     source: visibleProfileCards,
     kind: "public read-only profile-card DTO",
-    snippets: [".eq(\"profile_public_enabled\", true)", ".eq(\"member_status\", \"active\")", "recentVerification(profile.discord_verified_at)", "signedMediaUrl"],
+    snippets: ['handleLegacyProfileReader(req, "cards")'],
   },
   "submit-discord-gallery-image": {
     source: discordIngest,
@@ -462,7 +471,7 @@ for (const name of expectedUnauthenticatedFunctions) {
 assertMatches(
   "reaper-discord-interactions",
   reaper,
-  /const rawBody = await req\.text\(\);[\s\S]*verifyDiscordSignature\(req, rawBody, publicKey\)[\s\S]*JSON\.parse\(rawBody\)/,
+  /rawBody = await readInteractionBytes\(req\);[\s\S]*verifyDiscordSignature\(req, rawBody, publicKey\)[\s\S]*parseInteraction\(rawBody\)/,
   "Discord signatures must be validated against the raw body before parsing JSON.",
 );
 
@@ -528,38 +537,17 @@ assertMatches(
 ].forEach((snippet) => assertIncludes("list-approved-gallery-submissions", approvedFeed, snippet));
 
 [
-  "CORS_HEADERS",
-  "new Response(\"ok\", { headers: CORS_HEADERS })",
-  "asArray(body.slugs)",
-  ".in(\"profile_slug\", requestedSlugs)",
-  ".eq(\"profile_public_enabled\", true)",
-  ".eq(\"member_status\", \"active\")",
-  ".eq(\"has_required_discord_roles\", true)",
-  "recentVerification(profile.discord_verified_at)",
-  "signedMediaUrl",
-  "hasApprovedAvatar",
-].forEach((snippet) => assertIncludes("list-visible-profile-cards", visibleProfileCards, snippet));
+  'reader === "cards"', "profiles: [], count: 0", "private, no-store",
+  "MOCHIRII_LEGACY_PROFILE_READER_ENABLED", "requireActiveMember",
+  'p_actor: access.userId', 'p_operation: "view"', "alias: profile.alias, verified: true",
+].forEach((snippet) => assertIncludes("legacy profile reader", legacyProfileReader, snippet));
 
-assertMatches(
-  "list-visible-profile-cards",
-  visibleProfileCards,
-  /return\s+\{[\s\S]*slug:[\s\S]*displayName:[\s\S]*guildTitle:[\s\S]*avatarUrl:[\s\S]*profileHref:[\s\S]*hasApprovedAvatar/s,
-  "public visible profile card must return only safe card fields.",
-);
-
-[
-  "discordHandle:",
-  "gameUid:",
-  "region:",
-  "timezone:",
-  "storagePath:",
-  "storageBucket:",
-  "discordUserId:",
-].forEach((snippet) => {
-  if (visibleProfileCards.includes(snippet)) {
-    failures.push(`list-visible-profile-cards: public card function must not return ${snippet}`);
+for (const source of [visibleProfileCards, legacyProfileReader]) {
+  for (const snippet of ["signedMediaUrl", "createSignedUrl", "discordHandle:", "storagePath:", "storageBucket:",
+    "discordUserId:", "gameUid:", "avatarUrl:", "profileHref:", "profile_public_enabled", "timezone:", "region:"]) {
+    if (source.includes(snippet)) failures.push(`Legacy profile reader must not expose ${snippet}`);
   }
-});
+}
 
 assertMatches(
   "list-approved-gallery-submissions",

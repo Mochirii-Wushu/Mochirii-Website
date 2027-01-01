@@ -153,10 +153,10 @@ assertIncludes("SiteFooter", footer, '<OfficialGuildProfiles placement="footer" 
 for (const snippet of [
   'pathname === "/spinner"',
   'pathname.startsWith("/spinner/")',
-  "if (isIsolatedSpinnerPath(pathname)) return children;",
-  "<SiteHeader {...auth} />",
+  "{isIsolatedSpinnerPath(pathname) ? children : <OrdinarySiteShell reviewCakes={reviewCakes} year={year}>{children}</OrdinarySiteShell>}",
+  "<SiteHeader {...auth} reviewCakes={reviewCakes} />",
   "<SiteFooter authState={auth.authState}",
-]) assertIncludes("SiteRouteShell", routeShell, snippet);
+]) assertIncludes("SiteRouteShell", routeShell.replace(/\s+/g, " "), snippet);
 assertNotIncludes("SiteRouteShell", routeShell, "OfficialGuildProfiles");
 assertIncludes("profile component", component, 'role="group"');
 assertIncludes("profile component", component, 'aria-label={placementLabels[placement]}');

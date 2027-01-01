@@ -431,18 +431,18 @@ includes("central sign-out", source.auth, "await clearPrivateSpinnerSession();")
 for (const snippet of [
   'pathname === "/spinner"',
   'pathname.startsWith("/spinner/")',
-  "if (isIsolatedSpinnerPath(pathname)) return children;",
-]) includes("route-aware site shell", source.siteShell, snippet);
+  "{isIsolatedSpinnerPath(pathname) ? children : <OrdinarySiteShell reviewCakes={reviewCakes} year={year}>{children}</OrdinarySiteShell>}",
+]) includes("route-aware site shell", source.siteShell.replace(/\s+/g, " "), snippet);
 for (const snippet of [
-  "<SiteHeader {...auth} />",
-  '<SiteFooter authState={auth.authState} launchSpinnerViewer={auth.launchSpinnerViewer} />',
+  "<SiteHeader {...auth} reviewCakes={reviewCakes} />",
+  '<SiteFooter authState={auth.authState} launchSpinnerViewer={auth.launchSpinnerViewer} reviewCakes={reviewCakes} year={year} />',
   "<Analytics />",
   "<SpeedInsights />",
 ]) {
   includes("ordinary route site shell", source.siteShell, snippet);
   excludes("root layout", source.layout, snippet.slice(0, -3));
 }
-includes("root layout", source.layout, "<SiteRouteShell>{children}</SiteRouteShell>");
+includes("root layout", source.layout, "<SiteRouteShell reviewCakes={isMemberPerksPreviewConfigured()} year={new Date().getFullYear()}>{children}</SiteRouteShell>");
 
 for (const snippet of [
   "poweredByHeader: false",
@@ -459,9 +459,9 @@ const configuredFunctions = Array.from(
   source.supabaseConfig.matchAll(/^\[functions\.([^\]]+)\]$/gmu),
   (match) => match[1],
 );
-if (configuredFunctions.length !== 34) {
+if (configuredFunctions.length !== 36) {
   failures.push(
-    `spinner release inventory: expected 34 configured functions, found ${configuredFunctions.length}.`,
+    `spinner release inventory: expected 36 configured functions, found ${configuredFunctions.length}.`,
   );
 }
 for (const functionName of ["spinner-live-session", "reaper-spinner-dispatch"]) {
@@ -478,7 +478,8 @@ for (const functionName of configuredFunctions) {
 }
 
 for (const snippet of [
-  "all 34 Edge Functions declared in `supabase/config.toml`",
+  "all 36 Edge Functions declared in `supabase/config.toml`",
+  "migration and all 36 function deployments",
   "The Preview database is data-less by design",
   "select count(*)::integer as total_rows",
   '"claimed": 0',
@@ -488,7 +489,7 @@ for (const snippet of [
   "reaper_spinner_dispatch_secret",
   "REAPER_SPINNER_DISPATCH_SECRET",
   "The migration is forward-only.",
-  "A protected revert or forward-fix merge invokes the same 34-function production integration",
+  "A protected revert or forward-fix merge invokes the same 36-function production integration",
   "Do not retry blindly.",
   "operator_reconciled_start",
   "and phase = 'start_pending'",
@@ -496,7 +497,7 @@ for (const snippet of [
 ]) includes("spinner operations runbook", source.runbook, snippet);
 
 for (const snippet of [
-  "redeploys all 34 functions declared in",
+  "redeploys all 36 functions declared in",
   "zero claimed, completed,",
   "Never retry blindly",
   "forward-fix migration",

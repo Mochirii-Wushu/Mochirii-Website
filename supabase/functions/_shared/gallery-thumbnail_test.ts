@@ -1,5 +1,7 @@
 import {
   GALLERY_THUMBNAIL_MAX_BYTES,
+  galleryReviewSource,
+  gallerySharePreviewPath,
   galleryThumbnailStoragePath,
   parseGalleryThumbnailPayload,
 } from "./gallery-thumbnail.ts";
@@ -205,4 +207,48 @@ Deno.test("derives an immutable service-only thumbnail revision path", () => {
       "_approved/thumbs/22222222-2222-4222-8222-222222222222/33333333-3333-4333-8333-333333333333.webp",
     "thumbnail path was not deterministic",
   );
+});
+
+Deno.test("existing digest and non-digest rows retain legacy moderation, reserved paths cannot downgrade", () => {
+  const owner = crypto.randomUUID();
+  const id = crypto.randomUUID();
+  const legacy = { id, user_id: owner, storage_path: owner + "/prior.png", mime_type: "image/png" };
+  const digest = { ...legacy, content_sha256: "b".repeat(64) };
+  const prepared = { ...digest, storage_path: owner + "/tus-v1/" + id + ".png" };
+  assert(galleryReviewSource(legacy) === "legacy", "legacy image");
+  assert(galleryReviewSource(digest) === "legacy", "digest alone is not a prepared pair");
+  assert(galleryReviewSource(prepared) === "prepared", "new paired image");
+  for (const changes of [
+    { user_id: crypto.randomUUID() }, { id: crypto.randomUUID() }, { content_sha256: null },
+    { mime_type: "image/jpeg" }, { storage_path: prepared.storage_path.replace("tus-v1", "tus-v2") },
+  ]) {
+    assert(galleryReviewSource({ ...prepared, ...changes }) === "invalid", "invalid reserved image");
+  }
+});
+
+Deno.test("social previews require approval and platform consent and only sign a matching prepared image", () => {
+  const id = crypto.randomUUID();
+  const owner = crypto.randomUUID();
+  const digest = "d".repeat(64);
+  const legacy = {
+    id, user_id: owner, status: "approved", instagram_opt_in: true, storage_bucket: "member-gallery",
+    storage_path: owner + "/original.jpg", mime_type: "image/jpeg",
+  };
+  const prepared = {
+    ...legacy, storage_path: owner + "/tus-v1/" + id + ".jpeg", content_sha256: digest,
+    display_webp_path: "_approved/images/" + id + "/" + digest + ".webp",
+  };
+  assert(gallerySharePreviewPath(legacy) === legacy.storage_path, "approved legacy image");
+  assert(gallerySharePreviewPath(prepared) === prepared.display_webp_path, "display derivative only");
+  for (const row of [legacy, prepared]) {
+    for (const invalid of [
+      { instagram_opt_in: false }, { instagram_opt_in: "true" }, { status: "pending" },
+      { status: "archived" }, { storage_bucket: null }, { storage_bucket: "other" },
+      { storage_path: owner + "/tus-v2/image.jpeg" }, { storage_path: owner + "/../image.jpeg" },
+    ]) assert(gallerySharePreviewPath({ ...row, ...invalid }) === null, "private image must be withheld");
+  }
+  for (const display_webp_path of [
+    null, prepared.storage_path, prepared.display_webp_path.replace(id, owner),
+    prepared.display_webp_path + "/other", prepared.display_webp_path.replace(digest, "bad"),
+  ]) assert(gallerySharePreviewPath({ ...prepared, display_webp_path }) === null, "no downgrade to original");
 });

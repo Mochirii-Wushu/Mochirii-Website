@@ -9,6 +9,7 @@ import {
   safeString,
 } from "../_shared/gallery-moderation.ts";
 import {
+  galleryReviewSource,
   galleryThumbnailStoragePath,
   parseGalleryThumbnailPayload,
 } from "../_shared/gallery-thumbnail.ts";
@@ -63,6 +64,19 @@ async function handleRequest(req: Request): Promise<Response> {
     );
   }
 
+  if (action === "defer-social") {
+    const platform = bodyResult.body.platform;
+    if (!rawReason || (platform !== "facebook" && platform !== "tiktok")) {
+      return jsonResponse({ ok: false, message: "Select a platform and give a reason." }, 400);
+    }
+    const { data, error } = await access.adminClient.rpc("gallery_defer_manual_review", {
+      p_submission_id: submissionId, p_platform: platform, p_moderator: access.userId, p_reason: rawReason,
+    });
+    return !error && data === true
+      ? jsonResponse({ ok: true, data: { action }, message: "Sharing deferred." })
+      : jsonResponse({ ok: false, message: "Review changed. Refresh before continuing." }, 409);
+  }
+
   if (!action || !VALID_ACTIONS.has(action)) {
     return jsonResponse(
       {
@@ -77,7 +91,7 @@ async function handleRequest(req: Request): Promise<Response> {
   const expectedStatus = action === "thumbnail" ? "approved" : "pending";
   const { data: currentSubmission, error: lookupError } = await access.adminClient
     .from("gallery_submissions")
-    .select("id,user_id,storage_bucket,storage_path,thumbnail_revision_id,thumbnail_storage_path,title,caption,mime_type,instagram_opt_in")
+    .select("id,user_id,storage_bucket,storage_path,thumbnail_revision_id,thumbnail_storage_path,title,caption,mime_type,instagram_opt_in,content_sha256,display_webp_path,size_bytes")
     .eq("id", submissionId)
     .eq("status", expectedStatus)
     .maybeSingle();
@@ -111,7 +125,19 @@ async function handleRequest(req: Request): Promise<Response> {
     );
   }
 
-  const thumbnailResult = action === "rejected"
+  const source = galleryReviewSource(currentSubmission);
+  if (source === "invalid" && action !== "rejected") {
+    return jsonResponse({ ok: false, message: "The image source could not be verified." }, 409);
+  }
+  const prepared = action === "approved" && source === "prepared";
+  if (source === "prepared" && action === "thumbnail") {
+    return jsonResponse({ ok: false, message: "This image already has a verified thumbnail." }, 409);
+  }
+  if (prepared && bodyResult.body.thumbnail != null) {
+    return jsonResponse({ ok: false, message: "Refresh the review before approving this image." }, 409);
+  }
+
+  const thumbnailResult = action === "rejected" || prepared
     ? null
     : parseGalleryThumbnailPayload(bodyResult.body.thumbnail);
 
@@ -152,7 +178,21 @@ async function handleRequest(req: Request): Promise<Response> {
   let thumbnailRevisionId: string | null = null;
   let thumbnailPath: string | null = null;
 
-  if (thumbnailResult?.ok) {
+  let thumbnailSize = thumbnailResult?.ok ? thumbnailResult.thumbnail.sizeBytes : null;
+  if (prepared) {
+    // A new upload is always paired by the trusted decoder. The browser can
+    // choose to approve the reviewed pair, but cannot supply another image.
+    const { data, error } = await access.adminClient.rpc("gallery_review_thumbnail", { p_submission_id: submissionId });
+    const revision = safeString(data?.revision, 80);
+    const size = Number(data?.size);
+    if (error || !currentSubmission.display_webp_path || !revision || !UUID_RE.test(revision)
+      || !Number.isSafeInteger(size) || size < 1 || size > 81920) {
+      return jsonResponse({ ok: false, message: "Wait for both images before approving." }, 409);
+    }
+    thumbnailRevisionId = revision;
+    thumbnailPath = galleryThumbnailStoragePath(submissionId, revision);
+    thumbnailSize = size;
+  } else if (thumbnailResult?.ok) {
     if (!userId || bucket !== MEMBER_GALLERY_BUCKET || !originalStoragePath) {
       return jsonResponse(
         {
@@ -164,6 +204,24 @@ async function handleRequest(req: Request): Promise<Response> {
       );
     }
 
+    if (currentSubmission.content_sha256) {
+      if (!currentSubmission.display_webp_path) {
+        return jsonResponse({ ok: false, message: "This image still needs a verified display copy." }, 409);
+      }
+      const { data: file, error } = await access.adminClient.storage.from(MEMBER_GALLERY_BUCKET).download(originalStoragePath);
+      if (error || !file || file.size !== currentSubmission.size_bytes || file.size > 50 * 1024 * 1024) {
+        return jsonResponse({ ok: false, message: "Could not verify the original image." }, 409);
+      }
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const mime = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 ? "image/jpeg"
+        : [137,80,78,71,13,10,26,10].every((v,i) => bytes[i] === v) ? "image/png"
+        : String.fromCharCode(...bytes.slice(0,4), ...bytes.slice(8,12)) === "RIFFWEBP" ? "image/webp" : "";
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      if (mime !== currentSubmission.mime_type ||
+        Array.from(digest, (value) => value.toString(16).padStart(2, "0")).join("") !== currentSubmission.content_sha256) {
+        return jsonResponse({ ok: false, message: "The original changed. Please request a new upload." }, 409);
+      }
+    }
     thumbnailRevisionId = crypto.randomUUID();
     thumbnailPath = galleryThumbnailStoragePath(submissionId, thumbnailRevisionId);
     const { error: thumbnailUploadError } = await access.adminClient.storage
@@ -191,6 +249,14 @@ async function handleRequest(req: Request): Promise<Response> {
 
   }
 
+  if (thumbnailPath) {
+    const refreshed = await requireModeratorAccess(req);
+    if (!refreshed.ok) return refreshed.response;
+    if (refreshed.userId !== access.userId) {
+      return jsonResponse({ ok: false, message: "Refresh the review before continuing." }, 403);
+    }
+  }
+
   const rejectionReason = action === "rejected" ? rawReason || "Rejected by moderator." : null;
   const { data: commitData, error: commitError } = await access.adminClient.rpc(
     "gallery_commit_moderation",
@@ -201,8 +267,8 @@ async function handleRequest(req: Request): Promise<Response> {
       p_reason: rejectionReason,
       p_thumbnail_revision_id: thumbnailRevisionId,
       p_thumbnail_storage_path: thumbnailPath,
-      p_thumbnail_mime_type: thumbnailResult?.ok ? thumbnailResult.thumbnail.mimeType : null,
-      p_thumbnail_size_bytes: thumbnailResult?.ok ? thumbnailResult.thumbnail.sizeBytes : null,
+      p_thumbnail_mime_type: thumbnailPath ? "image/webp" : null,
+      p_thumbnail_size_bytes: thumbnailSize,
       p_expected_thumbnail_revision_id: priorThumbnailRevisionId || null,
     },
   );
@@ -212,7 +278,9 @@ async function handleRequest(req: Request): Promise<Response> {
   const committed = commit.committed === true;
 
   if (commitError || !committed) {
-    if (thumbnailPath) {
+    // A transport failure can conceal a committed change. Never remove a
+    // selected revision, a processor-owned pair or an uncertain upload.
+    if (!prepared && !commitError && commit.committed === false && thumbnailPath) {
       await access.adminClient.storage.from(MEMBER_GALLERY_BUCKET).remove([thumbnailPath]);
     }
     console.error("moderate-gallery-submission atomic commit failed", {
@@ -250,7 +318,9 @@ async function handleRequest(req: Request): Promise<Response> {
   }
 
   let instagramJob: JsonRecord | null = null;
-  if (action === "approved" && updatedSubmission.instagram_opt_in === true) {
+  // Versioned website uploads queue inside gallery_commit_moderation. Keep prior
+  // Instagram-only reviews separate and never infer consent for other platforms.
+  if (action === "approved" && !updatedSubmission.content_sha256 && updatedSubmission.instagram_opt_in === true) {
     const mimeType = safeString(updatedSubmission.mime_type, 80);
     const isEligible = Boolean(mimeType && INSTAGRAM_SUPPORTED_MIME_TYPES.has(mimeType));
     const instagramStatus = isEligible ? "queued" : "ineligible";
@@ -322,7 +392,7 @@ async function handleRequest(req: Request): Promise<Response> {
   return jsonResponse({
     ok: true,
     data: {
-      submission: updatedSubmission,
+      submission: { id: submissionId, status: updatedSubmission.status },
       action,
       reviewedAt,
       instagramJob,

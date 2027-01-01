@@ -98,7 +98,7 @@ export function RankCards({ ranks }: { ranks: unknown }) {
           <h3 className="section-title section-title--sm u-mb-8">
             {text(rank.name, "Rank")}
           </h3>
-          <ProseStack lines={rank.body} />
+          {array(rank.body).length ? <ProseStack lines={rank.body} /> : null}
         </div>
       ))}
     </>

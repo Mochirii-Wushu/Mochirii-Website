@@ -181,18 +181,40 @@ assertIncludes(
   leaderDashboard,
   "loadInstagramQueue({ status: instagramActiveStatus, loadGeneration })",
 );
+assertIncludes("Leader initial Social queue guard", leaderDashboard, 'loadInstagramQueue({ status: "queued", loadGeneration })');
+for (const [label, source, expectedGuard] of [
+  ["Account", accountPanel, "accountLoadGenerationRef.current === generation"],
+  ["Leader", leaderDashboard, "isCurrentAuthLoadGeneration(leaderLoadGenerationRef, generation)"],
+]) {
+  const subscription = source.slice(source.indexOf("const subscription = onAuthStateChange("));
+  const failure = subscription.slice(0, subscription.indexOf("return () =>"));
+  assertOrdered(label + " missing authentication fallback", failure, "if (!subscription.ok)", "queueMicrotask(");
+  assertIncludes(label + " stale fallback guard", failure, "if (" + expectedGuard + ") setBusy(false);");
+}
+
+const leaderSource = leaderDashboard.replace(/\s+/g, " ");
 assertIncludes(
-  "Leader stale provider-status guard",
-  leaderDashboard,
-  "loadInstagramApiStatus(\"\", loadGeneration)",
+  "Leader on-demand provider status and stale response guard",
+  leaderSource,
+  [
+    "const loadInstagramApiStatus = useCallback(async () => {",
+    'if (window.location.origin !== "https://mochirii.com") return;',
+    "const requestGeneration = leaderLoadGenerationRef.current;",
+    "if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;",
+    "setInstagramApiBusy(true);",
+    "const result = await checkInstagramApiStatus();",
+    "if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;",
+  ].join(" "),
 );
+assertIncludes("Leader explicit diagnostic action", leaderSource, "onRefresh={loadInstagramApiStatus}");
+assertNotIncludes("Leader automatic provider checks", leaderSource, "loadInstagramApiStatus(");
 assertIncludes("Leader sensitive-state reset", leaderDashboard, "clearModeratorState();");
 assertIncludes("Leader unmount invalidation", leaderDashboard, "invalidateAuthLoadGeneration(leaderLoadGenerationRef);");
 assertIncludes("Leader stale spinner-launch guard", leaderDashboard, "const loadGeneration = leaderLoadGenerationRef.current;");
 assertIncludes(
   "Leader denied spinner-session cleanup",
   leaderDashboard.replaceAll("\r\n", "\n"),
-  "if (!access.ok) {\n      void clearPrivateSpinnerSession();",
+  "if (!access.ok || access.data?.hasAccess !== true || !auth.data?.user?.id || access.data.moderatorId !== auth.data.user.id) {\n      void clearPrivateSpinnerSession();",
 );
 assertOrdered(
   "Leader access before optional queues",

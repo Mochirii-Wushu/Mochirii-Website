@@ -139,7 +139,7 @@ function checkLayoutObservability() {
 
   assertIncludes("root layout", layout, 'import { SiteRouteShell } from "@/components/SiteRouteShell";');
   assertIncludes("root layout", layout, 'import { SITE_ORIGIN } from "@/lib/public-urls";');
-  assertIncludes("root layout", layout, "<SiteRouteShell>{children}</SiteRouteShell>");
+  assertIncludes("root layout", layout, "<SiteRouteShell reviewCakes={isMemberPerksPreviewConfigured()} year={new Date().getFullYear()}>{children}</SiteRouteShell>");
   assertIncludes("root layout", layout, "metadataBase: new URL(SITE_ORIGIN)");
   assertIncludes("root layout", layout, 'canonical: "/"');
 
@@ -147,7 +147,7 @@ function checkLayoutObservability() {
   assertIncludes("route-aware site shell", routeShell, 'import { SpeedInsights } from "@vercel/speed-insights/next";');
   assertIncludes("route-aware site shell", routeShell, 'pathname === "/spinner"');
   assertIncludes("route-aware site shell", routeShell, 'pathname.startsWith("/spinner/")');
-  assertIncludes("route-aware site shell", routeShell, "if (isIsolatedSpinnerPath(pathname)) return children;");
+  assertIncludes("route-aware site shell", routeShell, "{isIsolatedSpinnerPath(pathname)\n        ? children\n        : <OrdinarySiteShell");
   assertIncludes("route-aware site shell", routeShell, "<Analytics />");
   assertIncludes("route-aware site shell", routeShell, "<SpeedInsights />");
 }

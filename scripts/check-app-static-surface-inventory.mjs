@@ -5,30 +5,30 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { TextDecoder, types as utilTypes } from "node:util";
 
-const EXPECTED_SOURCE_BASE = "3a59633a9ba9319f35be8ec7de758e9238032a96";
+const EXPECTED_SOURCE_BASE = "722578b5ed247180bbda55db9849863b5744f6c3";
 const EXPECTED_SUMMARY = Object.freeze({
-  metadataRoutes: 28,
+  metadataRoutes: 29,
   indexedMetadataRoutes: 17,
-  nonindexedMetadataRoutes: 11,
+  nonindexedMetadataRoutes: 12,
   publicFiles: 250,
-  publicBytes: 50_245_776,
-  sourceFiles: 43,
+  publicBytes: 50_245_981,
+  sourceFiles: 44,
 });
-const EXPECTED_PAYLOAD_SHA256 = "1A49976B80535AC877CE4445637F3EA606E7A0F80C7B4847F7FC023BF446B574";
-const EXPECTED_STABLE_SOURCE_SHA256 = "43D74FE6FF02E966E1D797F76F0AF5985859F523746BD487C7CC6617358F30B3";
+const EXPECTED_PAYLOAD_SHA256 = "5E14E7E5DED72941EB23C357D933B637FEAE045AFAC7BE6203F95344CCC721A4";
+const EXPECTED_STABLE_SOURCE_SHA256 = "8E9D139E11E9C786F3B31F738AD9CB4F9E47FF76C076FA1FC16DC0BFA1F463B8";
 const CHECKER_PATH = fileURLToPath(import.meta.url);
 const CHECKER_DIRECTORY = path.dirname(CHECKER_PATH);
 const VALIDATOR_PATH = path.join(CHECKER_DIRECTORY, "lib", "app-static-surface-inventory.mjs");
 const LOCAL_SOURCE_CONTRACT = Object.freeze([
   Object.freeze({
     path: VALIDATOR_PATH,
-    bytes: 24_913,
-    sha256: "B0370216A311FC19A6206580806CD8312572F2589989C7038359D1F9D7547733",
+    bytes: 25170,
+    sha256: "5C924F24FDD94CC150EFDE318822D7F82AA58EFF73357D63FC82FAB8FAE0468B",
   }),
   Object.freeze({
     path: path.join(CHECKER_DIRECTORY, "lib", "app-router-inventory.mjs"),
-    bytes: 59_423,
-    sha256: "D3D31B84E7F8FD14CBCCFFE5B38C6E665446EA2AA708E3F3C052678D6DA06056",
+    bytes: 59_510,
+    sha256: "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008",
   }),
 ]);
 const VALIDATOR_RESULT_LIMIT = 1024 * 1024;
@@ -178,7 +178,7 @@ function validSourceCatalog(sourceCatalog) {
   }
   if ([...MUTABLE_WIRING_PATHS].some((sourcePath) => !paths.has(sourcePath))) return false;
   const stableRows = sourceCatalog.filter((row) => !MUTABLE_WIRING_PATHS.has(row.path));
-  if (stableRows.length !== 38) return false;
+  if (stableRows.length !== 39) return false;
   const digest = createHash("sha256").update(JSON.stringify(stableRows)).digest("hex").toUpperCase();
   return digest === EXPECTED_STABLE_SOURCE_SHA256;
 }

@@ -36,8 +36,14 @@ export function jsonResponse(body: JsonRecord, status = 200): Response {
     headers: {
       ...CORS_HEADERS,
       "Content-Type": "application/json",
+      "Cache-Control": "private, no-store",
     },
   });
+}
+
+// No provider operation or manual reconciliation is authorised for this release.
+export function galleryPublicationHold(): Response | null {
+  return jsonResponse({ ok: false, error: "review_required", message: "Publication and reconciliation are on hold." }, 409);
 }
 
 export function asRecord(value: unknown): JsonRecord {
@@ -216,6 +222,13 @@ export async function requireModeratorAccess(req: Request): Promise<ModeratorAcc
   }
 
   const userId = String(user.id);
+  const { data: profile, error: profileError } = await adminClient.from("member_profiles")
+    .select("member_status").eq("id", userId).maybeSingle();
+  const bannedUntil = safeString((user as unknown as JsonRecord).banned_until, 80);
+  if (profileError || profile?.member_status !== "active" ||
+      (bannedUntil && Date.parse(bannedUntil) > Date.now())) {
+    return { ok: false, response: jsonResponse({ ok: false, hasAccess: false, message: "Active membership required." }, 403) };
+  }
   const { data: identityRows, error: identityError } = await adminClient
     .from("member_auth_identities")
     .select("provider,provider_subject,active")

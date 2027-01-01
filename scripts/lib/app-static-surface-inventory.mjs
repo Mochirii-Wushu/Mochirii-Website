@@ -36,7 +36,7 @@ export const STATIC_SURFACE_FAILURE_CODES = Object.freeze([
   "UNEXPECTED",
 ]);
 
-const SOURCE_BASE_COMMIT = "3a59633a9ba9319f35be8ec7de758e9238032a96";
+const SOURCE_BASE_COMMIT = "722578b5ed247180bbda55db9849863b5744f6c3";
 const SHA256_PATTERN = /^[A-F0-9]{64}$/;
 const SAFE_RELATIVE_PATH_PATTERN = /^[A-Za-z0-9._/()[\]-]+$/;
 const SAFE_ROUTE_PATTERN = /^\/(?:[A-Za-z0-9._~!$&'()*+,;=:@%[\]-]+(?:\/[A-Za-z0-9._~!$&'()*+,;=:@%[\]-]+)*)?$/;
@@ -195,6 +195,14 @@ const METADATA_ROUTE_PROFILES = Object.freeze({
   }),
   "/ranks": SHARED_INDEXED_PROFILE,
   "/recruitment": SHARED_INDEXED_PROFILE,
+  "/shop": metadataProfile({
+    metadataSource: "apps/web/app/shop/page.tsx",
+    profile: "noindex_placeholder",
+    canonicalPolicy: "exact_route",
+    robotsPolicy: "noindex_follow",
+    sitemapPolicy: "excluded",
+    previewPolicy: "suppressed",
+  }),
   "/social": metadataProfile({
     metadataSource: "apps/web/app/social/page.tsx",
     profile: "noindex_access",

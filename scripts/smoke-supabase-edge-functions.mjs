@@ -15,6 +15,11 @@ const protectedFunctions = [
     body: {},
   },
   {
+    name: "mochi-cakes",
+    body: { operation: "read" },
+    deniedStatuses: [401, 403, 503],
+  },
+  {
     name: "review-member-verification",
     body: {},
   },
@@ -260,6 +265,12 @@ async function checkProtectedRejects(config, target, label, authorization) {
     body: JSON.stringify(target.body),
   });
 
+  if (target.name === "mochi-cakes" && result.status === 503) {
+    assert(JSON.stringify(result.json) === '{"status":"disabled"}', `mochi-cakes ${label} is not explicitly disabled.`);
+    assert(/^application\/json(?:;\s*charset=utf-8)?$/i.test(result.contentType) &&
+      result.cacheControl === "private, no-store" && result.cors === "https://mochirii.com",
+    `mochi-cakes ${label} disabled response privacy contract changed.`);
+  }
   const deniedStatuses = target.deniedStatuses || [401, 403];
   assert(
     deniedStatuses.includes(result.status),
@@ -336,6 +347,23 @@ async function checkGatewayOperations(config) {
       assert(JSON.stringify(result.json) === '{"version":1,"state":"rejected"}', `${name} denial returned unexpected fields.`);
       assert(result.cacheControl === "no-store" && result.cors === "", `${name} denial must be private and uncacheable.`);
     }
+  }
+}
+
+async function checkTwitchStatusRejects(config) {
+  const name = "twitch-live-status";
+  // Deliberately invalid syntax can never authenticate or trigger Twitch.
+  for (const extra of [{}, { "x-mochirii-stream-key": "invalid" }, { Authorization: `Bearer ${config.publishableKey}` }]) {
+    const result = await fetchContract(functionUrl(config, name), {
+      method: "GET",
+      headers: headers(config, extra),
+      redirect: "error",
+      cache: "no-store",
+    });
+    assert(result.status === 401 || result.status === 503, `${name} unauthenticated denial changed.`);
+    assert(JSON.stringify(result.json) === '{"schemaVersion":2,"state":"unknown","checkedAt":null,"expiresAt":null,"broadcastKey":null}', `${name} denial returned unexpected fields.`);
+    assert(/^application\/json(?:;\s*charset=utf-8)?$/i.test(result.contentType), `${name} denial must be JSON.`);
+    assert(result.cacheControl === "no-store" && result.cors === "" && result.nosniff === "nosniff", `${name} denial privacy contract changed.`);
   }
 }
 
@@ -471,6 +499,7 @@ export async function checkSupabaseEdgeFunctions(config) {
   }
 
   await checkGatewayOperations(config);
+  await checkTwitchStatusRejects(config);
 
   await checkApprovedFeed(config);
   await checkVisibleProfileCards(config);

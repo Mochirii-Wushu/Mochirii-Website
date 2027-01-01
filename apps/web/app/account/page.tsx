@@ -2,8 +2,10 @@ import "../styles/public-content-shared.css";
 import "../styles/member-workflow.css";
 import "../styles/member-account.css";
 import "../styles/member-forms.css";
+import "../styles/member-gallery-submit.css";
 import type { Metadata } from "next";
 import { AccountPanel } from "@/components/member-workflow/AccountPanel";
+import { isMemberCollectionConfigured, isMemberPerksPreviewEnabled, isMemberProfileConfigured } from "@/lib/member-perks/preview";
 import { BodyPageMarker } from "@/components/public-pages/BodyPageMarker";
 import { PageHero } from "@/components/public-pages/common";
 import { SITE_ORIGIN } from "@/lib/public-urls";
@@ -36,7 +38,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AccountPage() {
+export default async function AccountPage() {
+  const showCompanion = process.env.MOCHIRII_JIANGHU_REVIEW === "1" && !process.env.VERCEL &&
+    !process.env.VERCEL_ENV && await isMemberPerksPreviewEnabled();
+  const showProfile = isMemberCollectionConfigured() && await isMemberPerksPreviewEnabled();
+  const MemberProfile = showProfile
+    ? (await import("@/components/jade-pavilion/MemberJadePavilion")).MemberJadePavilion
+    : null;
   return (
     <>
       <BodyPageMarker page="account" />
@@ -52,7 +60,8 @@ export default function AccountPage() {
       />
       <main className="page-main" id="main">
         <div className="container">
-          <AccountPanel />
+          {MemberProfile && <MemberProfile profiles={isMemberProfileConfigured()} />}
+          <AccountPanel companion={showCompanion} />
         </div>
       </main>
     </>

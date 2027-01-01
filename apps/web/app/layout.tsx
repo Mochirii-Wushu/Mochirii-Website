@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { SiteRouteShell } from "@/components/SiteRouteShell";
+import { isMemberPerksPreviewConfigured } from "@/lib/member-perks/preview";
 import { SITE_ORIGIN } from "@/lib/public-urls";
 import {
   SITE_DESCRIPTION,
@@ -19,12 +20,14 @@ import "./styles/shell-mobile-menu.css";
 import "./styles/shell-footer.css";
 import "./styles/shell-official-guild-profiles.css";
 
+// Critical shell CSS discovers both faces. A second hint during hydration
+// triggered another transfer on dynamic pages with private no-store responses.
 const displayFont = localFont({
   src: "./fonts/zhi-mang-xing-latin.woff2",
   weight: "400",
   style: "normal",
   display: "swap",
-  preload: true,
+  preload: false,
   fallback: ["Zhi Mang Xing Fallback"],
   adjustFontFallback: false,
   variable: "--font-zhi-mang",
@@ -35,7 +38,7 @@ const bodyFont = localFont({
   weight: "400 600",
   style: "normal",
   display: "swap",
-  preload: true,
+  preload: false,
   fallback: ["Noto Serif SC Fallback"],
   adjustFontFallback: false,
   variable: "--font-noto-serif-sc",
@@ -89,7 +92,7 @@ export default function RootLayout({
   return (
     <html lang={SITE_LANGUAGE} className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body data-page="home">
-        <SiteRouteShell>{children}</SiteRouteShell>
+        <SiteRouteShell reviewCakes={isMemberPerksPreviewConfigured()} year={new Date().getFullYear()}>{children}</SiteRouteShell>
       </body>
     </html>
   );

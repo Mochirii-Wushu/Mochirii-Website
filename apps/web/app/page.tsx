@@ -6,7 +6,7 @@ import "./styles/public-home-doors.css";
 import "./styles/public-home-visual.css";
 import "./styles/shell-gallery-media.css";
 import "./styles/shell-lightbox.css";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import homeData from "@/public/data/home.json";
 import galleryData from "@/public/data/gallery.json";
@@ -24,8 +24,16 @@ import { publicGuildSchedule } from "@/lib/events/public-schedule";
 import { DISCORD_INVITE_URL, SITE_ORIGIN, SOCIAL_HOST } from "@/lib/public-urls";
 import { SITE_DESCRIPTION, SITE_LANGUAGE } from "@/lib/site-metadata";
 import { getCurrentSpotlightWinner } from "@/lib/supabase/spotlight";
+import { twitchLiveConfiguration } from "@/lib/twitch-live/configuration";
 
 export const dynamic = "force-dynamic";
+
+async function OptionalTwitchLive() {
+  const configuration = twitchLiveConfiguration();
+  if (!configuration) return null;
+  const { HomeTwitchLiveLoader } = await import("@/components/HomeTwitchLiveLoader");
+  return <Suspense fallback={null}><HomeTwitchLiveLoader channelUrl={configuration.channelUrl} parentHosts={configuration.parentHosts} /></Suspense>;
+}
 
 type HomeData = typeof homeData;
 type GalleryData = typeof galleryData;
@@ -186,7 +194,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
       label: "Next Event",
       date: date ? `${formatDate(date)} • UTC+8` : "",
       title: eventTitle,
-      ariaLabel: title ? `View ${eventTitle} details` : "View all events",
       cta: "View All Events",
     };
   }
@@ -199,7 +206,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
         label: "Current Raffle",
         date: closesAt ? `Closes ${formatDate(closesAt, "Asia/Singapore")}` : "",
         title: raffleTitle,
-        ariaLabel: `View ${raffleTitle} details`,
         cta: "View the Raffle",
       };
     }
@@ -208,7 +214,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
       label: "Raffle Status",
       date: date ? `Updated ${formatDate(date)}` : "",
       title: "No raffle is open.",
-      ariaLabel: "View the raffle page",
       cta: "View Raffle History",
     };
   }
@@ -218,9 +223,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
       label: "Latest Announcement",
       date: formatDate(date),
       title: title || "No announcement has been posted.",
-      ariaLabel: title === "Leadership roles are open."
-        ? "Read the leadership announcement"
-        : "Read the announcement",
       cta: "View All Announcements",
     };
   }
@@ -229,7 +231,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
     label: "Guild Update",
     date: formatDate(date),
     title: title || "No update has been posted.",
-    ariaLabel: "View the guild update",
     cta: "View Updates",
   };
 }
@@ -346,14 +347,13 @@ function BulletinList({ items }: { items: Bulletin[] }) {
           <a
             className="home-bulletin"
             href={cleanRoute(item.href)}
-            aria-label={presentation.ariaLabel}
             key={item.title}
           >
             <div className="home-bulletin__media">
               <StaticImage
                 className="home-bulletin__img"
                 src={publicPath(item.image, "/assets/img/bulletins/featured.webp")}
-                alt={cleanLabel(item.imageAlt || "Bulletin cover")}
+                alt=""
                 width={960}
                 height={600}
                 sizes="(max-width: 900px) calc(100vw - 68px), 320px"
@@ -367,7 +367,7 @@ function BulletinList({ items }: { items: Bulletin[] }) {
               {optionalText(item, "summary") ? (
                 <p className="home-bulletin__summary">{optionalText(item, "summary")}</p>
               ) : null}
-              <span className="home-link" aria-hidden="true">{presentation.cta}</span>
+              <span className="home-link">{presentation.cta}</span>
             </div>
           </a>
         );
@@ -383,14 +383,13 @@ function DoorGrid({ tiles }: { tiles: DoorTile[] }) {
         <a
           className="home-door"
           href={cleanRoute(tile.href)}
-          aria-label={joinLabel([tile.label, tile.title])}
           key={tile.href}
         >
           <div className="home-door__media">
             <StaticImage
               className="home-door__img"
               src={publicPath(tile.image)}
-              alt={cleanLabel(tile.alt)}
+              alt=""
               width={960}
               height={600}
               sizes="(max-width: 900px) calc(100vw - 68px), 280px"
@@ -491,7 +490,7 @@ export default async function Home() {
 
               <div className="hero-cta-row" aria-label="Primary actions">
                 {recruitment.paused ? (
-                  <Link className="hero-cta hero-cta--primary" href="/recruitment">
+                  <Link className="hero-cta hero-cta--primary" href="/recruitment" prefetch={false}>
                     View Recruitment Status
                   </Link>
                 ) : (
@@ -504,7 +503,7 @@ export default async function Home() {
                     Join on Discord
                   </a>
                 )}
-                <Link className="hero-cta" href="/join">
+                <Link className="hero-cta" href="/join" prefetch={false}>
                   Read the Joining Guide
                 </Link>
               </div>
@@ -532,6 +531,7 @@ export default async function Home() {
 
       <main className="page-main" id="main">
         <div className="container">
+          <OptionalTwitchLive />
           <section
             className="glass-card glass-card--primary glass-pad"
             aria-label="Guild bulletin"
@@ -541,7 +541,7 @@ export default async function Home() {
               {homeData.copy.bulletinIntro}
             </p>
 
-            <Link id="featuredBulletin" className="home-featured" href="/events">
+            <Link id="featuredBulletin" className="home-featured" href="/events" prefetch={false}>
               <StaticImage
                 id="featuredBulletinImage"
                 src={publicPath(featured?.image, "/assets/img/bulletins/featured.webp")}
@@ -603,6 +603,7 @@ export default async function Home() {
               <Link
                 className="home-spotlight__surface-link"
                 href={cleanRoute(spotlight.href)}
+                prefetch={false}
                 aria-label={spotlightOpenLabel}
               >
                 <span className="sr-only">{spotlightOpenLabel}</span>
@@ -634,7 +635,7 @@ export default async function Home() {
               {homeData.copy.galleryIntro}
             </p>
             <HomeGallerySpotlight candidates={galleryItems} fallbackItems={fallbackGalleryItems} />
-            <Link className="hero-cta home-section-cta" href="/gallery">
+            <Link className="hero-cta home-section-cta" href="/gallery" prefetch={false}>
               View Guild Gallery
             </Link>
           </section>

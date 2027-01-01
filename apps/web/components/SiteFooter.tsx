@@ -5,7 +5,7 @@ import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import type { HeaderAuthState } from "@/components/site-header/header-navigation";
 import { SpinnerViewerNavLink } from "@/components/site-header/spinner-viewer-nav-link";
 import { DISCORD_INVITE_URL, FORUMS_HOST, SOCIAL_HOST } from "@/lib/public-urls";
-import { accountWorkflowLinks } from "@/lib/site-navigation";
+import { accountWorkflowLinks, mochiCakesLink, shopLink } from "@/lib/site-navigation";
 
 type FooterLink = {
   href: string;
@@ -34,6 +34,7 @@ const updateLinks = [
   { href: "/announcements", label: "Announcements" },
   { href: "/events", label: "Events" },
   { href: "/raffle", label: "Raffle" },
+  shopLink,
 ] satisfies FooterLink[];
 
 function FooterColumn({
@@ -49,7 +50,7 @@ function FooterColumn({
     <div className="footer-col">
       <div className="footer-col-title">{title}</div>
       {links.map((link) => (
-        link.external ? (
+        link.external || link === shopLink ? (
           <a className="footer-nav" href={link.href} key={`${title}-${link.href}`}>
             {link.label}
           </a>
@@ -69,11 +70,14 @@ const spinnerViewerLink = accountWorkflowLinks.find((item) => item.auth === "spi
 export function SiteFooter({
   authState,
   launchSpinnerViewer,
+  reviewCakes,
+  year,
 }: {
   authState: HeaderAuthState;
   launchSpinnerViewer: () => Promise<boolean>;
+  reviewCakes: boolean;
+  year: number;
 }) {
-  const year = new Date().getFullYear();
 
   return (
     <footer className="site-footer" role="contentinfo">
@@ -119,7 +123,7 @@ export function SiteFooter({
           </div>
 
           <div className="footer-cols" aria-label="Footer navigation">
-            <FooterColumn title="Guild" links={guildLinks} />
+            <FooterColumn title="Guild" links={reviewCakes ? [...guildLinks, mochiCakesLink] : guildLinks} />
             <FooterColumn title="Culture" links={cultureLinks} />
             <FooterColumn title="Updates" links={updateLinks}>
               {spinnerViewerLink ? (

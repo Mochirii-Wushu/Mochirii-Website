@@ -5,11 +5,11 @@ import path from "node:path";
 import { TextDecoder, types } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const INVENTORY_COMMIT = "92fc424c6434e7baa4fe0387bfccf8d8a6631c4e";
+const INVENTORY_COMMIT = "781f680e03abc9535784d50b64f62dc7156e714b";
 const CHECKER_FAILURE = "app route evidence checker failed closed [CHECKER_FAILURE]";
-const EXPECTED_ROUTE_COUNT = 37;
+const EXPECTED_ROUTE_COUNT = 39;
 const EXPECTED_INTERNAL_ROUTE = "/raffle-render-fixtures-internal/[scenario]";
-const EXPECTED_ROUTE_IDENTITY_SHA256 = "42813A4E2A893698FE5939FE2B86A51DD7505B6FB6B5B4DCE9A57C27FE53A049";
+const EXPECTED_ROUTE_IDENTITY_SHA256 = "D87E3E7F407165F2C5E29A3093D6ECF9A4438679DB572D116774F9AF49403B70";
 const RESULT_KEYS = Object.freeze(["failures", "evidence", "routeMatrix"]);
 const EVIDENCE_KEYS = Object.freeze([
   "schemaVersion",
@@ -63,8 +63,8 @@ const LOCAL_SOURCE_CONTRACT = Object.freeze([
   }),
   Object.freeze({
     path: path.join(CHECKER_DIRECTORY, "lib", "app-router-inventory.mjs"),
-    bytes: 59_423,
-    sha256: "D3D31B84E7F8FD14CBCCFFE5B38C6E665446EA2AA708E3F3C052678D6DA06056",
+    bytes: 59_510,
+    sha256: "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008",
   }),
 ]);
 const VALIDATOR_RESULT_LIMIT = 524_288;
@@ -274,13 +274,13 @@ export function summarizeAppRouteEvidenceResult(result) {
     }
   }
   if (excludedInternal !== 1
-    || inProgress !== 36
+    || inProgress !== 38
     || createHash("sha256").update(JSON.stringify(identityProjection)).digest("hex").toUpperCase() !== EXPECTED_ROUTE_IDENTITY_SHA256) {
     return null;
   }
   return {
     routeCount: EXPECTED_ROUTE_COUNT,
-    statusText: "excluded_internal=1, in_progress=36",
+    statusText: "excluded_internal=1, in_progress=38",
   };
 }
 

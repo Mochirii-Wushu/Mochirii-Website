@@ -91,8 +91,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const submissions = Array.isArray(submissionData) ? submissionData as JsonRecord[] : [];
+  const displayPath = (submission: JsonRecord) =>
+    safeString(submission.content_sha256 ? submission.display_webp_path : submission.storage_path, 1000);
   const signablePaths = [...new Set(submissions.flatMap((submission) => {
-    const originalPath = safeString(submission.storage_path, 1000);
+    const originalPath = displayPath(submission);
     const thumbnailPath = safeString(submission.thumbnail_storage_path, 1000);
     return originalPath && thumbnailPath ? [thumbnailPath, originalPath] : [];
   }))];
@@ -122,39 +124,11 @@ Deno.serve(async (req: Request) => {
       if (path && signedUrl) signedUrlsByPath.set(path, signedUrl);
     }
   });
-  const userIds = [
-    ...new Set(
-      submissions
-        .map((submission) => safeString(submission.user_id, 80))
-        .filter((value): value is string => Boolean(value)),
-    ),
-  ];
-  const profilesById = new Map<string, JsonRecord>();
-
-  if (userIds.length > 0) {
-    const { data: profileData, error: profileError } = await adminClient
-      .from("member_profiles")
-      .select("id,display_name,discord_username,discord_global_name")
-      .in("id", userIds);
-
-    if (profileError) {
-      console.error("list-approved-gallery-submissions profile lookup failed", {
-        code: profileError.code,
-        message: profileError.message,
-      });
-    } else {
-      (Array.isArray(profileData) ? profileData as JsonRecord[] : []).forEach((profile) => {
-        const id = safeString(profile.id, 80);
-        if (id) profilesById.set(id, profile);
-      });
-    }
-  }
-
   const approved = [];
 
   for (const submission of submissions) {
     const bucket = safeString(submission.storage_bucket, 80) || MEMBER_GALLERY_BUCKET;
-    const storagePath = safeString(submission.storage_path, 1000);
+    const storagePath = displayPath(submission);
     const thumbnailStoragePath = safeString(submission.thumbnail_storage_path, 1000);
     const thumbnailMimeType = safeString(submission.thumbnail_mime_type, 80);
     const thumbnailSizeBytes = Number(submission.thumbnail_size_bytes || 0);
@@ -181,21 +155,7 @@ Deno.serve(async (req: Request) => {
     const thumbnailSignedUrl = signedUrlsByPath.get(thumbnailStoragePath) || null;
     const fullSignedUrl = signedUrlsByPath.get(storagePath) || null;
 
-    const userId = safeString(submission.user_id, 80) || "";
-    const profile = profilesById.get(userId) || {};
-    const discordGlobalName = safeString(profile.discord_global_name, 100);
-    const discordUsername = safeString(profile.discord_username, 80);
-    const profileDisplayName = safeString(profile.display_name, 40);
-    const uploaderDisplayName =
-      discordGlobalName ||
-      profileDisplayName ||
-      discordUsername ||
-      "Mochirii Member";
-    const uploaderDiscordName =
-      discordGlobalName ||
-      discordUsername ||
-      profileDisplayName ||
-      "Mochirii Member";
+    const uploaderDisplayName = safeString(submission.gallery_credit_alias, 32) || "Mōchirīī Member";
 
     if (!thumbnailSignedUrl || !fullSignedUrl) {
       console.warn("list-approved-gallery-submissions skipped unsigned item", {
@@ -209,12 +169,12 @@ Deno.serve(async (req: Request) => {
       title: safeString(submission.title, 80),
       caption: safeString(submission.caption, 300),
       category: safeString(submission.category, 40),
-      mime_type: safeString(submission.mime_type, 80),
-      size_bytes: Number(submission.size_bytes || 0),
+      mime_type: submission.content_sha256 ? "image/webp" : safeString(submission.mime_type, 80),
+      size_bytes: Number(submission.content_sha256 ? submission.display_webp_size : submission.size_bytes || 0),
       created_at: safeString(submission.created_at, 80),
       reviewed_at: safeString(submission.reviewed_at, 80),
       uploader_display_name: uploaderDisplayName,
-      uploader_discord_name: uploaderDiscordName,
+      uploader_discord_name: null,
       thumbnail_signed_url: thumbnailSignedUrl,
       full_signed_url: fullSignedUrl,
       thumbnail_size_bytes: thumbnailSizeBytes,

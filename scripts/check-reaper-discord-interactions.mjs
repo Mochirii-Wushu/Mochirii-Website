@@ -523,7 +523,7 @@ assertNotMatches(
 assertMatches(
   "reaper-discord-interactions",
   functionSource,
-  /const rawBody = await req\.text\(\);[\s\S]*verifyDiscordSignature\(req, rawBody, publicKey\)[\s\S]*JSON\.parse\(rawBody\)/,
+  /rawBody = await readInteractionBytes\(req\);[\s\S]*verifyDiscordSignature\(req, rawBody, publicKey\)[\s\S]*parseInteraction\(rawBody\)/,
   "Discord signature must be verified against the raw body before JSON parsing.",
 );
 
