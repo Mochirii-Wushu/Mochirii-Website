@@ -24,21 +24,34 @@ function searchKey(value: string) {
 
 const rankNames = Object.values(ranks.tiers).flatMap((tier) => tier.ranks.map(({ name }) => name));
 
+const leaderTasks = [
+  ["Gallery review", "#reviewPanel"],
+  ["Social records", "#instagramQueuePanel"],
+  ["Member verification", "#memberVerificationPanel"],
+  ["Raffle spinner", "#spinnerLaunchPanel"],
+  ["Events", "/events"],
+  ["Leaders", "/leaders"],
+  ["Mochi Cakes", "/perks/how-it-works"],
+] as const;
+
 export function LeaderTasks() {
+  const [task, setTask] = useState("");
+  const tasks = leaderTasks.filter(([label]) => searchKey(label).includes(searchKey(task)));
   const [query, setQuery] = useState("");
   const matches = rankNames.filter((name) => searchKey(name).includes(searchKey(query)));
   return (
     <section className="glass-card glass-pad auth-panel" aria-labelledby="tasksTitle">
       <h2 className="section-title" id="tasksTitle">Leader tasks</h2>
+      <label className="form-field">
+        <span>Find a task</span>
+        <input type="search" maxLength={64} autoComplete="off" value={task} onChange={event => setTask(event.target.value)} />
+      </label>
       <nav className="leader-overview" aria-label="Leader tasks">
-        <a href="#reviewPanel">Gallery review</a>
-        <a href="#instagramQueuePanel">Social records</a>
-        <a href="#memberVerificationPanel">Member verification</a>
-        <a href="#spinnerLaunchPanel">Raffle spinner</a>
-        <Link href="/events" prefetch={false}>Events</Link>
-        <Link href="/leaders" prefetch={false}>Leaders</Link>
-        <Link href="/perks/how-it-works" prefetch={false}>Mochi Cakes</Link>
+        {tasks.map(([label, href]) => href.startsWith("#")
+          ? <a key={href} href={href}>{label}</a>
+          : <Link key={href} href={href} prefetch={false}>{label}</Link>)}
       </nav>
+      {task && <p role="status">{tasks.length ? `${tasks.length} of ${leaderTasks.length} tasks` : "No tasks found. Try another name."}</p>}
       <details>
         <summary>Guild ranks</summary>
         <label className="form-field">

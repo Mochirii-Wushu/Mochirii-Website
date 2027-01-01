@@ -311,3 +311,16 @@ body[data-page="leaders"] #leadersGrid article .badge-row > span{
     padding-left:1rem;
   }
 }
+
+/* Keep the complete painting next to its introduction on wider screens. */
+@media (min-width:981px){
+  .page-hero-shell:has(#leadersHeroImage){
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    max-width:var(--container);
+    margin-inline:auto;
+    align-items:center;
+  }
+  .page-hero-shell:has(#leadersHeroImage) > .container{width:100%;}
+  #leadersGrid > .col-4:nth-child(7):nth-last-child(2){grid-column:3 / span 4;}
+}

@@ -114,7 +114,7 @@ export async function galleryContextDigest(
     encoder.encode(rows.map(([k, v]) => k + "\0" + v + "\n").join("")),
   );
 }
-function bounded(v: unknown, n: number): v is string {
+export function galleryText(v: unknown, n: number): v is string {
   return typeof v === "string" && v.length > 0 && v.length <= n &&
     v.trim() === v && !/[\u0000-\u001f\u007f\ufeff]/u.test(v);
 }
@@ -133,10 +133,10 @@ function payloadShape(
     !Number.isSafeInteger(data.sizeBytes) || Number(data.sizeBytes) < 1 ||
     Number(data.sizeBytes) > GALLERY_MAX_BYTES ||
     typeof data.instagramOptIn !== "boolean" ||
-    !bounded(data.originalFilename, 255) ||
-    (data.title !== null && !bounded(data.title, 80)) ||
-    (data.caption !== null && !bounded(data.caption, 300)) ||
-    !bounded(data.attachmentUrl, 4096)
+    !galleryText(data.originalFilename, 255) ||
+    (data.title !== null && !galleryText(data.title, 80)) ||
+    (data.caption !== null && !galleryText(data.caption, 300)) ||
+    !galleryText(data.attachmentUrl, 4096)
   ) return false;
   const ext = /\.([a-z]+)$/i.exec(data.originalFilename)?.[1].toLowerCase();
   if (

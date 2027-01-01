@@ -175,6 +175,9 @@ Deno.test("strict payload consent, exact shape, attachment channel, type/size an
       { mimeType: "image/jpeg" },
       { sizeBytes: 8388609 },
       { title: " leading" },
+      { title: "A".repeat(81) },
+      { caption: "B".repeat(301) },
+      { caption: "a\nb" },
       { authorizationContextSha256: "a".repeat(64) },
       {
         attachmentUrl: body.attachmentUrl.replace(
@@ -267,4 +270,29 @@ Deno.test("exact Reaper repository signer vector interoperates; normalized reque
   const collapsed = req(origin + "/alias/.." + GALLERY_INGEST_PATH);
   assert(collapsed.url === origin + GALLERY_INGEST_PATH);
   assert((await verifyGalleryIngest(collapsed, config)).ok);
+});
+
+Deno.test("signed exact Gallery limits, consent integrity and authorization role binding", async () => {
+  const maximum = JSON.stringify({
+    ...body, title: "A".repeat(80), caption: "B".repeat(300),
+    sizeBytes: 8 * 1024 * 1024, instagramOptIn: true,
+  });
+  const { config, count } = options();
+  const original = await request(maximum);
+  const tampered = new Request(original.url, {
+    method: "POST", headers: original.headers, body: maximum.replace("true", "false"),
+  });
+  const changed = await verifyGalleryIngest(tampered, config);
+  assert(!changed.ok && changed.status === 401 && count() === 0);
+  const exact = await verifyGalleryIngest(original, config);
+  assert(exact.ok && exact.payload.instagramOptIn && count() === 1);
+  for (const requiredRoleIds of [
+    ["9000000000000003"], ["9000000000000004", "9000000000000004"],
+    ["9000000000000004", "9000000000000009"],
+  ]) {
+    const denied = await verifyGalleryIngest(await request(maximum), {
+      ...options().config, context: { ...context, requiredRoleIds },
+    });
+    assert(!denied.ok);
+  }
 });

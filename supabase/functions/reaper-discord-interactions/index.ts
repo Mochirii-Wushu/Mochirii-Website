@@ -31,6 +31,7 @@ import {
   asRecord,
   asStringArray,
   attachmentOption,
+  validGalleryCommand,
   booleanOption,
   deferredEphemeralResponse,
   editOriginalInteractionResponse,
@@ -44,6 +45,7 @@ import {
   stringOption,
   successMessage,
 } from "../_shared/discord-interaction-helpers.ts";
+import { GALLERY_MAX_BYTES } from "../_shared/discord-gallery-v1-receiver.ts";
 import { parseInteraction, readInteractionBytes } from "../_shared/discord-interaction-body.ts";
 import { verifyDiscordSignature } from "../_shared/discord-signature.ts";
 import { SITE_ORIGIN, siteUrl } from "../_shared/public-origins.ts";
@@ -906,14 +908,17 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
     return deferredEphemeralResponse();
   }
 
-  const title = stringOption(data, "title", 90);
-  const caption = stringOption(data, "subtitle", 220);
+  if (!validGalleryCommand(data, member)) {
+    return interactionMessage("Attach one image and use up to 80 characters for the title and 300 for the subtitle.");
+  }
+  const title = stringOption(data, "title", 80);
+  const caption = stringOption(data, "subtitle", 300);
   const instagramOptIn = booleanOption(data, "share_to_instagram");
   const attachment = attachmentOption(data, "image");
   const attachmentId = snowflake(attachment.id);
   const attachmentUrl = safeString(attachment.url, 4096);
   const declaredMime = normalizedMime(attachment.content_type);
-  const sizeBytes = Number(attachment.size);
+  const sizeBytes = attachment.size;
   const originalFilename = safeString(attachment.filename, 255);
   const filenameLooksImage = allowedImageFilename(originalFilename);
   const missingRequestRoleIds = EXPECTED_REQUIRED_ROLE_IDS.filter((roleId) => !memberRoleIds.includes(roleId));
@@ -942,12 +947,12 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
 
   if (
     !attachmentId ||
-    !attachmentUrl ||
+    !attachmentUrl || attachmentUrl !== attachment.url ||
     (!declaredMime && !filenameLooksImage) ||
-    !Number.isFinite(sizeBytes) ||
-    sizeBytes <= 0
+    typeof sizeBytes !== "number" || !Number.isSafeInteger(sizeBytes) ||
+    sizeBytes <= 0 || sizeBytes > GALLERY_MAX_BYTES
   ) {
-    return interactionMessage("Attach a JPEG, PNG, or WebP image for the gallery submission.");
+    return interactionMessage("Attach a JPEG, PNG, or WebP image up to 8 MiB for the gallery submission.");
   }
 
   const payload = {

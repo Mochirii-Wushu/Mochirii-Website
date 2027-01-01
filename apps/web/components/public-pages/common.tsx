@@ -201,6 +201,7 @@ export function PageHero({
               src={publicPath(atmosphere)}
               alt=""
               className="page-hero__atmos"
+              loading="lazy"
               decoding="async"
               aria-hidden="true"
             />

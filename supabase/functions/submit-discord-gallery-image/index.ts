@@ -1,6 +1,6 @@
 import { withProtectedCors } from "../_shared/cors.ts";
-import { readInteractionBytes } from "../_shared/discord-interaction-body.ts";
-import { GALLERY_MAX_BYTES, parseGalleryKeys, verifyGalleryIngest, type GalleryPayload } from "../_shared/discord-gallery-v1-receiver.ts";
+import { parseBoundedJsonObject, readInteractionBytes } from "../_shared/discord-interaction-body.ts";
+import { GALLERY_MAX_BYTES, galleryText, parseGalleryKeys, verifyGalleryIngest, type GalleryPayload } from "../_shared/discord-gallery-v1-receiver.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 import { getServiceRoleKey } from "../_shared/supabase-service-role.ts";
@@ -26,7 +26,7 @@ const CORS_HEADERS = {
 };
 
 const MEMBER_GALLERY_BUCKET = "member-gallery";
-const MAX_SIZE_BYTES = 50 * 1024 * 1024;
+const MAX_SIZE_BYTES = GALLERY_MAX_BYTES;
 const EXPECTED_DISCORD_GUILD_ID = "1078630751077142608";
 const EXPECTED_REQUIRED_ROLE_IDS = ["1468659807736299520", "1078630751077142615"];
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -66,13 +66,9 @@ function parseCsv(value: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-function booleanTrue(value: unknown): boolean {
-  return value === true;
-}
-
 function snowflake(value: unknown): string | null {
-  const id = safeString(value, 24);
-  return id && /^\d{16,22}$/.test(id) ? id : null;
+  return typeof value === "string" && /^[1-9]\d{15,19}$/.test(value) &&
+    BigInt(value) <= 18446744073709551615n ? value : null;
 }
 
 function normalizedMime(value: unknown): string | null {
@@ -137,13 +133,13 @@ function filenameFromInput(value: unknown, mime: string, attachmentId: string): 
   return /\.[a-z0-9]{2,5}$/i.test(withName) ? withName : `${withName}.${extensionForMime(mime)}`;
 }
 
-function validAttachmentUrl(value: unknown, attachmentId: string | null): string | null {
+function validAttachmentUrl(value: unknown, channelId: string | null, attachmentId: string | null): string | null {
   if (typeof value !== "string" || value.length > 4096 || value.includes("#")) return null;
 
   try {
     const url = new URL(value);
-    const path = /^\/(?:ephemeral-)?attachments\/\d{16,22}\/(\d{16,22})\/[^/]+$/.exec(url.pathname);
-    const hasAttachmentPath = path?.[1] === attachmentId;
+    const path = /^\/(?:ephemeral-)?attachments\/(\d{16,22})\/(\d{16,22})\/[^/]+$/.exec(url.pathname);
+    const hasAttachmentPath = path?.[1] === channelId && path?.[2] === attachmentId;
     if (url.protocol !== "https:" || url.port || url.username || url.password || url.href !== value ||
       !DISCORD_CDN_HOSTS.has(url.hostname) || !hasAttachmentPath) {
       return null;
@@ -183,7 +179,7 @@ function bearerOrHeaderSecret(req: Request): string {
 async function readJsonBody(req: Request): Promise<JsonRecord | null> {
   try {
     const bytes = await readInteractionBytes(req);
-    return asRecord(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+    return parseBoundedJsonObject(bytes);
   } catch {
     return null;
   }
@@ -315,16 +311,19 @@ async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl:
   const messageId = snowflake(body.messageId);
   const attachmentId = snowflake(body.attachmentId);
   const discordUserId = snowflake(body.discordUserId);
-  const attachmentUrl = validAttachmentUrl(body.attachmentUrl, attachmentId);
+  const attachmentUrl = validAttachmentUrl(body.attachmentUrl, channelId, attachmentId);
   const declaredMime = normalizedMime(body.mimeType);
   const declaredSize = body.sizeBytes;
-  const title = safeString(body.title, 80);
-  const caption = safeString(body.caption, 300);
-  const instagramOptIn = booleanTrue(body.instagramOptIn);
+  const title = body.title ?? null;
+  const caption = body.caption ?? null;
+  const instagramOptIn = body.instagramOptIn === undefined ? false : body.instagramOptIn;
 
   if (
     guildId !== EXPECTED_DISCORD_GUILD_ID ||
     channelId !== configuredChannelId ||
+    (title !== null && !galleryText(title, 80)) ||
+    (caption !== null && !galleryText(caption, 300)) ||
+    typeof instagramOptIn !== "boolean" ||
     !messageId ||
     !attachmentId ||
     !discordUserId ||
@@ -382,7 +381,7 @@ async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl:
         status: safeString(existing.status, 40),
         createdAt: safeString(existing.created_at, 80),
       },
-      message: "That Discord image is already in the moderation queue.",
+      message: "That Discord image was already submitted.",
     });
   }
 
@@ -477,7 +476,7 @@ async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl:
       {
         ok: false,
         error: "attachment_too_large",
-        message: "Gallery images must be 50 MB or smaller.",
+        message: "Discord gallery images must be 8 MiB or smaller.",
       },
       413,
     );
@@ -513,7 +512,7 @@ async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl:
       {
         ok: false,
         error: "invalid_attachment_content",
-        message: "That file could not be read as a JPEG, PNG, or WebP image. Please re-upload the original image file under 50 MB.",
+        message: "That file could not be read as a JPEG, PNG, or WebP image. Please re-upload the original image file at 8 MiB or smaller.",
       },
       400,
     );
@@ -549,7 +548,7 @@ async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl:
           status: safeString(existing.status, 40),
           createdAt: safeString(existing.created_at, 80),
         },
-        message: "That Discord image is already in the moderation queue.",
+        message: "That Discord image was already submitted.",
       });
     }
 
@@ -639,7 +638,7 @@ async function ingest(req: Request, config: IngestConfig | undefined, fetchImpl:
 // request never falls back to the legacy bearer writer.
 async function ingestSigned(req: Request, config: IngestConfig, fetchImpl: typeof fetch): Promise<Response> {
   const keys = parseGalleryKeys(config.hmacKeysJson || "");
-  const unavailable = () => jsonResponse({ok:false,message:"Gallery submission unavailable."},503);
+  const unavailable = () => jsonResponse({ok:false,error:"verification_unavailable",message:"Gallery submission unavailable."},503);
   if (!keys || !config.supabaseUrl || !config.serviceRoleKey || !config.ingressOrigin ||
       config.configuredGuildId !== EXPECTED_DISCORD_GUILD_ID || !expectedRoleConfigMatches(config.configuredRequiredRoleIds)) return unavailable();
   let origin: URL;
@@ -657,7 +656,7 @@ async function ingestSigned(req: Request, config: IngestConfig, fetchImpl: typeo
       return data;
     },
   });
-  if (!verified.ok) return jsonResponse({ok:false,message:"Gallery submission could not be authenticated."},verified.status);
+  if (!verified.ok) return jsonResponse({ok:false,error:"invalid_request",message:"Gallery submission could not be authenticated."},verified.status);
   const payload: GalleryPayload=verified.payload;
   // Do not store a Discord CDN URL, authorization context or request nonce in an admission record.
   const meta = {guildId:payload.guildId,channelId:payload.channelId,messageId:payload.messageId,attachmentId:payload.attachmentId,
@@ -666,17 +665,24 @@ async function ingestSigned(req: Request, config: IngestConfig, fetchImpl: typeo
   const reservation=await admin.rpc("discord_gallery_v1_reserve",{p_meta:meta});
   if (reservation.error) return unavailable();
   const r=asRecord(reservation.data);
-  if (r.ok!==true) return jsonResponse({ok:false,message:"Gallery admission unavailable or held for review."},409);
-  const queued=(row:JsonRecord,duplicate:boolean)=>jsonResponse({ok:true,duplicate,data:{
-    submissionId:row.submissionId,status:row.status,createdAt:row.createdAt},
-    message:"Image is in the gallery moderation queue."});
-  if (r.state==="submitted") return queued(r,true);
+  if (r.ok!==true) return jsonResponse({ok:false,error:"invalid_discord_submission",message:"Gallery admission unavailable or held for review."},409);
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const queued=(row:JsonRecord,duplicate:boolean)=>{
+    const {submissionId,status,createdAt}=row;
+    if (typeof submissionId!=="string" || !uuid.test(submissionId) ||
+        typeof createdAt!=="string" || createdAt.length>80 || !Number.isFinite(Date.parse(createdAt)) ||
+        (status!=="pending" && !(duplicate && (status==="approved" || status==="rejected" || status==="archived")))) {
+      return unavailable();
+    }
+    return jsonResponse({ok:true,duplicate,data:{submissionId,status,createdAt},
+      message:duplicate?"Image already submitted. Your sharing choice is unchanged.":"Image is in the gallery moderation queue."});
+  };
+  if (r.state==="submitted") return queued(r,true);
   const uploadId=r.uploadId,writerId=r.writerId,path=r.path;
   if (r.state!=="reserved" || typeof uploadId!=="string" || !uuid.test(uploadId) ||
       typeof writerId!=="string" || !uuid.test(writerId) || typeof path!=="string") return unavailable();
   const [owner,folder,file,extra]=path.split("/");
-  if (extra!==undefined || !/^[0-9a-f-]{36}$/.test(owner) || folder!=="tus-v1" ||
+  if (extra!==undefined || !uuid.test(owner) || folder!=="tus-v1" ||
       file!==uploadId+"."+payload.mimeType.slice(6)) return unavailable();
   let response:Response;
   try {
@@ -689,12 +695,12 @@ async function ingestSigned(req: Request, config: IngestConfig, fetchImpl: typeo
   if (response.status!==200 || response.url!==payload.attachmentUrl || response.redirected ||
       response.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!==payload.mimeType ||
       (size!==null && (!/^[0-9]+$/.test(size)||Number(size)!==payload.sizeBytes))) {
-    void response.body?.cancel().catch(()=>{});return jsonResponse({ok:false,message:"Gallery image could not be read."},400);
+    void response.body?.cancel().catch(()=>{});return jsonResponse({ok:false,error:"invalid_attachment_content",message:"Gallery image could not be read."},400);
   }
   let bytes:Uint8Array|null;
   try { bytes=await readAttachment(response,payload.sizeBytes); } catch { return unavailable(); }
   if (!bytes || bytes.byteLength>GALLERY_MAX_BYTES || sniffMime(bytes)!==payload.mimeType)
-    return jsonResponse({ok:false,message:"Gallery image could not be read."},400);
+    return jsonResponse({ok:false,error:"invalid_attachment_content",message:"Gallery image could not be read."},400);
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new Uint8Array(bytes))),
     byte=>byte.toString(16).padStart(2,"0")).join("");
   const uploaded=await admin.storage.from(MEMBER_GALLERY_BUCKET).upload(path,bytes,{contentType:payload.mimeType,upsert:false});

@@ -82,3 +82,9 @@ test("home document transitions skip route prefetch and the wallpaper yields to 
   assert.match(home, /id="heroImage"[^>]+priority/u);
   assert.match(source("apps/web/components/SiteRouteShell.tsx"), /className="bg-photo__image"[^>]+fetchPriority="low"/u);
 });
+
+test("shared heroes defer the hidden atmosphere layer and prioritize the visible picture", () => {
+  const hero = source("apps/web/components/public-pages/common.tsx");
+  assert.match(hero, /className="page-hero__img"[^>]+priority/u);
+  assert.match(hero, /className="page-hero__atmos"[^>]+loading="lazy"/u);
+});

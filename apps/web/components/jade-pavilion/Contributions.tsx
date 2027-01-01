@@ -307,8 +307,14 @@ export function Contributions({ request, sample = false, sampleKeys, onChange }:
     {overview && <>
       <p>{sample ? "Sample rules" : "Earning rules"} · {overview.policy.rate} Cakes per approved contribution.
         Up to {overview.policy.weekly} per week and {overview.policy.monthly} per month, Singapore time.</p>
-      {overview.progress && <p>Approvals this week · {overview.progress.week} of {overview.policy.weekly}.
-        This month · {overview.progress.month} of {overview.policy.monthly}.</p>}
+      {overview.progress && <div className="jade-progress">
+        <label>Approvals this week · {overview.progress.week} of {overview.policy.weekly}
+          <progress value={overview.progress.week} max={overview.policy.weekly} />
+        </label>
+        <label>This month · {overview.progress.month} of {overview.policy.monthly}
+          <progress value={overview.progress.month} max={overview.policy.monthly} />
+        </label>
+      </div>}
       {sample && <Walkthrough roles={overview.roles} />}
       <details className="jade-composer">
         <summary>My member code</summary>

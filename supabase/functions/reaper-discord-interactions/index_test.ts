@@ -99,10 +99,11 @@ async function runFixture(fixture: Fixture = {}) {
 for (const optIn of [false, true, "true"]) for (const duplicate of [false, true]) {
   Deno.test(`Gallery producer preserves success, duplicate=${duplicate}, consent=${typeof optIn}:${String(optIn)}`, async () => {
     const result = await runFixture({ optIn, ingestBody: { ok: true, duplicate } });
-    const status = duplicate ? "That image is already in the moderation queue." : "Image submitted to the moderation queue.";
+    const status = duplicate ? "That image was already submitted." : "Image submitted to the moderation queue.";
     const consent = optIn === true ? " Instagram sharing is enabled for moderator review after gallery approval."
       : " Instagram sharing is not enabled for this submission.";
-    assert(result.reply.content === status + consent, "Existing success and strict consent semantics must remain exact.");
+    const expected = duplicate ? status + " Your original sharing choice is unchanged." : status + consent;
+    assert(result.reply.content === expected, "Only new submissions can confirm a new sharing choice.");
     assert(result.ingests.length === 1 && result.diagnostics.length === 0, "Success must have one ingest and no diagnostic.");
   });
 }

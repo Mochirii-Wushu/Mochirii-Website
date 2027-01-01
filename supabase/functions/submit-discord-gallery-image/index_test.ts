@@ -117,7 +117,11 @@ Deno.test("rejects unauthenticated, oversized, malformed and ineligible submissi
   assert(bad.status === 401 && !bad.calls.length);
   for (const options of [
     { raw: JSON.stringify({ ...payload, title: "a".repeat(65536) }) },
-    ...[0, 0.5, 52_428_801, "8"].map((sizeBytes) => ({ metadata: { sizeBytes } })),
+    { raw: JSON.stringify(payload).slice(0, -1) + ',"instagramOptIn":true,"instagramOptIn":false}' },
+    { metadata: { title: "a".repeat(81) } }, { metadata: { caption: "b".repeat(301) } },
+    { metadata: { instagramOptIn: "true" } }, { metadata: { instagramOptIn: null } },
+    { metadata: { attachmentUrl: url.replace(config.configuredChannelId, "100000000000000005") } },
+    ...[0, 0.5, 8_388_609, 52_428_801, "8"].map((sizeBytes) => ({ metadata: { sizeBytes } })),
     ...[url.replace("cdn.", "other."), url.replace("cdn.", "user@cdn."), url.replace(".com/", ".com:81/"),
       url.replace(attachmentId, "100000000000000005"), url + "#fragment", url.replace("/attachments/", "/x/attachments/")]
       .map((attachmentUrl) => ({ metadata: { attachmentUrl } })),
@@ -141,6 +145,9 @@ Deno.test("streams exact bounded bytes, sniffs advisory MIME, queues privately o
   const row = result.inserted[0];
   assert(row.status === "pending" && row.mime_type === "image/png" && row.size_bytes === png.length);
   assert(row.instagram_opt_in === false && row.instagram_opt_in_at === null);
+  const explicit = await exercise({ metadata: { title: "a".repeat(80), caption: "b".repeat(300), instagramOptIn: true } });
+  assert(explicit.status === 200 && explicit.inserted[0].status === "pending");
+  assert(explicit.inserted[0].instagram_opt_in === true && explicit.inserted[0].instagram_opt_in_source === "discord_slash_command");
   const retry = await exercise({ duplicate: true, metadata: { instagramOptIn: true } });
   assert(retry.status === 200 && retry.body.duplicate && retry.calls.join() === "duplicate");
 });
@@ -218,7 +225,7 @@ Deno.test("signed receiver requires replay and reservation before download, reta
   }
   const uploadId="10000000-0000-4000-8000-000000000011",writerId="10000000-0000-4000-8000-000000000012";
   const path=profile.id+"/tus-v1/"+uploadId+".png";
-  for (const mode of ["ok","replay","denied","upload-uncertain","duplicate","mime-mismatch"]) {
+  for (const mode of ["ok","replay","denied","upload-uncertain","duplicate","mime-mismatch","nonce-down","invalid-path","invalid-receipt","published","wrong-writer","held"]) {
     const calls:string[]=[];
     const transport:typeof fetch=async(input,init)=>{
       const target=new URL(input instanceof Request?input.url:String(input));
@@ -228,32 +235,44 @@ Deno.test("signed receiver requires replay and reservation before download, reta
         return attachment(png,{"content-type":mode==="mime-mismatch"?"image/jpeg":"image/png"});
       }
       if(target.pathname.endsWith("/discord_gallery_v1_consume_nonce")) {
-        calls.push("nonce");return Response.json(mode!=="replay");
+        calls.push("nonce");
+        if (mode==="nonce-down") return Response.json(null);
+        return Response.json(mode!=="replay");
       }
       if(target.pathname.endsWith("/discord_gallery_v1_reserve")){
         calls.push("reserve");
         const sent=await new Request(input,init).json();
         assert(!Object.hasOwn(sent.p_meta,"attachmentUrl") && sent.p_meta.instagramOptIn===false);
+        if (mode==="held") return Response.json({ok:true,state:"held"});
+        if (mode==="invalid-receipt") return Response.json({ok:true,state:"submitted",submissionId:uploadId});
         return Response.json(mode==="denied"?{ok:false}:mode==="duplicate"?{ok:true,state:"submitted",submissionId:uploadId,status:"pending",createdAt:"2027-01-01"}:
-          {ok:true,state:"reserved",uploadId,writerId,path});
+          {ok:true,state:"reserved",uploadId,writerId,path:mode==="invalid-path"?path+".jpg":path});
       }
       if(target.pathname.startsWith("/storage/v1/object/member-gallery/")){
         calls.push("upload");
+        assert(target.pathname==="/storage/v1/object/member-gallery/"+path && init?.method==="POST");
         assert(new Headers(init?.headers).get("x-upsert")==="false");
         return mode==="upload-uncertain"?Response.json({message:"uncertain"},{status:500}):Response.json({Key:"synthetic"});
       }
       if(target.pathname.endsWith("/discord_gallery_v1_complete")){
         calls.push("complete");const sent=await new Request(input,init).json();
         assert(sent.p_id===uploadId&&sent.p_writer===writerId&&sent.p_digest===hex(await crypto.subtle.digest("SHA-256",png)));
-        return Response.json({ok:true,state:"submitted",submissionId:uploadId,status:"pending",createdAt:"2027-01-01"});
+        return Response.json({ok:true,state:"submitted",submissionId:mode==="wrong-writer"?writerId:uploadId,
+          status:mode==="published"?"approved":"pending",createdAt:"2027-01-01"});
       }
       throw new Error("Unexpected synthetic transport");
     };
     const result=await submitGalleryImage(await signedRequest(),signedConfig,transport);
     const expected=({ok:["nonce","reserve","download","upload","complete"],replay:["nonce"],denied:["nonce","reserve"],
+      "nonce-down":["nonce"],"invalid-path":["nonce","reserve"],"invalid-receipt":["nonce","reserve"],held:["nonce","reserve"],
+      published:["nonce","reserve","download","upload","complete"],"wrong-writer":["nonce","reserve","download","upload","complete"],
       "upload-uncertain":["nonce","reserve","download","upload"],duplicate:["nonce","reserve"],"mime-mismatch":["nonce","reserve","download"]} as Record<string,string[]>)[mode];
     assert(JSON.stringify(calls)===JSON.stringify(expected),mode+":"+JSON.stringify(calls));
     assert(result.ok===(mode==="ok"||mode==="duplicate"),mode+":"+result.status);
     assert(result.headers.get("cache-control")==="no-store");
+    const reply=await result.json();
+    assert(reply.ok===result.ok);
+    if (result.ok) assert(reply.duplicate===(mode==="duplicate") && reply.data.status==="pending");
+    else assert(["invalid_request","invalid_discord_submission","invalid_attachment_content","verification_unavailable"].includes(reply.error));
   }
 });

@@ -99,11 +99,14 @@ export function useHeaderAuthState() {
     const wake = () => {
       if (!runtimeRef.current && !coldGuest()) void ensureAuthLoaded();
     };
-    const cancelDeferredLoad = scheduleDeferredTask(
+    // A returning member should see account tasks as soon as verification completes.
+    // Only a known guest can wait until interaction or a session change.
+    const cancelDeferredLoad = coldGuest() ? scheduleDeferredTask(
       window,
       wake,
       1500,
-    );
+    ) : undefined;
+    if (!cancelDeferredLoad) void ensureAuthLoaded();
 
     const recheck = () => {
       if (document.hidden) return;
@@ -119,7 +122,7 @@ export function useHeaderAuthState() {
       mountedRef.current = false;
       lifecycleRef.current += 1;
       refreshSequenceRef.current += 1;
-      cancelDeferredLoad();
+      cancelDeferredLoad?.();
       subscriptionRef.current?.();
       subscriptionRef.current = null;
       runtimeRef.current = null;

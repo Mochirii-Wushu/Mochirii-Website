@@ -85,7 +85,7 @@ const Companion = dynamic(() => import("./JianghuCompanion"), {
   loading: () => <p role="status">Opening your notebook…</p>,
 });
 
-export function AccountPanel({ companion = false }: { companion?: boolean }) {
+export function AccountPanel({ companion = false, cakes = false }: { companion?: boolean; cakes?: boolean }) {
   const [notebook, setNotebook] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [user, setUser] = useState<User | null>(null);
@@ -444,13 +444,15 @@ export function AccountPanel({ companion = false }: { companion?: boolean }) {
           <div className="auth-panel__head">
             <div>
               <p className="kicker">Account Overview</p>
-              <h2 className="section-title">Member State</h2>
+              <h2 className="section-title">Membership</h2>
             </div>
             <StatusPill tone={access.ok ? "active" : access.tone}>{access.ok ? "Active" : prettyStatus(profile?.member_status)}</StatusPill>
           </div>
 
           <nav className="auth-actions" aria-label="Account tasks">
-            {access.ok && <Link className="hero-cta hero-cta--primary" href="/gallery-submit">Upload image</Link>}
+            {moderatorAvailable && <Link className="hero-cta hero-cta--primary" href="/leader-dashboard" prefetch={false}>Leader Dashboard</Link>}
+            {access.ok && cakes && <Link className="hero-cta" href="/account/collection" prefetch={false}>My collection</Link>}
+            {access.ok && <Link className="hero-cta" href="/gallery-submit">Upload image</Link>}
             <a className="hero-cta" href="#accountSubmissionsTitle">My submissions</a>
             <a className="hero-cta" href="#linkedMethodsTitle">Connected accounts</a>
             {access.ok && companion && (
@@ -559,12 +561,6 @@ export function AccountPanel({ companion = false }: { companion?: boolean }) {
               <span>Join Discord</span>
               <small>Open the live guild hub.</small>
             </a>
-            {moderatorAvailable ? (
-              <Link className="account-action-card" href="/leader-dashboard">
-                <span>Leader Dashboard</span>
-                <small>Review member gallery submissions.</small>
-              </Link>
-            ) : null}
             <button className="account-action-card account-action-card--button" type="button" onClick={endSession} disabled={busy}>
               <span>Sign Out</span>
               <small>End this browser session.</small>

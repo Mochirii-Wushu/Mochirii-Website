@@ -9,6 +9,7 @@ import test from "node:test";
 import {
   closeFixtureSession, createFixtureSession, mutateFixture, openFixtureStore, readFixtureSession, reverseFixtureRedemption,
 } from "./store.ts";
+import { initialFilters, rewardCost, rewardFilter, rewardState } from "../member-perks/reward-filter.ts";
 import { jadeOffers } from "../member-perks/jade-offers.ts";
 import { previewEquipment, reviewOffers, reviewBundles } from "../member-perks/jade-expansion.ts";
 import type { FixtureClaim, JadeMutation, JadePavilionResult, RewardId } from "./types.ts";
@@ -496,4 +497,42 @@ test("stateless samples agree with the transactional fixture across replays and 
   } finally {
     db.close();
   }
+});
+
+test("wardrobe filters combine theme, tier, price, and partial bundle ownership", () => {
+  const set = reviewBundles.find(bundle => bundle.id === "set-court-teahouse")!;
+  const member = wallet(replaySample("river-lantern"));
+  const match = (criteria: Partial<typeof initialFilters>) => rewardFilter({ ...initialFilters, ...criteria }, member, false)(set);
+  assert.ok(match({ series: set.id, query: "  móchi tea ", rarity: set.rarity, price: "over" }));
+  assert.ok(!match({ series: "set-court-bamboo" }));
+  assert.ok(!match({ rarity: "Common" }));
+  assert.ok(!match({ ownership: "available" }));
+  assert.ok(!match({ price: "25" }));
+  const [first, ...rest] = set.members;
+  member.owned = rest.map(piece => piece.id);
+  assert.equal(rewardCost(set, member), first.cost);
+  assert.ok(match({ price: "25", query: first.name, ownership: "available" }));
+  assert.ok(match({ ownership: "unowned" }));
+  assert.ok(!match({ price: "10" }));
+  assert.equal(rewardState(member, set), undefined);
+  member.owned.push(first.id);
+  assert.equal(rewardCost(set, member), 0);
+  assert.ok(match({ ownership: "owned" }));
+  assert.ok(!match({ ownership: "equipped" }));
+  assert.ok(!match({ ownership: "unowned" }));
+});
+
+test("inventory never shows unowned pieces and includes worn items in Owned", () => {
+  const member = wallet(replaySample("plum-blossom"));
+  const frame = { ...reviewOffers.find(offer => offer.id === "bamboo-guard")!, description: "", art: [] };
+  const match = (criteria: Partial<typeof initialFilters>) => rewardFilter({ ...initialFilters, ...criteria }, member, true)(frame);
+  assert.equal(match({}), false);
+  member.owned = [frame.id];
+  assert.ok(match({ category: "frame", query: "Bamboo" }));
+  assert.ok(!match({ category: "badge" }));
+  assert.ok(!match({ ownership: "equipped" }));
+  member.equipped.frame = frame.id;
+  assert.ok(match({ ownership: "equipped" }) && match({ ownership: "owned" }));
+  assert.equal(rewardState(member, frame), "Equipped");
+  assert.equal(rewardCost(frame, null), 25);
 });

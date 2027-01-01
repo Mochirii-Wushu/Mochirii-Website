@@ -67,6 +67,8 @@ function assertEqual(label, actual, expected) {
 
 const config = read(files.config);
 const functionSource = read(files.function);
+const receiver = "supabase/functions/_shared/discord-gallery-v1-receiver.ts";
+assertIncludes(receiver, read(receiver), "export const GALLERY_MAX_BYTES = 8 * 1024 * 1024;");
 const importMap = read(files.importMap);
 const sourceMigration = read(files.sourceMigration);
 const revokeMigration = read(files.revokeMigration);
@@ -86,7 +88,12 @@ assertIncludes("import map", importMap, '"@supabase/supabase-js": "npm:@supabase
 
 [
   'const MEMBER_GALLERY_BUCKET = "member-gallery";',
-  "const MAX_SIZE_BYTES = 50 * 1024 * 1024;",
+  "const MAX_SIZE_BYTES = GALLERY_MAX_BYTES;",
+  "galleryText(title, 80)",
+  "galleryText(caption, 300)",
+  'typeof instagramOptIn !== "boolean"',
+  "parseBoundedJsonObject(bytes)",
+  "path?.[1] === channelId && path?.[2] === attachmentId",
   'const EXPECTED_DISCORD_GUILD_ID = "1078630751077142608";',
   'const EXPECTED_REQUIRED_ROLE_IDS = ["1468659807736299520", "1078630751077142615"];',
   'const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);',
@@ -104,7 +111,7 @@ assertIncludes("import map", importMap, '"@supabase/supabase-js": "npm:@supabase
   "bearerOrHeaderSecret(req) !== ingestSecret",
   'return jsonResponse({ ok: false, message: "Method not allowed." }, 405);',
   'if (req.method === "OPTIONS")',
-  "validAttachmentUrl(body.attachmentUrl, attachmentId)",
+  "validAttachmentUrl(body.attachmentUrl, channelId, attachmentId)",
   "await readInteractionBytes(req)",
   'redirect: "manual"',
   "signal: AbortSignal.timeout(30_000)",

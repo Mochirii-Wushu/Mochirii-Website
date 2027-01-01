@@ -80,8 +80,25 @@ export function NameSample({ name, color, font, effect }: {
   </strong>;
 }
 
-export function RewardPreview({ reward, decorative = false }: { reward: CatalogueItem; decorative?: boolean }) {
-  if (reward.art.length) return <Artwork art={reward.art[0]} decorative={decorative} />;
+export function RewardPreview({ reward, decorative = false, showcase = false }: {
+  reward: CatalogueItem; decorative?: boolean; showcase?: boolean;
+}) {
+  if (showcase && reward.slot === "frame") {
+    return <span className="jade-avatar" aria-hidden="true">
+      <span className="jade-portrait" />
+      <span className="jade-frame"><Artwork art={reward.art[0]} decorative width={144} sizes="144px" /></span>
+    </span>;
+  }
+  if (showcase && reward.slot === "sticker" && reward.art.length > 1) {
+    return <span className="jade-trio">{reward.art.map(art =>
+      <Artwork key={art.name} art={art} decorative sizes="90px" />)}</span>;
+  }
+  if (reward.art.length) {
+    const wide = ["row", "banner", "plate", "nameplate"].includes(reward.slot);
+    return <Artwork art={reward.art[0]} decorative={decorative}
+      width={showcase ? wide ? 360 : 144 : 96}
+      sizes={showcase ? wide ? "(max-width: 42rem) 80vw, 356px" : "144px" : undefined} />;
+  }
   return <span className="jade-type-sample" aria-hidden={decorative}>
     <NameSample name={reward.sample ?? "Mōchi"} color={reward.color ? reward : undefined} font={reward.slot === "font" ? reward : undefined}
       effect={reward.effect ? reward : undefined} />

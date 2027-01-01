@@ -19,8 +19,9 @@ import { bundleById, collectionSets, missingOffers, reviewBundles, stickerSlots 
 import type { EquipmentSlot } from "@/lib/jade-pavilion/types";
 import { ProfileSample, ProfileTryOn } from "./JadeProfilePreview";
 import { Artwork, RewardPreview } from "./RewardArtwork";
+import { rewardState } from "@/lib/member-perks/reward-filter";
 import { fullIndex } from "@/lib/member-perks/catalogue-index";
-import { artworkUrl, cakeCount, Catalogue, useReviewSession, OfferCard, pages, Price, rewardState, useRewardFilters } from "./RewardCatalogue";
+import { artworkUrl, cakeCount, Catalogue, useReviewSession, OfferCard, pages, Price, useRewardFilters } from "./RewardCatalogue";
 import { useMotionOff, setMotion } from "./motion";
 import type { ProfileRequest } from "./ProfileAccess";
 import type { ContributionAction, ContributionResult } from "./Contributions";
@@ -39,6 +40,15 @@ type Offer = Reward | Bundle;
 function itemsIn(offer: Offer) {
   return "members" in offer ? offer.members.map((item) => catalogueById.get(item.id)!) : [offer];
 }
+function rewardSlot(account: JadeAccount, reward: Reward): EquipmentSlot {
+  const current = (Object.keys(account.equipped) as EquipmentSlot[]).find(key => account.equipped[key] === reward.id);
+  if (current) return current;
+  if (reward.slot === "sticker" && reward.id !== "lotus-hello") {
+    return stickerSlots.find(key => !account.equipped[key]) ?? "sticker";
+  }
+  return reward.slot;
+}
+
 const failureCopy = {
   disabled: "Collection changes are unavailable.",
   "session-required": "Open a sample profile to continue.",
@@ -64,6 +74,7 @@ function RewardDetail({ reward, account, readOnly, pending, run, member }: {
   const owned = missing.length === 0;
   const needed = account ? cost - account.balance : 0;
   const equipped = rewardState(account, reward) === "Equipped";
+  const slot = !bundle && account ? rewardSlot(account, reward) : undefined;
   const canRedeem = !readOnly && account && !owned && needed <= 0;
   const dismiss = () => {
     setConfirmation(null);
@@ -100,7 +111,8 @@ function RewardDetail({ reward, account, readOnly, pending, run, member }: {
             aria-controls={confirmation ? "jade-confirmation" : undefined}
             onClick={() => setConfirmation(crypto.randomUUID())}>Review redemption</button>}
           {confirmation && canRedeem && (
-            <div id="jade-confirmation" className="jade-confirmation" role="group" aria-label="Review redemption">
+            <div id="jade-confirmation" className="jade-confirmation" role="group" aria-label="Review redemption"
+              onKeyDown={(event) => { if (event.key === "Escape" && !pending) dismiss(); }}>
               <p>{cost === 0 ? `Add ${reward.name} for free.` : `Redeem ${reward.name} for ${cost} Cakes. Your balance will be ${cakeCount(account.balance - cost)}.`}</p>
               <div className="jade-actions">
                 <button type="button" disabled={pending} onClick={() => {
@@ -110,6 +122,15 @@ function RewardDetail({ reward, account, readOnly, pending, run, member }: {
               </div>
             </div>
           )}
+          {owned && !readOnly && slot && account && <div className="jade-actions">
+            <button type="button" disabled={pending}
+              onClick={() => run({ operation: "equip", slot, rewardId: equipped ? null : reward.id, requestId: crypto.randomUUID() },
+                equipped ? `${reward.name} removed.` : `${reward.name} equipped.`)}>
+              {equipped ? "Remove" : "Equip"} {reward.name}
+            </button>
+            {!equipped && (account.equipped[slot] || reward.id === "lotus-hello" || (slot.startsWith("sticker") && account.equipped.sticker === "lotus-hello")) &&
+              <span>{reward.id === "lotus-hello" ? "Uses all three sticker spaces." : "Replaces the item in this space."}</span>}
+          </div>}
           <div className="jade-actions">
             <Link className="jade-link" href="/account/collection" prefetch={false}>Your Collection</Link>
             <Link className="jade-link" href="/perks/rewards" prefetch={false}>Browse rewards</Link>
@@ -171,6 +192,7 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
       <section className="jade-surface jade-session-summary" aria-labelledby="jade-owner">
         <div>
           <h2 id="jade-owner">{account.displayName}</h2>
+          <p>{owned.length} owned · {equipped.length} equipped · {stickerCount}/3 stickers</p>
           <p>{account.persona ? "Sample balance" : "Your balance"} <strong className="jade-balance">{cakeCount(account.balance)}</strong></p>
         </div>
         {account.persona && <button type="button" className="jade-secondary" disabled={pending}
@@ -184,6 +206,7 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
       </div>
       <section className="jade-section" aria-labelledby="jade-owned">
         <h2 id="jade-owned">Owned rewards</h2>
+        {equipped.length > 0 && <ProfileSample tone="dark" name={account.displayName} rewards={equipped} heading="Wearing now" />}
         {owned.length > 0 && <p>Remove an equipped reward to restore that slot’s default appearance.</p>}
         {owned.length > 0 && <>
           {filters.controls}
@@ -193,11 +216,9 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
           <ul className="jade-equipped-list">
             {visible.map((reward) => {
               const wearing = equipped.includes(reward);
-              const slot = (Object.keys(account.equipped) as EquipmentSlot[]).find((key) => account.equipped[key] === reward.id)
-                ?? (reward.slot === "sticker" && reward.id !== "lotus-hello"
-                  ? stickerSlots.find((key) => !account.equipped[key]) ?? "sticker" : reward.slot);
+              const slot = rewardSlot(account, reward);
               return <li key={reward.id} className="jade-surface">
-                <div className="jade-mini-art"><RewardPreview reward={reward} decorative /></div>
+                <div className="jade-mini-art" data-slot={reward.slot}><RewardPreview reward={reward} decorative showcase /></div>
                 <div>
                   <Link href={artworkUrl(reward)} prefetch={false}>{reward.name}</Link>
                   <p>{wearing ? "Equipped" : "Owned"} · {reward.rarity}</p>

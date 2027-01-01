@@ -1,3 +1,4 @@
+import { isMemberPerksPreviewConfigured } from "@/lib/member-perks/preview";
 import "../styles/public-content-shared.css";
 import "../styles/member-workflow.css";
 import "../styles/member-account.css";
@@ -61,7 +62,7 @@ export default async function AccountPage() {
       <main className="page-main" id="main">
         <div className="container">
           {MemberProfile && <MemberProfile profiles={isMemberProfileConfigured()} />}
-          <AccountPanel companion={showCompanion} />
+          <AccountPanel companion={showCompanion} cakes={isMemberPerksPreviewConfigured()} />
         </div>
       </main>
     </>
