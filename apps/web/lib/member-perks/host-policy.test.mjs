@@ -287,12 +287,35 @@ test("documented Vercel and Lambda runtime metadata is tolerated by exact name w
     "NEXT_PUBLIC_VERCEL_GIT_COMMIT_MESSAGE", "NEXT_PUBLIC_VERCEL_GIT_COMMIT_AUTHOR_LOGIN",
     "NEXT_PUBLIC_VERCEL_GIT_COMMIT_AUTHOR_NAME", "NEXT_PUBLIC_VERCEL_GIT_PULL_REQUEST_ID",
     "VERCEL_AUTOMATION_BYPASS_SECRET", "VERCEL_OIDC_TOKEN", "AWS_ACCESS_KEY", "AWS_SECRET_KEY",
+    "VERCEL_ARTIFACTS_TOKEN", "VERCEL_ARTIFACTS_OWNER",
   ];
   const env = { ...valid };
   for (const key of metadata) {
     Object.defineProperty(env, key, { enumerable: true, get() { throw new Error("Unexpected runtime metadata value read."); } });
   }
   assert.equal(assertHostPolicy(env), "review");
+});
+
+test("the cache handles never authorize user tokens, aliases, live services or other branches", () => {
+  const review = { ...valid, MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS: "1" };
+  const unreadable = { enumerable: true, get() { throw new Error("Unexpected handle read."); } };
+  for (const key of ["VERCEL_ARTIFACTS_TOKEN", "VERCEL_ARTIFACTS_OWNER", "AWS_SESSION_TOKEN"]) {
+    Object.defineProperty(review, key, unreadable);
+  }
+  assert.equal(assertHostPolicy(review), "review");
+  for (const key of [
+    "TURBO_TOKEN", "VERCEL_TOKEN", "VERCEL_ARTIFACTS_TOKEN_EXTRA", "VERCEL_ARTIFACTS_OWNER_OVERRIDE",
+    "NEXT_PUBLIC_VERCEL_ARTIFACTS_TOKEN", "vercel_artifacts_token", "next_public_vercel_artifacts_owner",
+    "GITHUB_TOKEN", "SUPABASE_SERVICE_ROLE_KEY", "DISCORD_BOT_TOKEN", "other_api_key",
+  ]) {
+    const env = Object.defineProperties({}, Object.getOwnPropertyDescriptors(review));
+    Object.defineProperty(env, key, unreadable);
+    assert.throws(() => assertHostPolicy(env), /unrecognized runtime or credential variable/);
+  }
+  review.MOCHIRII_CAKES_ENABLED = "1";
+  assert.throws(() => assertHostPolicy(review), /live feature/);
+  review.VERCEL_GIT_COMMIT_REF = "main";
+  assert.throws(() => assertHostPolicy(review), /canonical preview branch/);
 });
 
 test("configurable AWS credential-shaped names require the independently verified preview-only attestation without value access", () => {

@@ -46,6 +46,10 @@ const runtimeMetadata = new Set([
 // All of these platform handles are opaque to this app: never read or forward.
 const opaquePlatformNames = new Set([
   "VERCEL_AUTOMATION_BYPASS_SECRET", "VERCEL_OIDC_TOKEN", "AWS_ACCESS_KEY", "AWS_SECRET_KEY",
+  // Vercel remote cache handles. Verify neither is customer-configured in the
+  // same metadata preflight. User-provided TURBO_TOKEN remains forbidden.
+  // https://github.com/vercel/turborepo/blob/main/crates/turborepo-config/src/override_env.rs
+  "VERCEL_ARTIFACTS_TOKEN", "VERCEL_ARTIFACTS_OWNER",
 ]);
 // Vercel can inject nonusable placeholders for these three configurable names.
 // Runtime values alone cannot prove their provenance. The independent, fresh
@@ -75,7 +79,7 @@ const disabledFlags = new Set([
 ]);
 const providerVariable =
   /^(?:NEXT_PUBLIC_)?(?:SUPABASE|POSTGRES|DATABASE|DISCORD|TWITCH|META|FACEBOOK|INSTAGRAM|TIKTOK|PIXELFED|DISCOURSE|SOCIAL|REAPER|MOCHI_PETS|MOCHIRII|AWS|SPACES|DIGITALOCEAN|CLOUDFLARE|GOOGLE|APPLE|OAUTH|SPOTIFY)(?:_|$)/;
-const credentialVariable = /(?:^|_)(?:SECRET|TOKEN|PASSWORD|API_KEY|SERVICE_ROLE|PRIVATE_KEY|WEBHOOK|CREDENTIALS?)(?:_|$)/;
+const credentialVariable = /(?:^|_)(?:SECRET|TOKEN|PASSWORD|API_KEY|SERVICE_ROLE|PRIVATE_KEY|WEBHOOK|CREDENTIALS?)(?:_|$)/i;
 const telemetryVariable = /^(?:NEXT_PUBLIC_)?VERCEL_(?:ANALYTICS|SPEED_INSIGHTS)(?:_|$)/;
 const inactive = (value) => value === undefined || value === "" || value === "0" || value === "false";
 
@@ -130,10 +134,11 @@ export function assertHostPolicy(env) {
       if (env[awsCredentialAttestation] === "1") continue;
       throw new Error("Hosted review refuses configurable AWS credential variable without independent metadata attestation: " + key);
     }
-    // Deny unknown AWS inputs and opaque-handle lookalikes by name, including
-    // case/public-prefix variants, without even reading their values.
+    // Reject credential names and opaque-handle aliases before any value
+    // access. Only the exact attestation flag is a non-secret configuration.
     if (/^(?:NEXT_PUBLIC_)?AWS(?:_|$)/i.test(key) ||
-        /^(?:NEXT_PUBLIC_)?VERCEL_(?:AUTOMATION_BYPASS_SECRET|OIDC_TOKEN)(?:_|$)/i.test(key)) {
+        /^(?:NEXT_PUBLIC_)?VERCEL_ARTIFACTS_OWNER(?:_|$)/i.test(key) ||
+        (key !== awsCredentialAttestation && credentialVariable.test(key))) {
       throw new Error("Hosted review refuses unrecognized runtime or credential variable: " + key);
     }
     const value = env[key];
@@ -142,7 +147,7 @@ export function assertHostPolicy(env) {
         key === "NEXT_PUBLIC_SITE_URL" || key === "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || key === "MOCHIRII_SOCIAL_OAUTH_CLIENT_ID") continue;
     if (key === awsCredentialAttestation && (value === "1" || inactive(value))) continue;
     if (disabledFlags.has(key) && inactive(value)) continue;
-    if (disabledFlags.has(key) || providerVariable.test(key) || credentialVariable.test(key) ||
+    if (disabledFlags.has(key) || providerVariable.test(key) ||
         telemetryVariable.test(key) || key.startsWith("JADE_TEST_") ||
         key === "NEXT_PUBLIC_AUTH_PROVIDER_IDS" || key === "NEXT_PUBLIC_AUTH_PROVIDER_PLACEHOLDER_IDS") {
       // Never include the configured value or credentials in build/runtime logs.
