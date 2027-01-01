@@ -35,6 +35,10 @@ for (const [key, value] of [
   ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "synthetic-example"],
   ["SUPABASE_SERVICE_ROLE_KEY", "synthetic-example"],
   ["DISCORD_BOT_TOKEN", "synthetic-example"], ["TWITCH_LIVE_PROXY_SECRET", "synthetic-example"],
+  ["NEXT_PUBLIC_VERCEL_AUTOMATION_BYPASS_SECRET", "synthetic-example"],
+  ["VERCEL_AUTOMATION_BYPASS_SECRET_EXTRA", "synthetic-example"],
+  ["VERCEL_AUTOMATION_BYPASS_TOKEN", "synthetic-example"],
+  ["VERCEL_UNRELATED_SECRET", "synthetic-example"],
   ["META_ACCESS_TOKEN", "synthetic-example"], ["MOCHIRII_SOCIAL_OAUTH_CLIENT_ID", "synthetic-example"],
   ["MOCHIRII_FORUMS_DISCOURSE_CONNECT_SECRET", "synthetic-example"],
   ["MOCHI_PETS_TESTER_PASSWORD", "synthetic-example"],
@@ -245,4 +249,19 @@ test("hosted social authorization returns unavailable with no provider calls eve
     globalThis.fetch = oldFetch;
     keys.forEach((key, i) => { if (previous[i] === undefined) delete process.env[key]; else process.env[key] = previous[i]; });
   }
+});
+test("the exact reserved platform automation entry is ignored by name without ever reading its value", () => {
+  assert.equal(assertHostPolicy({ ...valid, VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic-unusable-value" }), "review");
+  const env = { ...valid };
+  Object.defineProperty(env, "VERCEL_AUTOMATION_BYPASS_SECRET", {
+    enumerable: true,
+    get() { throw new Error("The platform automation value must never be read."); },
+  });
+  assert.equal(assertHostPolicy(env), "review");
+  assert.throws(() => assertHostPolicy({ ...valid, VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic-unusable-value",
+    SUPABASE_SERVICE_ROLE_KEY: "synthetic-unscoped-key" }));
+  assert.throws(() => assertHostPolicy({ ...valid, VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic-unusable-value",
+    DISCORD_BOT_TOKEN: "synthetic-unscoped-key" }));
+  assert.throws(() => assertHostPolicy({ ...valid, VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic-unusable-value",
+    MOCHIRII_HOSTED_REVIEW_APPROVED: "" }));
 });

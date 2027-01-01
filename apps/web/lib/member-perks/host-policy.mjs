@@ -78,7 +78,12 @@ export function assertHostPolicy(env) {
     throw new Error("Hosted review requires an inert Supabase/site configuration and absent or inert NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and MOCHIRII_SOCIAL_OAUTH_CLIENT_ID values.");
   }
 
-  for (const [key, value] of Object.entries(env)) {
+  for (const key of Object.keys(env)) {
+    // Vercel injects this reserved system variable when automation protection
+    // has an existing key. Its presence is not application configuration.
+    // Skip the exact name before reading any value; never use or forward it.
+    if (key === "VERCEL_AUTOMATION_BYPASS_SECRET") continue;
+    const value = env[key];
     if (value === undefined || value === "") continue;
     if (reviewFlags.includes(key) || key === "NEXT_PUBLIC_SUPABASE_URL" ||
         key === "NEXT_PUBLIC_SITE_URL" || key === "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || key === "MOCHIRII_SOCIAL_OAUTH_CLIENT_ID" ||
