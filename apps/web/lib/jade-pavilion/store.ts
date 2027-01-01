@@ -1,16 +1,11 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { personas, sessionLifetime } from "./fixture-config.ts";
 import { fitsSlot, missingOffers, reviewById } from "../member-perks/jade-expansion.ts";
 import type { EquipmentSlot, FixtureClaim, FixturePersona, JadeAccount, JadeMutation, JadePavilionResult, LedgerEntry, RewardId } from "./types.ts";
 
 const applicationId = 0x4a414445;
-export const sessionLifetime = 6 * 60 * 60;
-const personas = {
-  "river-lantern": { name: "River Lantern", openingCakes: 25 },
-  "willow-cloud": { name: "Willow Cloud", openingCakes: 25 },
-  "plum-blossom": { name: "Plum Blossom", openingCakes: 100 },
-} as const;
 
 function transaction<T>(db: DatabaseSync, work: () => T, readOnly = false): T {
   db.exec(readOnly ? "BEGIN" : "BEGIN IMMEDIATE");

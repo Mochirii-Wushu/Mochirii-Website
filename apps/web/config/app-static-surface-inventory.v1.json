@@ -14,7 +14,7 @@
     "indexedMetadataRoutes": 17,
     "nonindexedMetadataRoutes": 12,
     "publicFiles": 250,
-    "publicBytes": 50245981,
+    "publicBytes": 50246626,
     "sourceFiles": 44
   },
   "sourceCatalog": [
@@ -211,7 +211,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 12999,
-      "sha256": "3D6098EAE3E786266987C643BF45B928D9362155D2C7930BC0B0E612151EF922"
+      "sha256": "E09701BD12D8D1D962F58CAA8A25F3FE02DD50E3C3AA8C50CD6A8032A30C92EF"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -236,7 +236,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133282,
-      "sha256": "AE3D7DB3025294386712E0602B39429D63D37DA438C8CEC5EBCF1CE038F48AFB"
+      "sha256": "613B67951B71FBDC1D4479DC0860DA7AD7A1F4608CCAD913FE093F2DA6F6858D"
     }
   ],
   "metadataRoutes": [
@@ -2534,8 +2534,8 @@
     {
       "url": "/data/leaders.json",
       "source": "apps/web/public/data/leaders.json",
-      "bytes": 4317,
-      "sha256": "C2BC904D75BBF3AEA29E04E709CBDEC33D5A128581C8CA85B2A7F930A35B1817",
+      "bytes": 4662,
+      "sha256": "6503B72CF5E8C485065AED0361D1028A3CAE5EA7AB212F840D52E870AD2EF9BC",
       "category": "public_data",
       "format": "json"
     },
@@ -2550,8 +2550,8 @@
     {
       "url": "/data/ranks.json",
       "source": "apps/web/public/data/ranks.json",
-      "bytes": 3298,
-      "sha256": "C94CF045364AB65194E9DA922EFD24FB05C5692AE36022174609C5DCB4F6E589",
+      "bytes": 3598,
+      "sha256": "A749B82AE217E4D78C877EF6DF7AAF5757461CD82F7551C07FFA69433B8D524C",
       "category": "public_data",
       "format": "json"
     },

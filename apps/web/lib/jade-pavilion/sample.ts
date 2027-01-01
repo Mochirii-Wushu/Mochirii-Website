@@ -1,6 +1,6 @@
-import { bundleById, fitsSlot, reviewById, reviewSlots, stickerSlots } from "../member-perks/jade-expansion.ts";
-import type { EquipmentSlot, FixtureClaim, FixturePersona, JadeMutation } from "./types.ts";
-import { createFixtureSession, mutateFixture, openFixtureStore } from "./store.ts";
+import { bundleById, fitsSlot, missingOffers, previewEquipment, reviewById, reviewSlots, stickerSlots } from "../member-perks/jade-expansion.ts";
+import type { EquipmentSlot, FixtureClaim, FixturePersona, JadeAccount, JadeMutation, JadePavilionResult } from "./types.ts";
+import { personas } from "./fixture-config.ts";
 
 type Action = JadeMutation | FixtureClaim;
 const slots = [...reviewSlots, ...stickerSlots];
@@ -48,29 +48,76 @@ export function replaySample(value: string | undefined, action?: Action, start?:
     return { status: "session-required" as const };
   }
   if (events.length > maxActions) return { status: "session-required" as const };
-  const database = openFixtureStore(":memory:");
-  try {
-    const { token, account } = createFixtureSession(database, profile);
-    if (!token) return { status: "unavailable" as const };
-    let result = { status: "ok" as const, account };
-    for (const entry of events) {
-      const previous = decode(entry);
-      if (!previous) return { status: "session-required" as const };
-      const replay = mutateFixture(database, token, previous);
-      if (replay.status !== "ok") return { status: "session-required" as const };
-      result = replay;
-    }
-    if (action) {
-      const next = mutateFixture(database, token, action);
-      if (next.status !== "ok") return next;
-      result = next;
-      const encoded = encode(action);
-      if (!events.includes(encoded)) events.push(encoded);
-    }
-    const transcript = [profile, ...events].join(".");
-    if (events.length > maxActions || transcript.length > maxLength) return { status: "unavailable" as const };
-    return { ...result, transcript };
-  } finally {
-    database.close();
+  // Rebuild only a fictional view. No database handles, identities or grants
+  // are shared between requests. The server catalogue supplies every price.
+  const account: JadeAccount = {
+    persona: profile, displayName: personas[profile].name, balance: 0,
+    owned: [], equipped: {}, publicDisplay: false, ledger: [],
+  };
+  const seen = new Map<string, string>();
+  const time = new Date().toISOString();
+  function record(label: string, cakes: number, rewardId: string | null = null) {
+    account.balance += cakes;
+    account.ledger.unshift({ id: account.ledger.length + 1, label, cakes, time, rewardId });
   }
+  record("Starting balance", personas[profile].openingCakes);
+  let guideEntry = 0;
+  let corrected = false;
+  function apply(change: Action): JadePavilionResult["status"] {
+    const encoded = encode(change);
+    const prior = seen.get(change.requestId);
+    if (prior) return prior === encoded ? "ok" : "conflict";
+    seen.set(change.requestId, encoded);
+    switch (change.operation) {
+      case "claim-guide":
+        if (!guideEntry) {
+          record("Guide contribution", 5);
+          guideEntry = account.ledger.length;
+        }
+        break;
+      case "correct-guide":
+        if (!guideEntry) return "invalid";
+        if (corrected) break;
+        if (account.balance < 5 || account.ledger.some(row => row.id > guideEntry && row.cakes < 0)) return "insufficient";
+        record("Mochi Cakes correction", -5);
+        corrected = true;
+        break;
+      case "consent":
+        account.publicDisplay = change.enabled;
+        break;
+      case "equip": {
+        const { slot, rewardId } = change;
+        if (rewardId !== null) {
+          const offer = reviewById.get(rewardId);
+          if (!offer || !fitsSlot(slot, offer)) return "invalid";
+          if (!account.owned.includes(rewardId)) return "not-owned";
+        }
+        account.equipped = previewEquipment(account.equipped, slot, rewardId ?? "");
+        break;
+      }
+      case "redeem": {
+        const missing = missingOffers(change.rewardId, account.owned);
+        if (!missing) return "invalid";
+        if (account.balance < missing.reduce((sum, item) => sum + item.cost, 0)) return "insufficient";
+        for (const item of missing) {
+          record("Redeemed " + item.name, item.cost ? -item.cost : 0, item.id);
+          account.owned.push(item.id);
+        }
+        break;
+      }
+    }
+    return "ok";
+  }
+
+  for (const entry of events) {
+    const previous = decode(entry);
+    if (!previous || apply(previous) !== "ok") return { status: "session-required" as const };
+  }
+  if (action) {
+    const status = apply(action);
+    if (status !== "ok") return { status };
+  }
+  const transcript = [profile, ...seen.values()].join(".");
+  if (seen.size > maxActions || transcript.length > maxLength) return { status: "unavailable" as const };
+  return { status: "ok" as const, account, transcript };
 }

@@ -331,5 +331,13 @@
 
 @media (max-width:980px){
   .nav{display:none;}
-  .burger{display:inline-flex;}
+  .burger{display:inline-flex; min-width:36px;}
+  /* Allow a second line when enlarged text cannot fit beside the controls. */
+  .header-wrap{flex-wrap:wrap;}
+  .header-wrap > .brand, .header-wrap > .utils{flex:1 1 min-content; max-width:max-content;}
+  .header-wrap > .utils{justify-content:flex-end;}
+}
+@media (max-width:359px){
+  .header-wrap, .header-wrap .brand, .header-wrap .utils{gap:6px;}
+  .header-wrap .cta{padding-inline:8px;}
 }

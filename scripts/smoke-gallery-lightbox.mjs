@@ -1520,6 +1520,15 @@ async function verifyEngine(engine) {
       prepared.push(await prepareSurfacePage(context, surface, engine.label, resolvedBaseUrl));
     }
 
+    // A 320px window with a conventional 15px scrollbar leaves 305px for the header.
+    for (const { page } of prepared) {
+      await page.setViewportSize({ width: 305, height: 780 });
+      await page.evaluate(() => document.fonts.ready);
+      const menu = await page.locator("#menu-btn").boundingBox();
+      assert(menu && menu.width >= 36 && menu.height >= 36 && menu.x >= 0 && menu.x + menu.width <= 305,
+        `${engine.label}: mobile menu button must fit at 305px.`);
+    }
+
     for (const viewport of viewports) {
       await Promise.all(prepared.map(({ page }) => page.setViewportSize(viewportSize(viewport))));
       const states = [];

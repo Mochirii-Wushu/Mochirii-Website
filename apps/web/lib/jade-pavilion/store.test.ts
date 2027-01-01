@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +11,7 @@ import {
 } from "./store.ts";
 import { jadeOffers } from "../member-perks/jade-offers.ts";
 import { previewEquipment, reviewOffers, reviewBundles } from "../member-perks/jade-expansion.ts";
-import type { JadePavilionResult, RewardId } from "./types.ts";
+import type { FixtureClaim, JadeMutation, JadePavilionResult, RewardId } from "./types.ts";
 import { replaySample } from "./sample.ts";
 import { nextSample, sampleKeys } from "./contribution-sample.ts";
 import { sampleProfile, selectedProfile, validDraft } from "./profile.ts";
@@ -432,4 +432,68 @@ test("try-on preserves saved equipment and previews replacement before an explic
   assert.equal(previewEquipment(saved, "frame", "tea-toast"), saved);
   assert.equal(previewEquipment(saved, "frame", "unknown"), saved);
   assert.deepEqual(previewEquipment(saved, "frame", ""), { sticker: "tea-toast", "sticker-2": "plum-wink" });
+});
+
+test("hosted sample replay does not load SQLite, including on first redemption", () => {
+  const sample = new URL("./sample.ts", import.meta.url).href;
+  const result = spawnSync(process.execPath, ["--experimental-default-type=module", "--experimental-strip-types",
+    "--input-type=module", "-e", `
+      import { registerHooks } from "node:module";
+      registerHooks({ resolve(name, context, next) {
+        if (name === "node:sqlite") throw new Error("Hosted sample loaded SQLite");
+        return next(name, context);
+      } });
+      const { replaySample } = await import(${JSON.stringify(sample)});
+      const sample = replaySample("river-lantern", { operation: "redeem", requestId: crypto.randomUUID(), rewardId: "rice-stamp" });
+      if (sample.status !== "ok" || sample.account.balance !== 15) throw new Error("Sample debit failed");
+    `], { encoding: "utf8", timeout: 15000 });
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stderr, /SQLite/);
+});
+
+test("stateless samples agree with the transactional fixture across replays and rejected actions", () => {
+  const db = openFixtureStore(":memory:");
+  try {
+    const owner = createFixtureSession(db, "plum-blossom").token!;
+    let transcript = "plum-blossom";
+    const snapshot = (result: JadePavilionResult) => {
+      const account = wallet(result);
+      return { ...account, ledger: account.ledger.map(({ time, ...entry }) => {
+        assert.ok(Number.isFinite(Date.parse(time)));
+        return entry;
+      }) };
+    };
+    function compare(action: FixtureClaim | JadeMutation) {
+      const expected = mutateFixture(db, owner, action);
+      const actual = replaySample(transcript, action);
+      assert.equal(actual.status, expected.status, action.operation);
+      if (actual.status === "ok") {
+        transcript = actual.transcript;
+        assert.deepEqual(snapshot(replaySample(transcript)), snapshot(expected));
+      }
+    }
+    const redeem = (rewardId: string) => compare({ operation: "redeem", requestId: randomUUID(), rewardId });
+    const claim = { operation: "claim-guide" as const, requestId: randomUUID() };
+    compare({ operation: "correct-guide", requestId: randomUUID() });
+    compare(claim);
+    compare(claim);
+    compare({ operation: "consent", requestId: claim.requestId, enabled: true });
+    compare({ operation: "correct-guide", requestId: randomUUID() });
+    compare({ ...claim, requestId: randomUUID() });
+    compare({ operation: "equip", requestId: randomUUID(), slot: "frame", rewardId: "bamboo-guard" });
+    for (const [i, rewardId] of ["tea-toast", "plum-wink", "plum-courier"].entries()) {
+      redeem(rewardId);
+      compare({ operation: "equip", requestId: randomUUID(), slot: (["sticker", "sticker-2", "sticker-3"] as const)[i], rewardId });
+    }
+    redeem("lotus-hello");
+    compare({ operation: "equip", requestId: randomUUID(), slot: "sticker", rewardId: "lotus-hello" });
+    compare({ operation: "equip", requestId: randomUUID(), slot: "sticker", rewardId: null });
+    redeem("set-spring-lotus");
+    redeem("set-spring-lotus");
+    redeem("bamboo-guard");
+    for (const enabled of [true, false]) compare({ operation: "consent", requestId: randomUUID(), enabled });
+    assert.equal(replaySample("river-lantern." + "a".repeat(32) + "g." + "a".repeat(32) + "y").status, "session-required");
+  } finally {
+    db.close();
+  }
 });

@@ -1,4 +1,5 @@
 import test from "node:test";
+import "./public-ranks-and-leaders.test.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { importNotes, matchNote, pageNames, validNote } from "../apps/web/components/member-workflow/jianghu-notes.ts";

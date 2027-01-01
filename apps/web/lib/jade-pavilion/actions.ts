@@ -1,5 +1,6 @@
 "use server";
 
+import { sessionLifetime } from "./fixture-config";
 import { reviewProfile, reviewSession, reviewWallet } from "./review-session";
 import type { ProfileRequest } from "../../components/jade-pavilion/ProfileAccess";
 import { isAbsolute } from "node:path";
@@ -54,7 +55,6 @@ async function withFixture(
       if (sample?.start || sample?.close) return { status: "invalid" };
       return await reviewWallet(member, sample?.action);
     }
-    const store = await import("./store");
     const jar = await cookies();
     if (sample?.close) {
       jar.delete(profileCookie);
@@ -69,9 +69,10 @@ async function withFixture(
       }
       const result = replaySample(jar.get(cookieName)?.value, sample?.action, sample?.start);
       if (result.status !== "ok") return result;
-      if (write) jar.set(cookieName, result.transcript, { ...options, maxAge: store.sessionLifetime });
+      if (write) jar.set(cookieName, result.transcript, { ...options, maxAge: sessionLifetime });
       return { status: "ok", account: result.account };
     }
+    const store = await import("./store");
     const database = store.openFixtureStore(path);
     try {
       return work({ database, store, jar, token: jar.get(cookieName)?.value });
@@ -136,7 +137,7 @@ export async function saveSampleProfile(input: unknown): Promise<ProfileResult> 
   const value = Buffer.from(JSON.stringify({ persona: state.account.persona, draft: input, link })).toString("base64url");
   if (value.length > 3800) return { status: "invalid" };
   state.jar.set(profileCookie, value, {
-    path: "/", httpOnly: true, secure: isHostedPreview(), sameSite: "strict", maxAge: 21600,
+    path: "/", httpOnly: true, secure: isHostedPreview(), sameSite: "strict", maxAge: sessionLifetime,
   });
   return sampleProfile(state.account, input, link);
 }
@@ -155,7 +156,7 @@ export async function startJadePavilionFixture(persona: unknown): Promise<JadePa
   return withFixture(true, ({ database, store, jar, token }) => {
     const next = store.createFixtureSession(database, persona, token);
     if (next.token) jar.set(cookieName, next.token, {
-      path: "/", httpOnly: true, secure: isHostedPreview(), sameSite: "strict", maxAge: store.sessionLifetime,
+      path: "/", httpOnly: true, secure: isHostedPreview(), sameSite: "strict", maxAge: sessionLifetime,
     });
     return { status: "ok", account: next.account };
   }, { start: persona });
@@ -212,7 +213,7 @@ export async function exerciseContribution(
   }
   const value = Buffer.from(JSON.stringify({ persona: account.persona, item })).toString("base64url");
   state.jar.set(contributionCookie, value, {
-    path: "/", httpOnly: true, secure: isHostedPreview(), sameSite: "strict", maxAge: 21600,
+    path: "/", httpOnly: true, secure: isHostedPreview(), sameSite: "strict", maxAge: sessionLifetime,
   });
   return sampleOverview(account, actor, item);
 }

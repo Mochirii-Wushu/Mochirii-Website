@@ -2,14 +2,14 @@
   "hero": {
     "kicker": "Guild Path",
     "title": "Ranks of Mōchirīī",
-    "intro": "Trust grows in the small moments. Show up when you can, lend a hand & be nice.",
+    "intro": "See what each rank does, how members progress & whom to ask for help.",
     "image": "./assets/img/ranks/hero.webp",
     "atmosphereImage": "",
     "pills": [
-      "Seen over time",
+      "Consistent participation",
       "Kindness first",
       "Know who to ask",
-      "No rush"
+      "Join at your own pace"
     ]
   },
   "progression": {
@@ -21,8 +21,8 @@
       "Treat people well"
     ],
     "body": [
-      "We notice the habits with being consistent & reward that trust over time.",
-      "Ask a middle leader first. Hall Leaders handle wider guild concerns, Vice Leaders & the Guild Leader guide larger decisions."
+      "We look for members who keep commitments, help others & take part over time.",
+      "Ask Kitoko or the Lotus Warden first. While the Hall Leader role is vacant, take unresolved concerns to the Vice Leader."
     ]
   },
   "tiers": {
@@ -34,64 +34,68 @@
         {
           "name": "Guild Leader",
           "body": [
-            "Sets the guild's course & makes the final call with decisions."
+            "Sets guild strategy, oversees leadership & makes final decisions."
           ]
         },
         {
           "name": "Vice Leader",
           "body": [
-            "Carries plans across the ranks & steps in when the Guild Leader is away."
+            "Coordinates guild operations, supports the council & deputizes for the Guild Leader."
           ]
         },
         {
           "name": "Steward",
-          "body": []
+          "body": [
+            "Oversees guild resources, records, role coordination & administrative continuity."
+          ]
         },
         {
           "name": "Hall Leader",
           "body": [
-            "Looks after one hall & handles its wider needs."
+            "Coordinates hall activities, guides members & escalates unresolved concerns."
           ]
         }
       ]
     },
     "middle": {
       "title": "Middle Leadership",
-      "description": "Middle leaders stay close to daily guild life. They welcome members & keep things moving.",
+      "description": "Middle leaders answer questions, organize activities & help resolve disputes.",
       "image": "./assets/img/ranks/middle.webp",
       "pills": [
         "Welcome newcomers",
         "Help day to day",
-        "Keep the guild warm"
+        "Share updates"
       ],
       "ranks": [
         {
           "name": "Dharmapāla",
           "body": [
-            "Leads day-to-day coordination & settles routine concerns."
+            "Upholds guild standards, mediates disputes & coordinates resolution."
           ]
         },
         {
           "name": "Petal Keeper",
           "body": [
-            "Shares updates & helps members join guild life."
+            "Organizes community activities, communicates announcements & encourages participation."
           ]
         },
         {
           "name": "Lotus Warden",
           "body": [
-            "Welcomes newcomers & answers their first questions."
+            "Welcomes new members, provides guidance & assists with guild integration."
           ]
         },
         {
           "name": "Kitoko",
-          "body": []
+          "body": [
+            "Assists members with everyday questions, supports events & directs concerns to the appropriate leader."
+          ]
         }
       ]
     },
     "members": {
       "title": "Members",
-      "description": "Members give Mōchirīī its life. Each rank marks trust shown through habits over time.",
+      "description": "Member ranks reflect experience, participation & support for other players.",
       "image": "./assets/img/ranks/members.webp",
       "pills": [
         "Mōchī Blossom",
@@ -102,19 +106,19 @@
         {
           "name": "Mōchī Blossom",
           "body": [
-            "A trusted veteran who has shared many seasons & helped the guild feel like home."
+            "An experienced member who helps others learn guild activities."
           ]
         },
         {
           "name": "Young Bamboo",
           "body": [
-            "A rooted member who joins in often & contributes with most activities."
+            "A regular member who joins activities & helps the group."
           ]
         },
         {
           "name": "Rice Sprout",
           "body": [
-            "A new member learning the guild & beginning to build trust."
+            "A new member learning the guild rules & meeting the team."
           ]
         }
       ]
