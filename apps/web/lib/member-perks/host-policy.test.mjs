@@ -265,3 +265,90 @@ test("the exact reserved platform automation entry is ignored by name without ev
   assert.throws(() => assertHostPolicy({ ...valid, VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic-unusable-value",
     MOCHIRII_HOSTED_REVIEW_APPROVED: "" }));
 });
+test("documented Vercel and Lambda runtime metadata is tolerated by exact name without value access", () => {
+  const metadata = [
+    "AWS_EXECUTION_ENV", "AWS_LAMBDA_LOG_GROUP_NAME", "AWS_LAMBDA_LOG_STREAM_NAME",
+    "AWS_LAMBDA_FUNCTION_NAME", "AWS_LAMBDA_FUNCTION_MEMORY_SIZE", "AWS_LAMBDA_FUNCTION_VERSION",
+    "AWS_LAMBDA_INITIALIZATION_TYPE", "AWS_LAMBDA_RUNTIME_API", "AWS_LAMBDA_MAX_CONCURRENCY",
+    "AWS_LAMBDA_METADATA_API", "AWS_REGION", "AWS_DEFAULT_REGION",
+    "AWS_XRAY_CONTEXT_MISSING", "AWS_XRAY_DAEMON_ADDRESS", "AWS_LAMBDA_DOTNET_PREJIT",
+    "NOW_REGION", "TZ", "LAMBDA_TASK_ROOT", "LAMBDA_RUNTIME_DIR", "_HANDLER", "_X_AMZN_TRACE_ID",
+    "PATH", "HOME", "TEMP", "LANG", "LD_LIBRARY_PATH", "NODE_PATH", "NODE_OPTIONS", "PYTHONPATH", "GEM_PATH",
+    "CI", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_REGION",
+    "VERCEL_DEPLOYMENT_ID", "VERCEL_PROJECT_ID", "VERCEL_PROJECT_NAME", "VERCEL_SKEW_PROTECTION_ENABLED",
+    "VERCEL_HASH_SALT", "VERCEL_GIT_PROVIDER", "VERCEL_GIT_REPO_SLUG", "VERCEL_GIT_REPO_OWNER",
+    "VERCEL_GIT_REPO_ID", "VERCEL_GIT_COMMIT_SHA", "VERCEL_GIT_COMMIT_MESSAGE",
+    "VERCEL_GIT_COMMIT_AUTHOR_LOGIN", "VERCEL_GIT_COMMIT_AUTHOR_NAME", "VERCEL_GIT_PREVIOUS_SHA",
+    "VERCEL_GIT_PULL_REQUEST_ID", "VERCEL_ANALYTICS_ID",
+    "NEXT_PUBLIC_VERCEL_ENV", "NEXT_PUBLIC_VERCEL_TARGET_ENV", "NEXT_PUBLIC_VERCEL_URL",
+    "NEXT_PUBLIC_VERCEL_BRANCH_URL", "NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL", "NEXT_PUBLIC_VERCEL_HASH_SALT",
+    "NEXT_PUBLIC_VERCEL_GIT_PROVIDER", "NEXT_PUBLIC_VERCEL_GIT_REPO_SLUG", "NEXT_PUBLIC_VERCEL_GIT_REPO_OWNER",
+    "NEXT_PUBLIC_VERCEL_GIT_REPO_ID", "NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF", "NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA",
+    "NEXT_PUBLIC_VERCEL_GIT_COMMIT_MESSAGE", "NEXT_PUBLIC_VERCEL_GIT_COMMIT_AUTHOR_LOGIN",
+    "NEXT_PUBLIC_VERCEL_GIT_COMMIT_AUTHOR_NAME", "NEXT_PUBLIC_VERCEL_GIT_PULL_REQUEST_ID",
+    "VERCEL_AUTOMATION_BYPASS_SECRET", "VERCEL_OIDC_TOKEN", "AWS_ACCESS_KEY", "AWS_SECRET_KEY",
+  ];
+  const env = { ...valid };
+  for (const key of metadata) {
+    Object.defineProperty(env, key, { enumerable: true, get() { throw new Error("Unexpected runtime metadata value read."); } });
+  }
+  assert.equal(assertHostPolicy(env), "review");
+});
+
+test("configurable AWS credential-shaped names require the independently verified preview-only attestation without value access", () => {
+  const env = { ...valid };
+  const configurable = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"];
+  for (const key of configurable) {
+    Object.defineProperty(env, key, { enumerable: true, get() { throw new Error("Unexpected AWS credential value read."); } });
+  }
+  assert.throws(() => assertHostPolicy(env), /without independent metadata attestation/);
+  env.MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS = "0";
+  assert.throws(() => assertHostPolicy(env), /without independent metadata attestation/);
+  env.MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS = "1";
+  assert.equal(assertHostPolicy(env), "review");
+  env.MOCHIRII_HOSTED_REVIEW_APPROVED = "0";
+  assert.throws(() => assertHostPolicy(env), /canonical preview branch/);
+  assert.throws(() => assertHostPolicy({ ...valid, MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS: "unverified" }));
+  assert.throws(() => assertHostPolicy({ ...valid, MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS: "1",
+    VERCEL_GIT_COMMIT_REF: "other-branch", AWS_ACCESS_KEY_ID: "synthetic-unusable" }));
+  assert.throws(() => assertHostPolicy({ VERCEL: "1", VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production",
+    VERCEL_GIT_COMMIT_REF: "main", MOCHIRII_CAKES_ART_APPROVED: "1", MOCHIRII_CAKES_EXPANSION_APPROVED: "1",
+    MOCHIRII_PRODUCTION_RELEASE_APPROVED: "1", MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS: "1" }));
+});
+for (const key of [
+  "NEXT_PUBLIC_AWS_REGION", "NEXT_PUBLIC_AWS_ACCESS_KEY", "NEXT_PUBLIC_AWS_SECRET_KEY",
+  "NEXT_PUBLIC_AWS_ACCESS_KEY_ID", "NEXT_PUBLIC_AWS_SECRET_ACCESS_KEY", "NEXT_PUBLIC_AWS_SESSION_TOKEN",
+  "AWS_LAMBDA_FUNCTION_NAME_EXTRA", "AWS_EXECUTION_ENV_OVERRIDE", "AWS_REGION_OVERRIDE", "AWS_UNKNOWN_METADATA",
+  "AWS_ACCESS_KEY_EXTRA", "AWS_SECRET_KEY_EXTRA", "AWS_SESSION_TOKEN_EXTRA", "AWS_LAMBDA_METADATA_TOKEN",
+  "AWS_WEB_IDENTITY_TOKEN_FILE", "AWS_CONTAINER_CREDENTIALS_FULL_URI", "AWS_CONTAINER_AUTHORIZATION_TOKEN",
+  "AWS_ROLE_ARN", "AWS_PROFILE", "AWS_ENDPOINT_URL", "AWS_SDK_LOAD_CONFIG",
+  "NEXT_PUBLIC_VERCEL_OIDC_TOKEN", "NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS",
+  "SUPABASE_SERVICE_ROLE_KEY", "DISCORD_BOT_TOKEN", "META_ACCESS_TOKEN", "TWITCH_LIVE_PROXY_SECRET",
+]) {
+  test("attestation does not authorize unexpected or credential lookalike " + key, () => {
+    assert.throws(() => assertHostPolicy({ ...valid, MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS: "1",
+      AWS_ACCESS_KEY_ID: "synthetic-unusable", [key]: "synthetic-unsafe" }));
+  });
+}
+
+test("manual review remains Git-auto-deployment disabled, with no AWS SDK dependency", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const json = async (relative) => JSON.parse(await readFile(new URL(relative, import.meta.url), "utf8"));
+  const config = await json("../../vercel.json");
+  const app = await json("../../package.json");
+  const lock = await json("../../package-lock.json");
+  assert.equal(config.git.deploymentEnabled[valid.VERCEL_GIT_COMMIT_REF], false);
+  assert.doesNotMatch(Object.keys(app.dependencies).join("\n"), /aws-sdk|@smithy|aws-credentials/i);
+  assert.doesNotMatch(Object.keys(lock.packages).join("\n"), /aws-sdk|@smithy|aws-credentials/i);
+});
+test("unknown AWS variables and case/public-prefixed opaque aliases are denied before value access", () => {
+  for (const key of [
+    "AWS_UNKNOWN_METADATA", "aws_access_key_id", "Aws_Region", "next_public_aws_region",
+    "NEXT_PUBLIC_AWS_SECRET_KEY", "AWS_LAMBDA_METADATA_TOKEN",
+    "vercel_automation_bypass_secret", "next_public_vercel_oidc_token", "VERCEL_OIDC_TOKEN_EXTRA",
+  ]) {
+    const env = { ...valid, MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS: "1" };
+    Object.defineProperty(env, key, { enumerable: true, get() { throw new Error("Unexpected unrecognized credential value read."); } });
+    assert.throws(() => assertHostPolicy(env), /unrecognized runtime or credential variable/);
+  }
+});

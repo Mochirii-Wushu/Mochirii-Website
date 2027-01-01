@@ -12,6 +12,50 @@ const reviewFlags = [
   "MOCHIRII_CAKES_REVIEW_ART_APPROVED",
   "NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW",
 ];
+// Exact non-application metadata names from the current official Vercel/AWS
+// runtime contracts. No prefix exemption. Required Vercel deployment fields
+// are still validated above the environment scan, never trusted by presence.
+// https://vercel.com/docs/environment-variables/reserved-environment-variables
+// https://vercel.com/docs/environment-variables/system-environment-variables
+// https://vercel.com/docs/environment-variables/framework-environment-variables
+// https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html
+const runtimeMetadata = new Set([
+  "AWS_EXECUTION_ENV", "AWS_LAMBDA_LOG_GROUP_NAME", "AWS_LAMBDA_LOG_STREAM_NAME",
+  "AWS_LAMBDA_FUNCTION_NAME", "AWS_LAMBDA_FUNCTION_MEMORY_SIZE", "AWS_LAMBDA_FUNCTION_VERSION",
+  "AWS_LAMBDA_INITIALIZATION_TYPE", "AWS_LAMBDA_RUNTIME_API", "AWS_LAMBDA_MAX_CONCURRENCY",
+  "AWS_LAMBDA_METADATA_API", "AWS_REGION", "AWS_DEFAULT_REGION",
+  "AWS_XRAY_CONTEXT_MISSING", "AWS_XRAY_DAEMON_ADDRESS", "AWS_LAMBDA_DOTNET_PREJIT",
+  "NOW_REGION", "TZ", "LAMBDA_TASK_ROOT", "LAMBDA_RUNTIME_DIR", "_HANDLER", "_X_AMZN_TRACE_ID",
+  "PATH", "HOME", "TEMP", "LANG", "LD_LIBRARY_PATH", "NODE_PATH", "NODE_OPTIONS", "PYTHONPATH", "GEM_PATH",
+  "VERCEL", "CI", "VERCEL_ENV", "VERCEL_TARGET_ENV", "VERCEL_URL", "VERCEL_BRANCH_URL",
+  "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_REGION", "VERCEL_DEPLOYMENT_ID",
+  "VERCEL_PROJECT_ID", "VERCEL_PROJECT_NAME", "VERCEL_SKEW_PROTECTION_ENABLED",
+  "VERCEL_HASH_SALT", "VERCEL_GIT_PROVIDER", "VERCEL_GIT_REPO_SLUG", "VERCEL_GIT_REPO_OWNER",
+  "VERCEL_GIT_REPO_ID", "VERCEL_GIT_COMMIT_REF", "VERCEL_GIT_COMMIT_SHA",
+  "VERCEL_GIT_COMMIT_MESSAGE", "VERCEL_GIT_COMMIT_AUTHOR_LOGIN", "VERCEL_GIT_COMMIT_AUTHOR_NAME",
+  "VERCEL_GIT_PREVIOUS_SHA", "VERCEL_GIT_PULL_REQUEST_ID",
+  "NEXT_PUBLIC_VERCEL_ENV", "NEXT_PUBLIC_VERCEL_TARGET_ENV", "NEXT_PUBLIC_VERCEL_URL",
+  "NEXT_PUBLIC_VERCEL_BRANCH_URL", "NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL", "NEXT_PUBLIC_VERCEL_HASH_SALT",
+  "NEXT_PUBLIC_VERCEL_GIT_PROVIDER", "NEXT_PUBLIC_VERCEL_GIT_REPO_SLUG", "NEXT_PUBLIC_VERCEL_GIT_REPO_OWNER",
+  "NEXT_PUBLIC_VERCEL_GIT_REPO_ID", "NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF", "NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA",
+  "NEXT_PUBLIC_VERCEL_GIT_COMMIT_MESSAGE", "NEXT_PUBLIC_VERCEL_GIT_COMMIT_AUTHOR_LOGIN",
+  "NEXT_PUBLIC_VERCEL_GIT_COMMIT_AUTHOR_NAME", "NEXT_PUBLIC_VERCEL_GIT_PULL_REQUEST_ID",
+  "VERCEL_ANALYTICS_ID",
+]);
+// The reserved AWS names cannot be configured as Vercel project variables.
+// All of these platform handles are opaque to this app: never read or forward.
+const opaquePlatformNames = new Set([
+  "VERCEL_AUTOMATION_BYPASS_SECRET", "VERCEL_OIDC_TOKEN", "AWS_ACCESS_KEY", "AWS_SECRET_KEY",
+]);
+// Vercel can inject nonusable placeholders for these three configurable names.
+// Runtime values alone cannot prove their provenance. The independent, fresh
+// metadata-only preflight must verify no customer AWS credentials among ALL
+// effective branch, Preview, shared and integration bindings before each
+// approved manual review. The attestation flag is never a credential or grant.
+const awsCredentialAttestation = "MOCHIRII_HOSTED_REVIEW_NO_AWS_CREDENTIALS";
+const configurableAwsCredentialNames = new Set([
+  "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
+]);
 const disabledFlags = new Set([
   "MOCHIRII_CAKES_ART_APPROVED",
   "MOCHIRII_CAKES_EXPANSION_APPROVED",
@@ -48,7 +92,7 @@ export function assertHostPolicy(env) {
         env.MOCHIRII_CAKES_ART_APPROVED !== "1" ||
         env.MOCHIRII_CAKES_EXPANSION_APPROVED !== "1" ||
         env.MOCHIRII_PRODUCTION_RELEASE_APPROVED !== "1" ||
-        reviewFlags.some((key) => !inactive(env[key])) ||
+        reviewFlags.some((key) => !inactive(env[key])) || !inactive(env[awsCredentialAttestation]) ||
         env.NEXT_PUBLIC_SUPABASE_URL === reviewSupabase || env.NEXT_PUBLIC_SITE_URL === reviewSupabase ||
         env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY === reviewKeySentinel || env.MOCHIRII_SOCIAL_OAUTH_CLIENT_ID === reviewKeySentinel) {
       throw new Error("Production builds require main and explicit production release and public artwork approval, without review configuration.");
@@ -79,17 +123,24 @@ export function assertHostPolicy(env) {
   }
 
   for (const key of Object.keys(env)) {
-    // Vercel injects this reserved system variable when automation protection
-    // has an existing key. Its presence is not application configuration.
-    // Skip the exact name before reading any value; never use or forward it.
-    if (key === "VERCEL_AUTOMATION_BYPASS_SECRET") continue;
+    // These exact runtime names are not app configuration. Skip before any
+    // value access; none of their values are needed by the review.
+    if (runtimeMetadata.has(key) || opaquePlatformNames.has(key)) continue;
+    if (configurableAwsCredentialNames.has(key)) {
+      if (env[awsCredentialAttestation] === "1") continue;
+      throw new Error("Hosted review refuses configurable AWS credential variable without independent metadata attestation: " + key);
+    }
+    // Deny unknown AWS inputs and opaque-handle lookalikes by name, including
+    // case/public-prefix variants, without even reading their values.
+    if (/^(?:NEXT_PUBLIC_)?AWS(?:_|$)/i.test(key) ||
+        /^(?:NEXT_PUBLIC_)?VERCEL_(?:AUTOMATION_BYPASS_SECRET|OIDC_TOKEN)(?:_|$)/i.test(key)) {
+      throw new Error("Hosted review refuses unrecognized runtime or credential variable: " + key);
+    }
     const value = env[key];
     if (value === undefined || value === "") continue;
     if (reviewFlags.includes(key) || key === "NEXT_PUBLIC_SUPABASE_URL" ||
-        key === "NEXT_PUBLIC_SITE_URL" || key === "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || key === "MOCHIRII_SOCIAL_OAUTH_CLIENT_ID" ||
-        // These two system-populated Vercel identifiers are not application
-        // provider secrets or telemetry emitters. The review shell mounts neither telemetry component.
-        key === "VERCEL_OIDC_TOKEN" || key === "VERCEL_ANALYTICS_ID") continue;
+        key === "NEXT_PUBLIC_SITE_URL" || key === "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || key === "MOCHIRII_SOCIAL_OAUTH_CLIENT_ID") continue;
+    if (key === awsCredentialAttestation && (value === "1" || inactive(value))) continue;
     if (disabledFlags.has(key) && inactive(value)) continue;
     if (disabledFlags.has(key) || providerVariable.test(key) || credentialVariable.test(key) ||
         telemetryVariable.test(key) || key.startsWith("JADE_TEST_") ||
