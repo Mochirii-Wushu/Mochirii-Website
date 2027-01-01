@@ -117,7 +117,7 @@ export function SiteHeader({
               height={56}
               sizes="56px"
               loading="eager"
-              fetchPriority="low"
+              fetchPriority={pathname === "/perks/rewards" ? "high" : "low"}
             />
           </span>
           <span className="brand-text">

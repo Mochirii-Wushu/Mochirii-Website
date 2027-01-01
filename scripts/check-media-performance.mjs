@@ -512,7 +512,7 @@ assertIncludes("shared image LCP hint", sharedPublicComponents, "fetchPriority={
   'import Image from "next/image";',
   'src="/assets/img/brand/emblem.webp"',
   'sizes="56px"',
-  'fetchPriority="low"',
+  'fetchPriority={pathname === "/perks/rewards" ? "high" : "low"}',
 ].forEach((snippet) => assertIncludes("optimized header emblem", siteHeader, snippet));
 
 [
