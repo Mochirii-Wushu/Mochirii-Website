@@ -10,10 +10,10 @@
   },
   "routeMatrix": {
     "path": "apps/web/config/app-route-matrix.v1.json",
-    "bytes": 9643,
-    "sha256": "88CF7BD796BB1D7C93562B043AF84245F2512EBA0A5D54839FA605F5DCE6D3C8",
+    "bytes": 9800,
+    "sha256": "D6159FB488204AEA2A7F7DE63ACD8F52109988D4230A2EB0DA1C00F28F66782D",
     "sourceCommit": "781f680e03abc9535784d50b64f62dc7156e714b",
-    "routeCount": 39,
+    "routeCount": 40,
     "redirectCount": 20
   },
   "stateClasses": [
@@ -32,8 +32,8 @@
       "id": "accessibility-route-matrix",
       "path": "scripts/check-accessibility-route-matrix.mjs",
       "scope": "source-only accessibility route definitions; no browser or assistive-technology claim",
-      "bytes": 18750,
-      "sha256": "E68A314A33115EB84AAE60CD20D3E619A9CC5E8F3384B6F1FEE80824907D135E",
+      "bytes": 19098,
+      "sha256": "83A60EA3EF0B37F6CCD102DD10A23EA1952286376EA01DBA19E3B639A93EFEDB",
       "status": "verified_source"
     },
     {
@@ -41,7 +41,7 @@
       "path": "scripts/check-app-route-evidence.mjs",
       "scope": "actual CLI execution and categorical exit contract",
       "bytes": 15211,
-      "sha256": "DD6CE632869E03501CF5834AE34E837226260DE4BAF4D7675C000BE36F77576F",
+      "sha256": "7D71D0B9F7F799272BAEF663F9AA5DF44DA09569AE1B67A48989D9ACB32849F3",
       "status": "verified_source"
     },
     {
@@ -49,7 +49,7 @@
       "path": "scripts/lib/app-route-evidence.test.mjs",
       "scope": "actual CLI and hostile route-evidence controls",
       "bytes": 46265,
-      "sha256": "A14EA7AAFA1850A912D9E215AB8A5A347BD890727C3207E54422789F3D2008CA",
+      "sha256": "B99CF64F845981A56169BB84C022C8380EB305B100ADA71E21BEF4E34CC99FF2",
       "status": "verified_source"
     },
     {
@@ -160,8 +160,8 @@
       "id": "site-navigation",
       "path": "scripts/check-site-navigation.mjs",
       "scope": "source-only shared navigation contract; no browser journey claim",
-      "bytes": 27938,
-      "sha256": "0216404E89F37E423CB754415E3795D3699CA7DBEBDA6A21D8E38679B07ADC88",
+      "bytes": 29193,
+      "sha256": "9B933F15CEAA4255949302D131763925E1421237167FCD39B16404954E6D5580",
       "status": "verified_source"
     }
   ],
@@ -646,6 +646,43 @@
       "methods": [],
       "canonicalUrl": "https://mochirii.com/events",
       "routeTemplateUrl": "https://mochirii.com/events",
+      "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
+      "audience": "matrix-declared public visitors",
+      "authorizationClass": "matrix_declared_public_access",
+      "upstreamData": [
+        "checked-in route source and public data dependencies not yet inventoried"
+      ],
+      "downstreamContracts": [
+        "Next.js document response and shared navigation shell"
+      ],
+      "assessments": {
+        "protectedCopy": "protected-copy-source-pending",
+        "desktopMobileBehavior": "responsive-source-pending",
+        "accessibility": "accessibility-source-pending",
+        "consoleNetwork": "delivery-source-pending",
+        "metadataSecurityHeaders": "metadata-security-source-pending",
+        "cachePrivacy": "cache-privacy-source-pending",
+        "performance": "performance-source-pending",
+        "previewVisualEvidence": "visual-not-run",
+        "automatedTests": "inventory-automated-source",
+        "manualTests": "manual-not-run"
+      },
+      "stateProfile": "phase4-not-run",
+      "terminalStatus": "in_progress",
+      "remaining": [
+        "automated, preview, and manual route evidence remains incomplete",
+        "Phase 4 state coverage remains incomplete"
+      ]
+    },
+    {
+      "path": "/forums",
+      "kind": "page",
+      "source": "app/forums/page.tsx",
+      "surface": "public",
+      "productionSmoke": false,
+      "methods": [],
+      "canonicalUrl": "https://mochirii.com/forums",
+      "routeTemplateUrl": "https://mochirii.com/forums",
       "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
       "audience": "matrix-declared public visitors",
       "authorizationClass": "matrix_declared_public_access",

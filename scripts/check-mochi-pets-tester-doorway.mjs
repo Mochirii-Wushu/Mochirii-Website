@@ -8,6 +8,7 @@ const failures = [];
 const paths = {
   page: "apps/web/app/games/mochi-pets/page.tsx",
   metadata: "apps/web/components/public-pages/metadata.ts",
+  comingSoon: "apps/web/components/public-pages/ComingSoon.tsx",
   publicConcept: "apps/web/components/mochi-pets/MochiPetsPublicConcept.tsx",
   configuredDoorway: "apps/web/components/mochi-pets/MochiPetsConfiguredDoorway.tsx",
   privateDoorway: "apps/web/components/mochi-pets/MochiPetsPrivateDoorway.tsx",
@@ -87,6 +88,7 @@ assertIncludes("public metadata", metadata, [
 
 const privateDoorway = read(paths.privateDoorway);
 const publicConcept = read(paths.publicConcept);
+const comingSoon = read(paths.comingSoon);
 const configuredDoorway = read(paths.configuredDoorway);
 assertIncludes("configured doorway loader", configuredDoorway, [
   'dynamic(',
@@ -94,12 +96,19 @@ assertIncludes("configured doorway loader", configuredDoorway, [
   "loading: () => <MochiPetsPublicConcept />",
 ]);
 assertIncludes("public concept", publicConcept, [
-  "MochiPetsArrivalScene publicOnly",
-  "mochi-game-shell--concept",
+  "<ComingSoon",
+  'title="Mochi Pets"',
   "A shared 3D guild home beyond the Jianghu",
   "iPhone and desktop",
 ]);
-assertNotIncludes("public concept", publicConcept, [
+assertIncludes("public arrival", comingSoon, [
+  'className="guild-arrival"',
+  'src="/assets/img/mochi-pets/gate-arrival.webp"',
+  'src="/assets/img/brand/emblem.webp"',
+  '<Phrase id="Coming Soon" />',
+  'className="guild-arrival__home" href="/"',
+]);
+assertNotIncludes("public concept", publicConcept + comingSoon, [
   "tester",
   "access",
   "Sign in",
@@ -398,7 +407,7 @@ const metadataEnd = metadata.indexOf("\n  },", metadataStart);
 const mochiPetsMetadata = metadataStart >= 0 && metadataEnd > metadataStart
   ? metadata.slice(metadataStart, metadataEnd + 5)
   : "";
-const visibleCopy = customerCopy(`${publicConcept}\n${gate}\n${waitingRoom}\n${mochiPetsMetadata}`);
+const visibleCopy = customerCopy(`${comingSoon}\n${publicConcept}\n${gate}\n${waitingRoom}\n${mochiPetsMetadata}`);
 for (const [label, pattern] of [
   ["retired alpha claim", /\bclosed\s+alpha\b/i],
   ["retired shared-room claim", /\bshared\s+(?:3D\s+)?room\b/i],

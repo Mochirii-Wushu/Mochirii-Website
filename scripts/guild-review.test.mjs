@@ -52,7 +52,9 @@ test("mobile dialog handles intermediate Tab stops even when WebKit skips anchor
   assert.match(tab, /event\.preventDefault\(\)/u);
   assert.match(tab, /event\.shiftKey \? -1 : 1/u);
   assert.match(tab, /focusable\[next\]\.focus\(\)/u);
-  assert.match(hook, /clearTimeout\(focusTimer\)/u);
+  assert.match(hook, /useLayoutEffect\([\s\S]*closeButtonRef\.current\?\.focus/u);
+  assert.match(hook, /if \(returnFocus\) menuButtonRef\.current\?\.focus/u);
+  assert.doesNotMatch(hook, /setTimeout/u);
 });
 
 test("responsive reward sources use ordered local WebP files with matching intrinsic widths", async () => {

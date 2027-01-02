@@ -17,6 +17,8 @@ export type HeaderAuthState = {
 export function navKeyFromPath(pathname: string | null) {
   const path = (pathname || "/").replace(/\/+$/, "") || "/";
   if (path === "/" || path === "/index.html") return "home";
+  if (path === "/social") return "social-host";
+  if (path === "/forums") return "forums-host";
   if (path === "/raffle" || path.startsWith("/raffle/")) return "raffle";
   return path.slice(1).replace(/\.html$/, "") || "home";
 }

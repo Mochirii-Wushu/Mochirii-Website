@@ -85,6 +85,13 @@
       "productionSmoke": true
     },
     {
+      "path": "/forums",
+      "kind": "page",
+      "source": "app/forums/page.tsx",
+      "surface": "public",
+      "productionSmoke": false
+    },
+    {
       "path": "/forums/connect",
       "kind": "page",
       "source": "app/forums/connect/page.tsx",

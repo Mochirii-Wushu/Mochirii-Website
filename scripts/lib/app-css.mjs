@@ -34,6 +34,7 @@ export const appCssFiles = [
   "apps/web/app/styles/shell-mobile-menu.css",
   "apps/web/app/styles/shell-footer.css",
   "apps/web/app/styles/shell-official-guild-profiles.css",
+  "apps/web/app/styles/guild-arrival.css",
   "apps/web/app/styles/mochi-pets.css",
   "apps/web/app/styles/jade-pavilion.css",
   "apps/web/app/styles/jade-contributions.css",

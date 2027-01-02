@@ -12,7 +12,7 @@ import {
   SETTINGS_STORAGE_KEY,
   type MotionMode,
 } from "@/components/spinner/raffle";
-import { DISCORD_INVITE_URL, SOCIAL_HOST } from "@/lib/public-urls";
+import { DISCORD_INVITE_URL, SOCIAL_LINK } from "@/lib/public-urls";
 import { consumeLiveDrawHandoffIntent } from "@/lib/spinner/viewer-handoff";
 import { measureAuthenticatedRouteTask } from "@/lib/observability/authenticated-route-timing";
 import { enabledOAuthProviders, placeholderOAuthProviders, type OAuthProviderId } from "@/lib/supabase/auth-providers";
@@ -754,7 +754,7 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
           )}
 
           <div className="auth-actions">
-            <a className="hero-cta hero-cta--primary" href={SOCIAL_HOST}>Open Mōchirīī Social</a>
+            <a className="hero-cta hero-cta--primary" href={SOCIAL_LINK}>Open Mōchirīī Social</a>
           </div>
 
           <WorkflowNotice hidden={!socialStatus}>{socialStatus}</WorkflowNotice>

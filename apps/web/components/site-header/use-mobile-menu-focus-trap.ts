@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type Dispatch, type KeyboardEvent, type SetStateAction } from "react";
+import { useCallback, useLayoutEffect, type Dispatch, type KeyboardEvent, type SetStateAction } from "react";
 
 type ElementRef<T extends HTMLElement> = {
   current: T | null;
@@ -42,31 +42,21 @@ export function useMobileMenuFocusTrap({
   mobileShellRef: ElementRef<HTMLDivElement>;
   closeButtonRef: ElementRef<HTMLButtonElement>;
 }) {
-  const lastFocusRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!mobileOpen) return;
 
-  useEffect(() => {
-    if (!mobileOpen) return undefined;
-
-    lastFocusRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus({ preventScroll: true }), 0);
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     return () => {
-      window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
     };
   }, [closeButtonRef, mobileOpen]);
 
   const closeMobile = useCallback(({ returnFocus = false }: CloseMobileOptions = {}) => {
     setMobileOpen(false);
-    if (returnFocus) {
-      window.setTimeout(() => {
-        const focusTarget = lastFocusRef.current || menuButtonRef.current;
-        focusTarget?.focus({ preventScroll: true });
-        lastFocusRef.current = null;
-      }, 0);
-    }
+    if (returnFocus) menuButtonRef.current?.focus({ preventScroll: true });
   }, [menuButtonRef, setMobileOpen]);
 
   const trapMobileTab = useCallback((event: KeyboardEvent<HTMLDivElement>) => {

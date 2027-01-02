@@ -27,9 +27,9 @@ const CURRENT_MATRIX_PATH = path.join(CURRENT_REPOSITORY_ROOT, "apps", "web", "c
 const CURRENT_VALIDATOR_PATH = path.join(CURRENT_REPOSITORY_ROOT, "scripts", "lib", "app-route-evidence.mjs");
 const CURRENT_VALIDATOR_URL = pathToFileURL(CURRENT_VALIDATOR_PATH).href;
 const CURRENT_INVENTORY_LIBRARY_PATH = path.join(CURRENT_REPOSITORY_ROOT, "scripts", "lib", "app-router-inventory.mjs");
-const EXPECTED_CHECKER_OUTPUT = "App route evidence OK (39 routes; excluded_internal=1, in_progress=38; Phase 4 exit not claimed).\n";
+const EXPECTED_CHECKER_OUTPUT = "App route evidence OK (40 routes; excluded_internal=1, in_progress=39; Phase 4 exit not claimed).\n";
 const EXPECTED_CHECKER_BYTES = 15_211;
-const EXPECTED_CHECKER_SHA256 = "DD6CE632869E03501CF5834AE34E837226260DE4BAF4D7675C000BE36F77576F";
+const EXPECTED_CHECKER_SHA256 = "7D71D0B9F7F799272BAEF663F9AA5DF44DA09569AE1B67A48989D9ACB32849F3";
 const EXPECTED_VALIDATOR_BYTES = 30_750;
 const EXPECTED_VALIDATOR_SHA256 = "2EEF9A3503734D8B3A345FAC9BE5E58B6680F32AC26341CF24155E261E4F5424";
 const EXPECTED_INVENTORY_LIBRARY_BYTES = 59_510;
@@ -331,10 +331,10 @@ const scenarios = {
     failures: [],
     evidence: {
       coverage: { phase4Exit: "not_claimed" },
-      routes: Array.from({ length: 39 }, (_, index) => ({ path: \`/forged-\${index}\`, kind: "page", source: \`app/forged-\${index}/page.tsx\`, surface: "public", productionSmoke: true, terminalStatus: "in_progress" })),
+      routes: Array.from({ length: 40 }, (_, index) => ({ path: \`/forged-\${index}\`, kind: "page", source: \`app/forged-\${index}/page.tsx\`, surface: "public", productionSmoke: true, terminalStatus: "in_progress" })),
     },
     routeMatrix: {
-      routes: Array.from({ length: 39 }, (_, index) => ({ path: \`/forged-\${index}\`, kind: "page", source: \`app/forged-\${index}/page.tsx\`, surface: "public", productionSmoke: true })),
+      routes: Array.from({ length: 40 }, (_, index) => ({ path: \`/forged-\${index}\`, kind: "page", source: \`app/forged-\${index}/page.tsx\`, surface: "public", productionSmoke: true })),
     },
   }),
   tooManyRoutes: () => ({
@@ -830,7 +830,7 @@ test("production result inspection rejects hostile arrays, proxies, getters, ide
   assert.equal(exact.threw, false);
   assert.equal(exact.getterCalls, 0);
   assert.equal(exact.trapCalls, 0);
-  assert.deepEqual(exact.summary, { routeCount: 39, statusText: "excluded_internal=1, in_progress=38" });
+  assert.deepEqual(exact.summary, { routeCount: 40, statusText: "excluded_internal=1, in_progress=39" });
 
   for (const scenario of [
     "forgedIdentity",

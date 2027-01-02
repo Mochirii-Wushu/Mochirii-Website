@@ -77,6 +77,8 @@ canonical Next Home route, and intentionally scoped. Any seal poem change requir
 
 ## 4. Header / Navigation
 
+In the authenticated review build, Guild opens Social at `/social`, Forums at `/forums` and Mochi Pets at `/games/mochi-pets` on the same origin. These three views share the Coming Soon layout and guild footer. Live service links retain the fixed native destinations. The protected game doorway, when configured, remains separate.
+
 Header behavior comes from `apps/web/components/SiteHeader.tsx`, its focused helpers under `apps/web/components/site-header`, and controlled navigation data in `apps/web/lib/site-navigation.ts`.
 
 The header retains the brand lockup: the prominent `Mōchirīī` guild name sits above the concise `Asia Pacific Guild` regional label. Keep the game name in metadata and approved supporting contexts instead of the brand subtitle.
@@ -276,8 +278,8 @@ responsive contract on that production-mode Next app at `127.0.0.1:8765`.
 - The lightbox passes mobile portrait/landscape, tablet, desktop, reflow, long-caption, keyboard, and touch checks without horizontal overflow.
 - Seal poem renders unchanged.
 - Key links resolve.
-- The exact approved Facebook, Instagram, TikTok, Twitch, and YouTube profiles appear in the desktop Guild dropdown,
-  mobile Official Social Profiles group, and the three footer destinations without provider requests before activation.
+- Check the approved public profiles in the desktop Guild dropdown and the mobile Official Social Profiles group. The three footer links are Privacy, Data Deletion and support email.
+- Against a loopback build, run `node scripts/smoke-guild-arrivals.mjs http://127.0.0.1:3000 review` for the inert hosted-review configuration and repeat with `ordinary` for the ordinary build. Use the actual local port. The test blocks external traffic and checks menu focus, touch, service destinations, history and the return link.
 - Mobile widths `360px`, `390px`, and `768px` have no horizontal overflow.
 - No console-breaking errors occur.
 - Supabase page shell does not cause signed-out runtime errors.

@@ -7,23 +7,23 @@ import { TextDecoder, types as utilTypes } from "node:util";
 
 const EXPECTED_SOURCE_BASE = "722578b5ed247180bbda55db9849863b5744f6c3";
 const EXPECTED_SUMMARY = Object.freeze({
-  metadataRoutes: 29,
+  metadataRoutes: 30,
   indexedMetadataRoutes: 17,
-  nonindexedMetadataRoutes: 12,
+  nonindexedMetadataRoutes: 13,
   publicFiles: 250,
   publicBytes: 50_246_513,
-  sourceFiles: 44,
+  sourceFiles: 45,
 });
-const EXPECTED_PAYLOAD_SHA256 = "69F5942B66FEDB5CD8BF68B942FC99CD0ABD9E2D0B4665406B295BA282B0D6F8";
-const EXPECTED_STABLE_SOURCE_SHA256 = "DA8F488CDFC00C3E10D6027BCB322EDA4C529718835E574C8A9EAFA9E565FC00";
+const EXPECTED_PAYLOAD_SHA256 = "4CEE1C8F346B65E9995E8EEA637EB9D4DF35A3884F7D4E860B2FF90F604D5C1E";
+const EXPECTED_STABLE_SOURCE_SHA256 = "3BE80226A51702033F958289C7E576E0C57684F81518BD067F6273BA0A287570";
 const CHECKER_PATH = fileURLToPath(import.meta.url);
 const CHECKER_DIRECTORY = path.dirname(CHECKER_PATH);
 const VALIDATOR_PATH = path.join(CHECKER_DIRECTORY, "lib", "app-static-surface-inventory.mjs");
 const LOCAL_SOURCE_CONTRACT = Object.freeze([
   Object.freeze({
     path: VALIDATOR_PATH,
-    bytes: 25170,
-    sha256: "5C924F24FDD94CC150EFDE318822D7F82AA58EFF73357D63FC82FAB8FAE0468B",
+    bytes: 25430,
+    sha256: "AE8BF5FC4337044AE83E0D3D7E445D3A68316B1215EFDCC454D361DAE3F9CA4D",
   }),
   Object.freeze({
     path: path.join(CHECKER_DIRECTORY, "lib", "app-router-inventory.mjs"),
@@ -178,7 +178,7 @@ function validSourceCatalog(sourceCatalog) {
   }
   if ([...MUTABLE_WIRING_PATHS].some((sourcePath) => !paths.has(sourcePath))) return false;
   const stableRows = sourceCatalog.filter((row) => !MUTABLE_WIRING_PATHS.has(row.path));
-  if (stableRows.length !== 39) return false;
+  if (stableRows.length !== 40) return false;
   const digest = createHash("sha256").update(JSON.stringify(stableRows)).digest("hex").toUpperCase();
   return digest === EXPECTED_STABLE_SOURCE_SHA256;
 }

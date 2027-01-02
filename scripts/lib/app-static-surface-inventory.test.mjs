@@ -25,11 +25,11 @@ const libraryUrl = pathToFileURL(libraryPath).href;
 const appRouterLibraryPath = path.join(root, "scripts", "lib", "app-router-inventory.mjs");
 const productionCheckerPath = path.join(root, "scripts", "check-production.mjs");
 const configPath = path.join(root, "apps", "web", "config", "app-static-surface-inventory.v1.json");
-const expectedSuccess = "App static surface inventory OK (29 metadata routes, 250 public files, 50246513 bytes).\n";
+const expectedSuccess = "App static surface inventory OK (30 metadata routes, 250 public files, 50246513 bytes).\n";
 const expectedCheckerBytes = 12_999;
-const expectedCheckerSha256 = "35B5A27302B1C8F0B054BCA02D8359C61D30D0373D3C0F5F01DBF7D555727CEB";
-const expectedLibraryBytes = 25170;
-const expectedLibrarySha256 = "5C924F24FDD94CC150EFDE318822D7F82AA58EFF73357D63FC82FAB8FAE0468B";
+const expectedCheckerSha256 = "039ABF3A4136A995F8C62122F488C7F5D1B8BE8676C103292BAC10DAA69D942A";
+const expectedLibraryBytes = 25_430;
+const expectedLibrarySha256 = "AE8BF5FC4337044AE83E0D3D7E445D3A68316B1215EFDCC454D361DAE3F9CA4D";
 const expectedAppRouterLibraryBytes = 59_510;
 const expectedAppRouterLibrarySha256 = "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008";
 const expectedProductionCheckerBytes = 195_185;
@@ -253,12 +253,12 @@ test("source base remains bound to the canonical release parent", () => {
 test("current source builds the complete source-only inventory", () => {
   const inventory = buildAppStaticSurfaceInventory({ rootDirectory: root });
   assert.deepEqual(inventory.summary, {
-    metadataRoutes: 29,
+    metadataRoutes: 30,
     indexedMetadataRoutes: 17,
-    nonindexedMetadataRoutes: 12,
+    nonindexedMetadataRoutes: 13,
     publicFiles: 250,
     publicBytes: 50_246_513,
-    sourceFiles: 44,
+    sourceFiles: 45,
   });
   assert.deepEqual(inventory.coverage, {
     appRouterPageMetadata: "matrix_complete_source_only",
@@ -271,8 +271,8 @@ test("current source builds the complete source-only inventory", () => {
 
 test("metadata rows cover the exact accepted page matrix without live claims", () => {
   const inventory = buildAppStaticSurfaceInventory({ rootDirectory: root });
-  assert.equal(inventory.metadataRoutes.length, 29);
-  assert.equal(inventory.metadataRoutes.filter((row) => row.terminalStatus === "in_progress").length, 28);
+  assert.equal(inventory.metadataRoutes.length, 30);
+  assert.equal(inventory.metadataRoutes.filter((row) => row.terminalStatus === "in_progress").length, 29);
   assert.deepEqual(
     inventory.metadataRoutes.filter((row) => row.terminalStatus === "excluded_internal").map((row) => row.path),
     ["/raffle-render-fixtures-internal/[scenario]"],

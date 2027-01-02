@@ -137,6 +137,14 @@ const METADATA_ROUTE_PROFILES = Object.freeze({
     previewPolicy: "explicit_image",
   }),
   "/events": SHARED_INDEXED_PROFILE,
+  "/forums": metadataProfile({
+    metadataSource: "apps/web/app/forums/page.tsx",
+    profile: "noindex_access",
+    canonicalPolicy: "exact_route",
+    robotsPolicy: "noindex_nofollow",
+    sitemapPolicy: "excluded",
+    previewPolicy: "not_asserted",
+  }),
   "/forums/connect": metadataProfile({
     metadataSource: "apps/web/app/forums/connect/page.tsx",
     profile: "noindex_member",

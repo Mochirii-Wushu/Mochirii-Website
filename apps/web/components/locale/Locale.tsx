@@ -1,5 +1,6 @@
 "use client";
 
+import { hostedReview } from "@/lib/public-urls";
 import { useEffect, useSyncExternalStore } from "react";
 
 const languages = {
@@ -24,6 +25,7 @@ function match(tag: string | null): Locale | undefined {
 }
 
 function canLocalizeUrl(path: string) {
+  if (hostedReview && (path === "/social" || path === "/forums")) return true;
   return !/^\/(auth|api|oauth|forums|social|spinner)(\/|$)/.test(path);
 }
 

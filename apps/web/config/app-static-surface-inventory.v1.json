@@ -10,12 +10,12 @@
     "phase4Exit": "not_claimed"
   },
   "summary": {
-    "metadataRoutes": 29,
+    "metadataRoutes": 30,
     "indexedMetadataRoutes": 17,
-    "nonindexedMetadataRoutes": 12,
+    "nonindexedMetadataRoutes": 13,
     "publicFiles": 250,
     "publicBytes": 50246513,
-    "sourceFiles": 44
+    "sourceFiles": 45
   },
   "sourceCatalog": [
     {
@@ -49,6 +49,11 @@
       "sha256": "826AECCC3C88B706D614D565A49149590F13B1674F8A5AE7148F7FDAE3F58650"
     },
     {
+      "path": "apps/web/app/forums/page.tsx",
+      "bytes": 957,
+      "sha256": "0252FC0254A1E59092CD5A9A792D3E4D5067BC6127735D8BB2B5D471C73B2D33"
+    },
+    {
       "path": "apps/web/app/gallery-submit/page.tsx",
       "bytes": 2200,
       "sha256": "61239B6431CFABB0C8CC6E53F4490BB5FD4D58A5DA9203EF11002D2CC3F290F6"
@@ -65,8 +70,8 @@
     },
     {
       "path": "apps/web/app/games/mochi-pets/page.tsx",
-      "bytes": 908,
-      "sha256": "E485125CDE3CC89F8894703F9A878656820E0BD9AE800213B15324D3EA9DE316"
+      "bytes": 968,
+      "sha256": "7D2585E9B5DEBC38121C0F03B26A674E22CD443E351BC6B7BD3D374E25A9F1FE"
     },
     {
       "path": "apps/web/app/join/page.tsx",
@@ -145,8 +150,8 @@
     },
     {
       "path": "apps/web/app/social/page.tsx",
-      "bytes": 1234,
-      "sha256": "517B0EAFD9295893A61AD103FCB3E46263D015EB376D613C026C444641406C82"
+      "bytes": 1858,
+      "sha256": "13E11FD7167D896318535E0C799214A5B7ED6CCCE04D47FCDF8E3B94D9B4E1ED"
     },
     {
       "path": "apps/web/app/spinner/[...not-found]/page.tsx",
@@ -190,13 +195,13 @@
     },
     {
       "path": "apps/web/config/app-route-evidence.v1.json",
-      "bytes": 69977,
-      "sha256": "850167A3DD984B69BF25C628637B42E142F0951E4919AEEBB8C0F8B181D39234"
+      "bytes": 71490,
+      "sha256": "66C62EB0F0DF04A636D9F087AD035508465DC2A4E5A5F05FB085586D0743277F"
     },
     {
       "path": "apps/web/config/app-route-matrix.v1.json",
-      "bytes": 9643,
-      "sha256": "88CF7BD796BB1D7C93562B043AF84245F2512EBA0A5D54839FA605F5DCE6D3C8"
+      "bytes": 9800,
+      "sha256": "D6159FB488204AEA2A7F7DE63ACD8F52109988D4230A2EB0DA1C00F28F66782D"
     },
     {
       "path": "package.json",
@@ -211,7 +216,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 12999,
-      "sha256": "35B5A27302B1C8F0B054BCA02D8359C61D30D0373D3C0F5F01DBF7D555727CEB"
+      "sha256": "039ABF3A4136A995F8C62122F488C7F5D1B8BE8676C103292BAC10DAA69D942A"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -230,13 +235,13 @@
     },
     {
       "path": "scripts/lib/app-static-surface-inventory.mjs",
-      "bytes": 25170,
-      "sha256": "5C924F24FDD94CC150EFDE318822D7F82AA58EFF73357D63FC82FAB8FAE0468B"
+      "bytes": 25430,
+      "sha256": "AE8BF5FC4337044AE83E0D3D7E445D3A68316B1215EFDCC454D361DAE3F9CA4D"
     },
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
-      "bytes": 133282,
-      "sha256": "E1DB94B132478D710B47643109F67E0C00BFCE78E1414E3FFC73F811960028D3"
+      "bytes": 133283,
+      "sha256": "DCA79E0611524BA8E4D17E1CDC3B53D1BCEFDCB76BA206012DE720EA650B1E2D"
     }
   ],
   "metadataRoutes": [
@@ -316,6 +321,19 @@
       "robotsPolicy": "default_index_follow",
       "sitemapPolicy": "included",
       "previewPolicy": "shared_public_image",
+      "terminalStatus": "in_progress"
+    },
+    {
+      "path": "/forums",
+      "source": "apps/web/app/forums/page.tsx",
+      "surface": "public",
+      "productionSmoke": false,
+      "metadataSource": "apps/web/app/forums/page.tsx",
+      "profile": "noindex_access",
+      "canonicalPolicy": "exact_route",
+      "robotsPolicy": "noindex_nofollow",
+      "sitemapPolicy": "excluded",
+      "previewPolicy": "not_asserted",
       "terminalStatus": "in_progress"
     },
     {

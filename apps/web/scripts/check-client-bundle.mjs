@@ -18,6 +18,7 @@ const publicRoutes = [
   "/",
   "/announcements",
   "/events",
+  "/forums",
   "/gallery",
   "/games/mochi-pets",
   "/join",

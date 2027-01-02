@@ -20,6 +20,7 @@ const spinnerViewerNavLink = read("apps/web/components/site-header/spinner-viewe
 const homePage = read("apps/web/app/page.tsx");
 const publicUrlsAdapter = read("apps/web/lib/public-urls.ts");
 const publicUrlsScriptAdapter = read("scripts/lib/public-urls.mjs");
+const forumsPage = read("apps/web/app/forums/page.tsx");
 const navSource = read("apps/web/lib/site-navigation.ts");
 const footer = read("apps/web/components/SiteFooter.tsx");
 const ranksPage = read("apps/web/components/public-pages/route-pages/RanksPage.tsx");
@@ -88,8 +89,19 @@ assertCount("Website Forums URL adapter", publicUrlsAdapter, "export const FORUM
 assertCount("Website Forums URL export", publicUrlsAdapter, "export const FORUMS_HOST", 1);
 assertCount("script Forums URL adapter", publicUrlsScriptAdapter, "export const FORUMS_HOST = publicUrls.forumsHost;", 1);
 assertCount("script Forums URL export", publicUrlsScriptAdapter, "export const FORUMS_HOST", 1);
-assertIncludes("site navigation dropdown Social", navGroups, `href: SOCIAL_HOST, label: "Social", nav: "social-host", external: true`);
-assertIncludes("site navigation dropdown Forums", navGroups, `href: FORUMS_HOST, label: "Forums", nav: "forums-host", external: true`);
+assertIncludes("site navigation dropdown Social", navGroups, `href: SOCIAL_LINK, label: "Social", nav: "social-host", external: !hostedReview`);
+assertIncludes("site navigation dropdown Forums", navGroups, `href: FORUMS_LINK, label: "Forums", nav: "forums-host", external: !hostedReview`);
+assertIncludes("review mode", publicUrlsAdapter, 'export const hostedReview = process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1";');
+assertIncludes("Social destination", publicUrlsAdapter, 'export const SOCIAL_LINK = hostedReview ? "/social" : SOCIAL_HOST;');
+assertIncludes("Forums destination", publicUrlsAdapter, 'export const FORUMS_LINK = hostedReview ? "/forums" : FORUMS_HOST;');
+assertIncludes("Forums landing is review-only", forumsPage, 'if (!hostedReview) notFound();');
+assertIncludes("Social landing is review-only", socialPage, 'if (hostedReview) {');
+for (const [name, source] of [["Social", socialPage], ["Forums", forumsPage]]) {
+  assertIncludes(name + " review page", source, '<ComingSoon title="Mōchirīī ' + name + '"');
+  assertIncludes(name + " review navigation", headerNavigation, 'if (path === "/' + name.toLowerCase() + '") return "' + name.toLowerCase() + '-host";');
+}
+assertIncludes("OAuth display link", read("apps/web/components/member-workflow/OAuthConsentPanel.tsx"), "href={SOCIAL_LINK}");
+assertIncludes("Forums display link", read("apps/web/components/member-workflow/ForumsConnectPanel.tsx"), "href={FORUMS_LINK}");
 assertIncludes("site navigation dropdown Mochi Pets", navGroups, `href: "/games/mochi-pets", label: "Mochi Pets", nav: "games/mochi-pets"`);
 assertIncludes("SiteHeader group auth filtering", header, ".filter((item) => !navItemHidden(item, authState))");
 assertIncludes("SiteHeader deferred auth import", headerAuthState, 'import("./header-auth-runtime")');
@@ -143,8 +155,8 @@ for (const surface of [navSource, header, footer, homePage, shop]) {
   }
 }
 assertNotIncludes("SiteHeader public nav", publicUtilityLinks, `href: "/social", label: "Social"`);
-assertNotIncludes("SiteHeader public utility Social", publicUtilityLinks, `href: SOCIAL_HOST, label: "Social"`);
-assertNotIncludes("SiteHeader public utility Forums", publicUtilityLinks, `href: FORUMS_HOST, label: "Forums"`);
+assertNotIncludes("SiteHeader public utility Social", publicUtilityLinks, `href: SOCIAL_LINK, label: "Social"`);
+assertNotIncludes("SiteHeader public utility Forums", publicUtilityLinks, `href: FORUMS_LINK, label: "Forums"`);
 assertNotIncludes("SiteHeader account Members", accountWorkflowLinks, `href: "/members"`);
 assertNotIncludes("SiteHeader account Social Status", accountWorkflowLinks, `href: "/social", label: "Social Status"`);
 assertNotIncludes("SiteHeader account Mochi Pets", accountWorkflowLinks, `href: "/games/mochi-pets"`);
@@ -256,7 +268,7 @@ assertNotIncludes("SocialHubPanel", socialPanel, "target=\"_blank\"");
 assertNotIncludes("SocialHubPanel", socialPanel, "href={text(account?.profile_url)}");
 assertNotIncludes("SocialHubPanel stale status query", socialPanel, "listMySocialAccounts");
 assertIncludes("AccountPanel public URL config", accountPanel, `"@/lib/public-urls"`);
-assertIncludes("AccountPanel", accountPanel, `href={SOCIAL_HOST}`);
+assertIncludes("AccountPanel", accountPanel, `href={SOCIAL_LINK}`);
 assertNotIncludes("AccountPanel stale Social Status link", accountPanel, `href="/social">Social Status`);
 assertNotIncludes("AccountPanel stale copy", accountPanel, "SSO compatibility gate passes");
 assertNotIncludes("AccountPanel retired members link", accountPanel, `href={\`/members/`);
@@ -355,15 +367,15 @@ function extractItems(source) {
       label: match[3],
       nav: rest.match(/nav:\s*"([^"]+)"/)?.[1] || match[3].toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       auth: rest.match(/auth:\s*"([^"]+)"/)?.[1] || "",
-      external: /external:\s*true/.test(rest),
+      external: /external:\s*(?:true|!hostedReview)\b/.test(rest),
     });
   }
   return items;
 }
 
 function resolveConfiguredHref(name) {
-  if (name === "SOCIAL_HOST") return SOCIAL_HOST;
-  if (name === "FORUMS_HOST") return FORUMS_HOST;
+  if (name === "SOCIAL_LINK") return SOCIAL_HOST;
+  if (name === "FORUMS_LINK") return FORUMS_HOST;
   return name;
 }
 
