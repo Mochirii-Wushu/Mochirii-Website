@@ -267,7 +267,8 @@
 .guild-language:focus-within{outline:3px solid currentColor;outline-offset:1px;}
 .guild-language:hover{background:rgba(255,244,227,.08);}
 .mobile-sheet .guild-language{justify-content:space-between;flex-wrap:wrap;padding:.4rem;}
-.mobile-sheet .guild-language select{font:inherit;min-height:44px;max-width:100%;color:var(--cream);background:#15382d;border:1px solid #c59a68;border-radius:8px;padding:.4em;}
+/* Avoid measuring all 13 scripts to size the drawer on its first open. */
+.mobile-sheet .guild-language select{font:inherit;min-height:44px;inline-size:14em;min-width:0;max-width:100%;color:var(--cream);background:#15382d;border:1px solid #c59a68;border-radius:8px;padding:.4em;}
 .guild-language-note{padding-block:.45rem;font:500 .9rem/1.5 system-ui,sans-serif;color:var(--cream);background:#15382d;overflow-wrap:anywhere;}
 html:not(:lang(en)) :is(.display-title,.section-title){text-wrap:balance;overflow-wrap:anywhere;}
 html:not(:lang(en)) :is(.nav-link,.nav-item,.mobile-link,.nav-trigger,.guild-trail a,.guild-trail button){white-space:normal;overflow-wrap:anywhere;min-width:0;}
