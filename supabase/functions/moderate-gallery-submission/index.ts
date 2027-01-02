@@ -91,7 +91,7 @@ async function handleRequest(req: Request): Promise<Response> {
   const expectedStatus = action === "thumbnail" ? "approved" : "pending";
   const { data: currentSubmission, error: lookupError } = await access.adminClient
     .from("gallery_submissions")
-    .select("id,user_id,storage_bucket,storage_path,thumbnail_revision_id,thumbnail_storage_path,title,caption,mime_type,instagram_opt_in,content_sha256,display_webp_path,size_bytes")
+    .select("id,user_id,status,submission_source,storage_bucket,storage_path,thumbnail_revision_id,thumbnail_storage_path,title,caption,mime_type,instagram_opt_in,content_sha256,display_webp_path,size_bytes")
     .eq("id", submissionId)
     .eq("status", expectedStatus)
     .maybeSingle();
@@ -126,6 +126,9 @@ async function handleRequest(req: Request): Promise<Response> {
   }
 
   const source = galleryReviewSource(currentSubmission);
+  if (action === "approved" && currentSubmission.user_id === access.userId) {
+    return jsonResponse({ ok: false, message: "Another moderator must review your submission." }, 403);
+  }
   if (source === "invalid" && action !== "rejected") {
     return jsonResponse({ ok: false, message: "The image source could not be verified." }, 409);
   }

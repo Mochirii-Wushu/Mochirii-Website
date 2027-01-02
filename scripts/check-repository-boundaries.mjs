@@ -36,6 +36,7 @@ const reviewedDatabaseTestPaths = new Set([
   "supabase/tests/member_social_links_test.sql",
   "supabase/tests/gallery_platform_consent_test.sql",
   "supabase/tests/gallery_processed_media_test.sql",
+  "supabase/tests/gallery_direct_media_test.sql",
   "supabase/tests/discord_gallery_v1_admission_test.sql",
   "supabase/tests/mochi_cakes_member_wallet_test.sql",
   "supabase/tests/mochi_member_profile_test.sql",

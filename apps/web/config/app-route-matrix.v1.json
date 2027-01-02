@@ -41,6 +41,16 @@
       ]
     },
     {
+      "path": "/api/gallery/prepare",
+      "kind": "handler",
+      "source": "app/api/gallery/prepare/route.ts",
+      "surface": "member",
+      "productionSmoke": false,
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "path": "/api/oauth/decision",
       "kind": "handler",
       "source": "app/api/oauth/decision/route.ts",

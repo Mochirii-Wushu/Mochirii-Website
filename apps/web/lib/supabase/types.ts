@@ -264,6 +264,7 @@ export type GalleryReviewSubmission = {
   tiktokOptIn?: boolean;
   galleryCreditAlias?: string | null;
   preparedPair?: boolean;
+  canPrepare?: boolean;
   mediaReady?: boolean;
   duplicateCount?: number;
   socialJobs?: Array<{ platform: string; status: string; updatedAt?: string | null }>;

@@ -7,9 +7,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const INVENTORY_COMMIT = "781f680e03abc9535784d50b64f62dc7156e714b";
 const CHECKER_FAILURE = "app route evidence checker failed closed [CHECKER_FAILURE]";
-const EXPECTED_ROUTE_COUNT = 40;
+const EXPECTED_ROUTE_COUNT = 41;
 const EXPECTED_INTERNAL_ROUTE = "/raffle-render-fixtures-internal/[scenario]";
-const EXPECTED_ROUTE_IDENTITY_SHA256 = "27903516A2A497088387F4FF50BE58A5C2173DE1887864DFC618B69284B7BC06";
+const EXPECTED_ROUTE_IDENTITY_SHA256 = "10BFA80DC9379B7092925629F8F1998B786732684E42A56B2CCB5F8DC3C6C470";
 const RESULT_KEYS = Object.freeze(["failures", "evidence", "routeMatrix"]);
 const EVIDENCE_KEYS = Object.freeze([
   "schemaVersion",
@@ -274,13 +274,13 @@ export function summarizeAppRouteEvidenceResult(result) {
     }
   }
   if (excludedInternal !== 1
-    || inProgress !== 39
+    || inProgress !== 40
     || createHash("sha256").update(JSON.stringify(identityProjection)).digest("hex").toUpperCase() !== EXPECTED_ROUTE_IDENTITY_SHA256) {
     return null;
   }
   return {
     routeCount: EXPECTED_ROUTE_COUNT,
-    statusText: "excluded_internal=1, in_progress=39",
+    statusText: "excluded_internal=1, in_progress=40",
   };
 }
 

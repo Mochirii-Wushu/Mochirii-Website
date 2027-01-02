@@ -13,6 +13,7 @@ const functions = [
   "mochi-cakes",
   "review-member-verification",
   "list-gallery-review-queue",
+  "prepare-gallery-display",
   "spinner-live-session",
   "moderate-gallery-submission",
   "delete-rejected-gallery-submission",

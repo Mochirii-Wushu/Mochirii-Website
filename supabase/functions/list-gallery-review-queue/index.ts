@@ -309,7 +309,7 @@ async function handleRequest(req: Request): Promise<Response> {
     let signedPreviewUrl: string | null = null;
     let previewError: string | null = null;
 
-    if (submission.content_sha256 && !storagePath) {
+    if (galleryReviewSource(submission) === "prepared" && !storagePath) {
       previewError = "preparing";
     } else if (bucket !== MEMBER_GALLERY_BUCKET || !storagePath) {
       console.warn("list-gallery-review-queue skipped invalid storage reference", {
@@ -363,6 +363,9 @@ async function handleRequest(req: Request): Promise<Response> {
       tiktokOptIn: submission.tiktok_opt_in === true,
       galleryCreditAlias: safeString(submission.gallery_credit_alias, 32),
       preparedPair: galleryReviewSource(submission) === "prepared",
+      canPrepare: requestedStatus === "pending" && submission.submission_source === "website" &&
+        !submission.display_webp_path && galleryReviewSource(submission) === "prepared" &&
+        !String(submission.storage_path).split("/")[1]?.startsWith("tus-"),
       mediaReady,
       duplicateCount: social[submissionId || ""]?.duplicateCount ?? 0,
       socialJobs: social[submissionId || ""]?.socialJobs ?? [],

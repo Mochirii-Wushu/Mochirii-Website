@@ -303,6 +303,7 @@ export function QueueSummary({ queue, social }: { queue: GalleryReviewQueue | nu
 
 export function SubmissionCard({
   item,
+  onPrepare,
   activeStatus,
   busy,
   reason,
@@ -316,6 +317,7 @@ export function SubmissionCard({
 }: {
   item: GalleryReviewSubmission;
   activeStatus: ModerationStatus;
+  onPrepare: () => void;
   busy: boolean;
   reason: string;
   cleanupArmed: boolean;
@@ -372,7 +374,9 @@ export function SubmissionCard({
             </div>
           ))}
         </dl>
-        {item.mediaReady === false ? <p className="review-decision">Display image is still being prepared.</p> : null}
+        {item.canPrepare ? (
+          <button type="button" className="hero-cta" disabled={busy} onClick={onPrepare}>Prepare display image</button>
+        ) : item.mediaReady === false ? <p className="review-decision">Display image is still being prepared.</p> : null}
         {item.duplicateCount ? <p className="review-decision">{item.duplicateCount} other submissions match these exact bytes. Check their history and rights.</p> : null}
         <PlatformReview item={item} busy={busy} onDefer={onDefer} />
         <section className="review-history" aria-label="Moderation history">

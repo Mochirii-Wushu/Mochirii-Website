@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-export const EXPECTED_FUNCTION_COUNT = 36;
+export const EXPECTED_FUNCTION_COUNT = 37;
 export const EXPECTED_VERIFY_JWT_TRUE = 21;
-export const EXPECTED_VERIFY_JWT_FALSE = 15;
+export const EXPECTED_VERIFY_JWT_FALSE = 16;
 
 const ownedRootFiles = new Set([
   "deno.lock",

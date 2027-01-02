@@ -35,6 +35,7 @@ const files = {
   spotlightPollPublicWinner: "supabase/functions/get-current-spotlight-winner/index.ts",
   pixelfedSocialSync: "supabase/functions/sync-pixelfed-social-account/index.ts",
   twitchStatus: "supabase/functions/twitch-live-status/index.ts",
+  prepareDisplay: "supabase/functions/prepare-gallery-display/index.ts",
   report: "reports/free-security-hardening-2026-06-08.md",
   cspReport: "reports/csp-enforcement-verification-2026-06-08.md",
   deployment: "docs/operations/deployment.md",
@@ -212,6 +213,7 @@ if (nextConfig.includes("'unsafe-eval'")) {
 
 const verifyJwtFalseFunctions = extractVerifyJwtFalseFunctions(supabaseConfig);
 const expectedUnauthenticatedFunctions = [
+  "prepare-gallery-display",
   "list-approved-gallery-submissions",
   "list-visible-profile-cards",
   "submit-discord-gallery-image",
@@ -287,6 +289,13 @@ for (const name of verifyJwtFalseFunctions) {
 }
 
 const unauthenticatedFunctionGuardSpecs = {
+  "prepare-gallery-display": {
+    source: read(files.prepareDisplay),
+    kind: "member JWT and owner or moderator, single-use private image lease",
+    snippets: ["admin.auth.getUser(token)", "requireModeratorAccess(req)", "gallery_direct_claim",
+      "gallery_direct_source", "gallery_direct_seal", "gallery_direct_release", "GALLERY_DIRECT_ENABLED",
+      'req.headers.get("x-gallery-lease")', 'redirect: "error"'],
+  },
   "twitch-live-status": {
     source: twitchStatus,
     kind: "feature-specific shared-secret read-only stream status",

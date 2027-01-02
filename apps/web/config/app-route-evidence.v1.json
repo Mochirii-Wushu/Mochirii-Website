@@ -10,10 +10,10 @@
   },
   "routeMatrix": {
     "path": "apps/web/config/app-route-matrix.v1.json",
-    "bytes": 9800,
-    "sha256": "D6159FB488204AEA2A7F7DE63ACD8F52109988D4230A2EB0DA1C00F28F66782D",
+    "bytes": 10029,
+    "sha256": "90797DA472EFB8A37F87E8569885242CD9D9B55A3B8BE7647D2CC88ED5A9C17A",
     "sourceCommit": "781f680e03abc9535784d50b64f62dc7156e714b",
-    "routeCount": 40,
+    "routeCount": 41,
     "redirectCount": 20
   },
   "stateClasses": [
@@ -41,7 +41,7 @@
       "path": "scripts/check-app-route-evidence.mjs",
       "scope": "actual CLI execution and categorical exit contract",
       "bytes": 15211,
-      "sha256": "7D71D0B9F7F799272BAEF663F9AA5DF44DA09569AE1B67A48989D9ACB32849F3",
+      "sha256": "66DC87253C9410BA7A5C49663509F1B790FFBE70D5CECECDCDFD6F086461F10E",
       "status": "verified_source"
     },
     {
@@ -49,7 +49,7 @@
       "path": "scripts/lib/app-route-evidence.test.mjs",
       "scope": "actual CLI and hostile route-evidence controls",
       "bytes": 46265,
-      "sha256": "B99CF64F845981A56169BB84C022C8380EB305B100ADA71E21BEF4E34CC99FF2",
+      "sha256": "3C549EC9D43B3A559EFF662FAE16B5D2DE1B5DACE449E53CB6783030B6EC9BF9",
       "status": "verified_source"
     },
     {
@@ -152,8 +152,8 @@
       "id": "security-hardening",
       "path": "scripts/check-security-hardening.mjs",
       "scope": "source-only security and privacy hardening contract",
-      "bytes": 24281,
-      "sha256": "C034F33D3510934CDB5F61A9CB97E4403E528C23A0A59535A806B7F09644CF08",
+      "bytes": 24809,
+      "sha256": "61118479B6C4AFD99A8288E20E616D40B6E3B684E340666EFA386DAE9A7E092B",
       "status": "verified_source"
     },
     {
@@ -449,6 +449,47 @@
       ],
       "canonicalUrl": null,
       "routeTemplateUrl": "https://mochirii.com/api/forums/discourse-connect",
+      "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
+      "audience": "matrix-declared signed-in members",
+      "authorizationClass": "matrix_declared_member_authorization_not_yet_evidenced",
+      "upstreamData": [
+        "HTTP request validation not yet evidenced",
+        "route authorization dataflow not yet evidenced",
+        "checked-in route source and server dependencies not yet inventoried"
+      ],
+      "downstreamContracts": [
+        "Next.js route-handler HTTP response"
+      ],
+      "assessments": {
+        "protectedCopy": "not-applicable",
+        "desktopMobileBehavior": "not-applicable",
+        "accessibility": "not-applicable",
+        "consoleNetwork": "runtime-not-run",
+        "metadataSecurityHeaders": "security-source-pending",
+        "cachePrivacy": "cache-privacy-source-pending",
+        "performance": "runtime-not-run",
+        "previewVisualEvidence": "not-applicable",
+        "automatedTests": "inventory-automated-source",
+        "manualTests": "manual-not-run"
+      },
+      "stateProfile": "phase4-not-run",
+      "terminalStatus": "in_progress",
+      "remaining": [
+        "automated, preview, and manual route evidence remains incomplete",
+        "Phase 4 state coverage remains incomplete"
+      ]
+    },
+    {
+      "path": "/api/gallery/prepare",
+      "kind": "handler",
+      "source": "app/api/gallery/prepare/route.ts",
+      "surface": "member",
+      "productionSmoke": false,
+      "methods": [
+        "POST"
+      ],
+      "canonicalUrl": null,
+      "routeTemplateUrl": "https://mochirii.com/api/gallery/prepare",
       "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
       "audience": "matrix-declared signed-in members",
       "authorizationClass": "matrix_declared_member_authorization_not_yet_evidenced",

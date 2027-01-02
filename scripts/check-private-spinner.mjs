@@ -459,9 +459,9 @@ const configuredFunctions = Array.from(
   source.supabaseConfig.matchAll(/^\[functions\.([^\]]+)\]$/gmu),
   (match) => match[1],
 );
-if (configuredFunctions.length !== 36) {
+if (configuredFunctions.length !== 37) {
   failures.push(
-    `spinner release inventory: expected 36 configured functions, found ${configuredFunctions.length}.`,
+    `spinner release inventory: expected 37 configured functions, found ${configuredFunctions.length}.`,
   );
 }
 for (const functionName of ["spinner-live-session", "reaper-spinner-dispatch"]) {
@@ -478,8 +478,8 @@ for (const functionName of configuredFunctions) {
 }
 
 for (const snippet of [
-  "all 36 Edge Functions declared in `supabase/config.toml`",
-  "migration and all 36 function deployments",
+  "all 37 Edge Functions declared in `supabase/config.toml`",
+  "migration and all 37 function deployments",
   "The Preview database is data-less by design",
   "select count(*)::integer as total_rows",
   '"claimed": 0',
@@ -489,7 +489,7 @@ for (const snippet of [
   "reaper_spinner_dispatch_secret",
   "REAPER_SPINNER_DISPATCH_SECRET",
   "The migration is forward-only.",
-  "A protected revert or forward-fix merge invokes the same 36-function production integration",
+  "A protected revert or forward-fix merge invokes the same 37-function production integration",
   "Do not retry blindly.",
   "operator_reconciled_start",
   "and phase = 'start_pending'",
@@ -497,7 +497,7 @@ for (const snippet of [
 ]) includes("spinner operations runbook", source.runbook, snippet);
 
 for (const snippet of [
-  "redeploys all 36 functions declared in",
+  "redeploys all 37 functions declared in",
   "zero claimed, completed,",
   "Never retry blindly",
   "forward-fix migration",

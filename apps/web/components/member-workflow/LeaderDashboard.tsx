@@ -8,6 +8,7 @@ import {
   isCurrentAuthLoadGeneration,
 } from "@/lib/auth-load-generation";
 import { measureAuthenticatedRouteTask } from "@/lib/observability/authenticated-route-timing";
+import { prepareGalleryDisplay } from "@/lib/supabase/gallery-submissions";
 import {
   clearPrivateSpinnerSession,
   openPrivateSpinnerSession,
@@ -376,6 +377,24 @@ export function LeaderDashboard({ cakes = false }: { cakes?: boolean } = {}) {
     await loadQueue({ status: activeStatus, page: queuePage, thumbnailState: queueThumbnailState, successMessage: "Sharing deferred.", loadGeneration });
   }
 
+  async function prepareDisplay(item: GalleryReviewSubmission) {
+    if (busy || activeStatus !== "pending" || !item.id || !item.canPrepare) return;
+    const loadGeneration = leaderLoadGenerationRef.current;
+    setBusy(true);
+    setReviewError("");
+    setReviewStatus("Preparing the display image.");
+    const result = await prepareGalleryDisplay(item.id);
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
+    if (!result.ok) {
+      setReviewStatus("");
+      setReviewError("This image is still private. Refresh the queue before trying again.");
+      setBusy(false);
+      return;
+    }
+    await loadQueue({ status: activeStatus, page: queuePage, thumbnailState: queueThumbnailState, loadGeneration,
+      successMessage: "Image prepared. Review it before approval." });
+  }
+
   async function moderate(item: GalleryReviewSubmission, action: "approved" | "rejected" | "thumbnail") {
     if (busy || activeStatus !== (action === "thumbnail" ? "approved" : "pending") || item.status !== activeStatus) return;
     const loadGeneration = leaderLoadGenerationRef.current;
@@ -691,6 +710,7 @@ export function LeaderDashboard({ cakes = false }: { cakes?: boolean } = {}) {
                 key={id}
                 onReasonChange={(value) => setReasons((current) => ({ ...current, [id]: value.slice(0, 500) }))}
                 onModerate={(submission, action) => runAction("gallery", () => moderate(submission, action))}
+                onPrepare={() => runAction("gallery", () => prepareDisplay(item))}
                 onDefer={diagnosticsAvailable ? (platform, reason) => runAction("gallery", () => defer(item, platform, reason)) : undefined}
                 onArmCleanup={armRejectedCleanup}
                 onCancelCleanup={cancelRejectedCleanup}

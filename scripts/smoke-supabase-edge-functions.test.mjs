@@ -7,6 +7,7 @@ import { checkSupabaseEdgeFunctions } from "./smoke-supabase-edge-functions.mjs"
 const config = { url: "https://supabase-smoke.example.test", publishableKey: "sb_publishable_synthetic_test_only" };
 const origin = "https://mochirii.com";
 const protectedNames = new Set([
+  "prepare-gallery-display",
   "verify-discord-member", "verify-member-access", "mochi-cakes", "review-member-verification", "list-gallery-review-queue",
   "spinner-live-session", "moderate-gallery-submission", "delete-rejected-gallery-submission",
   "list-instagram-publish-queue", "publish-instagram-gallery-submission", "mark-instagram-gallery-submission-shared",
@@ -123,10 +124,12 @@ async function rejectsMutation(t, select, mutate) {
   assert.ok(altered > 0, "Mutation must reach its intended request");
 }
 
-test("complete smoke flow uses synthetic auth fixtures and preserves all 121 requests plus three unauthenticated Twitch probes", async (t) => {
+test("complete smoke preserves the 124 probes and denies unauthorised Gallery preparation", async (t) => {
   const mock = installMock(t);
   await checkSupabaseEdgeFunctions(config);
-  assert.equal(mock.calls.length, 124);
+  const display = mock.calls.filter((call) => call.name === "prepare-gallery-display");
+  assert.equal(mock.calls.length - display.length, 124);
+  assert.equal(display.length, 4);
   assert.equal(mock.calls.filter((c) => c.name === "twitch-live-status").length, 3);
   assert.equal(mock.profileAuthChecks(), 3);
   assert.deepEqual(mock.calls.filter((c) => c.name === "get-member-profile" && c.method === "POST").map((c) => JSON.parse(c.body)), Array(3).fill({ slug: "mochirii-smoke-probe" }));

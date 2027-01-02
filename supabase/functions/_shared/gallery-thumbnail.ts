@@ -189,7 +189,15 @@ export function galleryReviewSource(row: JsonRecord): "legacy" | "prepared" | "i
   const path = String(row.storage_path ?? "");
   if (!path) return "invalid";
   const folder = path.split("/")[1];
-  if (!folder?.startsWith("tus-")) return "legacy";
+  if (!folder?.startsWith("tus-")) {
+    // An ordinary pending website submission must go through the trusted
+    // processor too. Never fall back to signing the original while it waits.
+    if (row.submission_source !== "website" || (row.status !== "pending" && !row.display_webp_path)) return "legacy";
+    if (row.display_webp_path && (!/^[0-9a-f]{64}$/.test(String(row.content_sha256 ?? "")) ||
+      !String(row.display_webp_path).startsWith("_approved/images/" + row.id + "/") ||
+      !/^_approved\/images\/[a-f0-9-]{36}\/[a-f0-9]{64}\.webp$/.test(String(row.display_webp_path)))) return "invalid";
+    return "prepared";
+  }
   const mime = String(row.mime_type ?? "");
   return folder === "tus-v1" && /^image\/(jpeg|png|webp)$/.test(mime)
     && path === row.user_id + "/tus-v1/" + row.id + "." + mime.slice(6)

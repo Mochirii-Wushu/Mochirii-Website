@@ -239,6 +239,13 @@ Deno.test("social previews require approval and platform consent and only sign a
     display_webp_path: "_approved/images/" + id + "/" + digest + ".webp",
   };
   assert(gallerySharePreviewPath(legacy) === legacy.storage_path, "approved legacy image");
+  const direct = { ...legacy, submission_source: "website", status: "pending" };
+  assert(galleryReviewSource(direct) === "prepared", "pending original must never be signed");
+  assert(galleryReviewSource({ ...direct, content_sha256: digest }) === "prepared", "hash is not display approval");
+  assert(galleryReviewSource({ ...direct, display_webp_path: legacy.storage_path }) === "invalid", "wrong derivative");
+  const ready = { ...direct, status: "approved", content_sha256: digest, display_webp_path: prepared.display_webp_path };
+  assert(gallerySharePreviewPath(ready) === prepared.display_webp_path, "direct share only uses display image");
+  assert(gallerySharePreviewPath({ ...ready, instagram_opt_in: false }) === null, "no inherited social consent");
   assert(gallerySharePreviewPath(prepared) === prepared.display_webp_path, "display derivative only");
   for (const row of [legacy, prepared]) {
     for (const invalid of [

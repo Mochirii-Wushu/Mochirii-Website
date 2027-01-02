@@ -35,6 +35,14 @@ verify_jwt = true
 import_map = "./functions/list-gallery-review-queue/deno.json"
 entrypoint = "./functions/list-gallery-review-queue/index.ts"
 
+# getUser validates member JWTs. The decoder instead exchanges a one-use
+# server-issued lease, never an end-user bearer or a service credential.
+[functions.prepare-gallery-display]
+enabled = true
+verify_jwt = false
+import_map = "./functions/prepare-gallery-display/deno.json"
+entrypoint = "./functions/prepare-gallery-display/index.ts"
+
 [functions.spinner-live-session]
 enabled = true
 verify_jwt = true

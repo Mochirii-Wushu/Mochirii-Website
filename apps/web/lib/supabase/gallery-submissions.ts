@@ -1,6 +1,6 @@
 import { SITE_ORIGIN } from "@/lib/public-urls";
 import { galleryChoices, galleryPlatforms, inspectGalleryFile, type GalleryPlatform } from "./gallery-consent";
-import { requireBrowserSupabaseClient } from "./client";
+import { invokeEdgeFunction, requireBrowserSupabaseClient } from "./client";
 import {
   ACCEPTED_IMAGE_TYPES,
   INSTAGRAM_WEBSITE_OPT_IN_COPY_VERSION,
@@ -56,6 +56,11 @@ export function stagedGalleryUpload() {
   return process.env.NEXT_PUBLIC_GALLERY_STAGE === "true"
     && typeof window !== "undefined" && localGalleryProject(SUPABASE_URL)
     && window.location.hostname === new URL(SUPABASE_URL).hostname;
+}
+
+export async function prepareGalleryDisplay(id: string) {
+  if (!isolatedFromLiveStorage()) return failedResult("Preparation is unavailable in this preview.");
+  return invokeEdgeFunction<{ ready: boolean }>("prepare-gallery-display", { submission_id: id });
 }
 
 export async function uploadMemberGalleryImage(
@@ -117,7 +122,7 @@ export async function uploadMemberGalleryImage(
     });
     if (uploadError) return failedResult("The image could not be uploaded. Check your connection and try again.");
 
-    const { error, status } = await client.from("gallery_submissions").insert({
+    const { data, error, status } = await client.from("gallery_submissions").insert({
       user_id: owner,
       storage_bucket: MEMBER_GALLERY_BUCKET,
       storage_path: storagePath,
@@ -125,7 +130,7 @@ export async function uploadMemberGalleryImage(
       mime_type: file.type,
       size_bytes: file.size,
       ...details,
-    });
+    }).select("id").single();
     if (error) {
       // A transport failure can hide a committed insert. Never remove a source
       // that might now belong to a submission or retry a submission implicitly.
@@ -136,6 +141,9 @@ export async function uploadMemberGalleryImage(
         ? "This image is already awaiting review. Check My Submissions."
         : "The image could not be submitted. Check your membership and image details.");
     }
+    // A failed or interrupted preparation must not repeat a committed insert.
+    // A moderator can retry the same private row from the review queue.
+    if (data?.id) await prepareGalleryDisplay(data.id).catch(() => null);
     return okResult(null, "Image submitted for moderation.");
   } catch (error) {
     if (signal.aborted) return failedResult("Upload paused. Check My Submissions before resuming with the same image.");

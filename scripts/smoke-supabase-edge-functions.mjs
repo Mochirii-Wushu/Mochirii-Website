@@ -28,6 +28,11 @@ const protectedFunctions = [
     body: { checkOnly: true },
   },
   {
+    name: "prepare-gallery-display",
+    body: {},
+    deniedStatuses: [401, 403, 503],
+  },
+  {
     name: "spinner-live-session",
     body: {
       action: "spin",
