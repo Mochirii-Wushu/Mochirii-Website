@@ -19,6 +19,8 @@
   text-underline-offset:.22em;
   scroll-margin-block:6px;
 }
+/* Reverse tabbing must clear the sticky header, including its enlarged second row. */
+.site-footer a{scroll-margin-block-start:calc(6rem + var(--safe-area-top));}
 .site-header :is(a,button):focus-visible, .site-footer a:focus-visible{
   outline:3px solid var(--gold);
   outline-offset:2px;
@@ -222,16 +224,23 @@
 }
 @media (max-width:480px){
   .brand, .utils{gap:6px;}
-  .site-header .brand-sub, .cta .shell-icon{display:none;}
+  /* Preserve the full home link name in the compact header and drawer. */
+  .site-header .brand-sub{
+    position:absolute;
+    width:1px;
+    height:1px;
+    margin:-1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
+  .cta .shell-icon{display:none;}
   .cta{font-size:.875rem;}
 }
 @media (max-width:359px){
   .brand-mark{width:36px;}
   .brand-name{font-size:1.55rem;}
   .cta{padding-inline:6px;}
-}
-@media (max-height:400px) and (max-width:980px){
-  .site-header{position:relative;}
 }
 @media (forced-colors:active){
   .site-header :is(a,button):focus-visible, .site-footer a:focus-visible{outline-color:Highlight;}

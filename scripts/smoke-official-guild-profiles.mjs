@@ -184,6 +184,9 @@ async function inspectPage(context, browserName, viewport, navigationUrl) {
 
   assert(diagnostics.providerRequests.length === 0, providerRequestMessage(diagnostics.providerRequests));
   await verifyFooter(page);
+  if (browserName === "Chromium" && ["compact-short", "compact-phone-text-200", "desktop"].includes(viewport.label)) {
+    await verifyFooterFocus(page);
+  }
   await assertDocumentReflow(page, "page after header and footer interactions");
   await page.waitForTimeout(100);
   assertDiagnosticsClean(diagnostics, browserName, viewport);
@@ -326,6 +329,24 @@ async function verifyMobileMenu(page) {
   await waitForAttribute(menuButton, "aria-expanded", "false");
   await page.waitForFunction(() => document.activeElement?.id === "menu-btn");
   assert(await menuButton.evaluate((element) => element === document.activeElement), "mobile menu did not return focus to its trigger after Escape");
+}
+
+async function verifyFooterFocus(page) {
+  const links = page.locator(".site-footer a:visible");
+  const count = await links.count();
+  await links.first().focus();
+  for (let step = 1; step < 2 * count - 1; step += 1) {
+    const reverse = step >= count;
+    const index = reverse ? 2 * count - 2 - step : step;
+    await page.keyboard.press(reverse ? "Shift+Tab" : "Tab");
+    const visible = await links.nth(index).evaluate((link) => {
+      const box = link.getBoundingClientRect();
+      const header = document.querySelector(".site-header").getBoundingClientRect();
+      return document.activeElement === link && link.matches(":focus-visible")
+        && box.bottom > header.bottom && box.top < innerHeight;
+    });
+    assert(visible, "footer link " + index + " lost keyboard focus or was obscured");
+  }
 }
 
 async function verifyFooter(page) {
