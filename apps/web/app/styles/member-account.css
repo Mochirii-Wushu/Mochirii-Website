@@ -304,3 +304,7 @@
     flex:1 1 128px;
   }
 }
+
+.own-preview canvas:not([hidden]){display:block;margin-block:.75rem;max-width:100%;height:auto;border-radius:10px}
+.own-preview [role=status]{margin-inline:.6rem;overflow-wrap:anywhere}
+#profileForm nav a{padding-block:.65rem;text-decoration:underline;color:var(--gold)}

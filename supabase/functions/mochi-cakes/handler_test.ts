@@ -18,7 +18,7 @@ function request(payload: unknown, origin = "https://mochirii.com") {
 }
 
 function fakeAdmin(
-  { expired = false, invalid = false, inactive = false, mismatched = false } =
+  { expired = false, invalid = false, inactive = false, mismatched = false, stale = false } =
     {},
 ) {
   const calls: Record<string, unknown>[] = [];
@@ -30,6 +30,9 @@ function fakeAdmin(
   };
   const client = {
     auth: {
+      getClaims: () => ({
+        data: { claims: { sub: stale ? requestId : memberId, session_id: requestId } }, error: null,
+      }),
       getUser: () => ({
         data: { user: invalid ? null : { id: memberId } },
         error: invalid,
@@ -58,11 +61,11 @@ function fakeAdmin(
         calls.push(args);
         return { data: { status: "ok", cases: [] } };
       }
-      if (name === "mochi_profile_v1") {
+      if (name === "mochi_profile_v2") {
         calls.push(args);
         return { data: { status: "ok", profile: { alias: "Jade Traveller" } } };
       }
-      if (name !== "mochi_cakes_v1") throw new Error("Wrong RPC");
+      if (name !== "mochi_cakes_v2") throw new Error("Wrong RPC");
       calls.push(args);
       return {
         data: {
@@ -73,6 +76,7 @@ function fakeAdmin(
             equipped: {},
             publicDisplay: false,
             ledger: [],
+            progress: { gross: 0, state: "unavailable", pending: 0, held: 0 },
           },
         },
       };
@@ -128,6 +132,32 @@ Deno.test("private profiles require separate activation and server-derived actor
     calls[0].p_actor !== memberId || calls[0].p_operation !== "view") throw new Error("Invalid viewer");
 });
 
+Deno.test("profile search requires an exact handle, current session and explicit consent", async () => {
+  const { admin, calls } = fakeAdmin();
+  const find = { operation: "profile-find", handle: "jade-lotus" };
+  const save = { operation: "profile-save", revision: "a".repeat(64), alias: "River", bio: "", fields: [],
+    sharing: true, handle: find.handle };
+  for (const payload of [
+    { ...find, handle: "" }, { ...find, handle: "partial*" }, { ...find, handle: "a123456" },
+    { ...find, handle: "a--z" }, { ...find, handle: "a/../../b" }, { ...find, owner: memberId },
+    { ...find, link: requestId }, { ...save, sharing: false }, { ...save, fields: ["game_uid"] },
+    { ...save, p_session: requestId }, { ...save, gameUid: "123" },
+  ]) {
+    if ((await handleCakes(request(payload), admin, true)).status !== 400) throw new Error("Invalid handle request");
+  }
+  if ((await handleCakes(request(find), admin, false)).status !== 503 ||
+    (await handleCakes(request(find), fakeAdmin({ stale: true }).admin, true)).status !== 401 ||
+    (await handleCakes(request(find), fakeAdmin({ expired: true }).admin, true)).status !== 403 ||
+    calls.length) throw new Error("Unverified lookup");
+  for (const input of [save, find]) {
+    const response = await handleCakes(request(input), admin, true);
+    const sent = calls.at(-1);
+    if (response.status !== 200 || response.headers.get("cache-control") !== "private, no-store" ||
+      sent?.p_actor !== memberId || sent?.p_session !== requestId || sent?.p_handle !== find.handle ||
+      sent?.p_operation !== (input === save ? "save" : "view")) throw new Error("Incorrect handle projection");
+  }
+});
+
 Deno.test("authenticated member identity is the only source of ownership", async () => {
   const { admin, calls } = fakeAdmin();
   const response = await handleCakes(
@@ -139,6 +169,21 @@ Deno.test("authenticated member identity is the only source of ownership", async
     calls[0].p_user_id !== memberId ||
     response.headers.get("cache-control") !== "private, no-store"
   ) throw new Error("Member request failed");
+});
+
+Deno.test("earning progress travels only with the authenticated owner's wallet", async () => {
+  const { admin, calls } = fakeAdmin();
+  for (const key of ["balance", "progress", "actor", "stamp", "userId"]) {
+    const rejected = await handleCakes(request({ operation: "read", [key]: 1 }), admin);
+    if (rejected.status !== 400) throw new Error("Caller-supplied progress input");
+  }
+  const response = await handleCakes(request({ operation: "read" }), admin);
+  const result = await response.json();
+  if (calls.length !== 1 || calls[0].p_user_id !== memberId ||
+    response.headers.get("cache-control") !== "private, no-store" ||
+    result.account.progress.gross !== 0 || result.account.progress.state !== "unavailable") {
+    throw new Error("Expected the current member's private progress");
+  }
 });
 
 Deno.test("disabled, forged, stale and suspended requests cannot access the ledger", async () => {

@@ -27,13 +27,13 @@ const productionCheckerPath = path.join(root, "scripts", "check-production.mjs")
 const configPath = path.join(root, "apps", "web", "config", "app-static-surface-inventory.v1.json");
 const expectedSuccess = "App static surface inventory OK (29 metadata routes, 250 public files, 50246513 bytes).\n";
 const expectedCheckerBytes = 12_999;
-const expectedCheckerSha256 = "F2B3A7A7476B9D8DF0BB8C862B9C4F75E7B6EBFF8304C7E8AC2F503B2CBA5105";
+const expectedCheckerSha256 = "35B5A27302B1C8F0B054BCA02D8359C61D30D0373D3C0F5F01DBF7D555727CEB";
 const expectedLibraryBytes = 25170;
 const expectedLibrarySha256 = "5C924F24FDD94CC150EFDE318822D7F82AA58EFF73357D63FC82FAB8FAE0468B";
 const expectedAppRouterLibraryBytes = 59_510;
 const expectedAppRouterLibrarySha256 = "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008";
-const expectedProductionCheckerBytes = 195_378;
-const expectedProductionCheckerSha256 = "1D1C0DF4CD2807ACC99D272629C318ED59A03D53822868FF4338839CEB00E371";
+const expectedProductionCheckerBytes = 195_185;
+const expectedProductionCheckerSha256 = "408D113CBECBC6DB98F0E3275BFC36E6F8BC0A12CE8CD92CC540E3ABE2EFD616";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest("hex").toUpperCase();

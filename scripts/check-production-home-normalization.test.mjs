@@ -178,12 +178,12 @@ test("only the two signed-out navigation icon sequences with the matching footer
   const icon = (name) => '<svg class="shell-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths.get(name) + '"></path></svg>';
   const groups = "home spotlight gallery social-host forums-host games/mochi-pets perks join ranks leaders tome spotify announcements events raffle recruitment shop auth";
   const header = ("guild chevron " + groups.replace("join", "culture chevron join").replace("announcements", "updates chevron announcements") + " arrow menu close " + groups).split(" ").map(icon);
-  const footer = ["arrow", "guild", "culture", "updates"].map(icon);
-  function verify(top, bottom, inHeader = true) {
+  const footer = [];
+  function verify(top, bottom, inHeader = true, compact = true) {
     const gate = shellIconVerifier();
     for (const [name, items, opening] of [
       ["header", top, inHeader ? '<header id="site-header" class="site-header">' : "<header>"],
-      ["footer", bottom, '<footer class="site-footer" role="contentinfo">'],
+      ["footer", bottom, compact ? '<footer class="site-footer" role="contentinfo">' : "<footer>"],
     ]) {
       gate.boundary({ name }, opening);
       for (const item of items) {
@@ -197,8 +197,8 @@ test("only the two signed-out navigation icon sequences with the matching footer
   assert.equal(verify(header.filter((value) => value !== icon("perks")), footer), true);
   assert.equal(verify([], []), true);
   assert.equal(verify(header, footer, false), false);
-  assert.equal(verify(header, []), false);
-  assert.equal(verify(header, footer.toReversed()), false);
+  assert.equal(verify(header, [], true, false), false);
+  assert.equal(verify(header, ["arrow", "guild", "culture", "updates"].map(icon)), false);
   assert.equal(verify(header.concat(icon("guild")), footer), false);
   for (const changed of [
     icon("arrow"), icon("guild").replace("M12", "M13"),

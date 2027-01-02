@@ -52,7 +52,6 @@ const headerProfiles = [
   },
 ];
 
-const footerProfiles = [...headerProfiles];
 const footerLegalLinks = [
   { name: "Privacy", href: "/privacy" },
   { name: "Data Deletion", href: "/meta-data-deletion" },
@@ -352,13 +351,11 @@ async function verifyFooterFocus(page) {
 async function verifyFooter(page) {
   const footer = page.locator(".site-footer");
   await footer.scrollIntoViewIfNeeded();
-  const profiles = footer.locator('[data-official-profiles="footer"]');
-  await verifyProfileSection(profiles, footerProfiles, "footer Official Social Profiles");
-  await assertElementInsideViewport(page, profiles, "footer Official Social Profiles");
-
-  const navigation = footer.getByRole("navigation", { name: "Footer navigation", exact: true });
-  assert(await navigation.count() === 1 && await navigation.locator('a[href="/shop"]').count() === 1,
-    "footer navigation landmark or Shop destination missing");
+  const year = new Date(Date.now() + 8 * 3600000).getUTCFullYear();
+  assert(await footer.locator("a").count() === 3, "unexpected footer links");
+  assert(await footer.locator("img, svg, button, [data-official-profiles]").count() === 0, "unexpected footer content");
+  const copy = (await footer.textContent()).replace(/\s+/g, "");
+  assert(copy === "©" + year + "Mōchirīī•WhereWindsMeetPrivacyDataDeletionsupport@mochirii.com", "footer text drifted");
   const legal = footer.getByRole("navigation", { name: "Privacy and support", exact: true });
   assert(await legal.count() === 1, "footer Privacy and support navigation is missing or duplicated");
   assert(await legal.locator("a").count() === footerLegalLinks.length, "footer Privacy and support link inventory drifted");

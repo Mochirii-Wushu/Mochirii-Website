@@ -56,22 +56,29 @@ function requestArguments(body: Record<string, unknown>) {
 }
 
 function profileArguments(body: Record<string, unknown>) {
-  const { operation, link, alias, bio, fields, sharing, revision } = body;
+  const { operation, link, alias, bio, fields, sharing, revision, handle } = body;
   const count = Object.keys(body).length;
+  if (handle !== undefined && (typeof handle !== "string" ||
+    !/^[a-z][a-z0-9-]{1,22}[a-z0-9]$/.test(handle) || /--|[0-9]{6}/.test(handle))) return null;
   if ((operation === "profile-read" || operation === "profile-revoke") && count === 1) {
     return { p_operation: operation.slice(8) };
   }
   if (operation === "profile-view" && count === 2 && typeof link === "string" && uuid.test(link)) {
     return { p_operation: "view", p_link: link };
   }
-  if (operation === "profile-save" && count === 6 &&
+  if (operation === "profile-find" && count === 2 && typeof handle === "string") {
+    return { p_operation: "view", p_handle: handle };
+  }
+  if (operation === "profile-save" && count === (handle === undefined ? 6 : 7) &&
+    (handle === undefined || sharing === true) &&
     typeof revision === "string" && /^[a-f0-9]{64}$/.test(revision) &&
     typeof alias === "string" && alias.length <= 40 &&
     typeof bio === "string" && bio.length <= 1000 &&
     Array.isArray(fields) && fields.length <= 5 &&
     fields.every(field => ["bio", "links", "equipped", "achievements", "gallery"].includes(field)) &&
     new Set(fields).size === fields.length && typeof sharing === "boolean") {
-    return { p_operation: "save", p_alias: alias, p_bio: bio, p_fields: fields, p_sharing: sharing, p_revision: revision };
+    return { p_operation: "save", p_alias: alias, p_bio: bio, p_fields: fields, p_sharing: sharing, p_revision: revision,
+      ...(handle === undefined ? {} : { p_handle: handle }) };
   }
   return null;
 }
@@ -154,6 +161,14 @@ export async function handleCakes(
     const { data, error } = await admin.auth.getUser(bearer[1]);
     const user = data?.user;
     if (error || !user?.id) return reply("session-required", 401);
+    if (profileRequest) {
+      const { data: verified, error: invalid } = await admin.auth.getClaims(bearer[1]);
+      const session = verified?.claims.session_id;
+      if (invalid || verified?.claims.sub !== user.id || typeof session !== "string" || !uuid.test(session)) {
+        return reply("session-required", 401);
+      }
+      args = { ...args, p_session: session };
+    }
     const [profile, verification, identities] = await Promise.all([
       admin.from("member_profiles").select(
         "member_status,discord_user_id,discord_verified_at,has_required_discord_roles",
@@ -183,8 +198,8 @@ export async function handleCakes(
     const wallet = contributionRequest
       ? await admin.rpc("mochi_contributions_v1", { ...args, p_actor: user.id })
       : profileRequest
-      ? await admin.rpc("mochi_profile_v1", { ...args, p_actor: user.id })
-      : await admin.rpc("mochi_cakes_v1", { ...args, p_user_id: user.id });
+      ? await admin.rpc("mochi_profile_v2", { ...args, p_actor: user.id })
+      : await admin.rpc("mochi_cakes_v2", { ...args, p_user_id: user.id });
     if (wallet.error || !wallet.data) return reply("unavailable", 503);
     if (wallet.data.status === "session-required") {
       return reply("session-required", 403);

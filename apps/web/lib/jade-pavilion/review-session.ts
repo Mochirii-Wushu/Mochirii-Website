@@ -1,13 +1,14 @@
 import "server-only";
 import nodeProcess from "node:process";
 import { cookies, headers } from "next/headers";
-import type { EquipmentSlot, FixtureClaim, JadeMutation, JadePavilionResult, LedgerEntry } from "./types";
+import type { CakeProgress, EquipmentSlot, FixtureClaim, JadeMutation, JadePavilionResult, LedgerEntry } from "./types";
 import type { ProfileDraft, ProfileResult, ProfileView } from "./profile";
 
 type Change = JadeMutation | FixtureClaim;
 type Request =
   | { action: "status" }
   | { action: "view"; link: string }
+  | { action: "view"; handle: string }
   | { action: "share"; revision: string } & ProfileDraft
   | { action: "redeem" | "equip" | "unequip"; id?: string; slot?: EquipmentSlot; requestId: string };
 
@@ -17,13 +18,15 @@ type Projection = {
   owned: string[];
   equipped: Partial<Record<EquipmentSlot, string>>;
   history: LedgerEntry[];
+  progress?: CakeProgress;
   profile: ProfileView;
   fields: string[];
   sharing: boolean;
   revision: string;
   link?: string;
+  handle?: string;
 };
-type Result = Projection | { status: "ok"; profile: ProfileView } | { status: "session-required" | "invalid" | "conflict" | "insufficient" | "not-owned" | "unavailable" };
+type Result = Projection | { status: "ok"; profile: ProfileView } | { status: "session-required" | "invalid" | "conflict" | "insufficient" | "not-owned" | "unavailable" | "handle-unavailable" };
 type ReviewProcess = NodeJS.Process & {
   mochiReviewMember?: (session: string, request: Request) => Promise<Result>;
 };
@@ -58,7 +61,7 @@ export async function reviewWallet(run: Session, change?: Change): Promise<JadeP
       : { action: "unequip", slot: change.slot, requestId: change.requestId });
   } else return { status: "invalid" };
 
-  if (result.status !== "ok") return { status: result.status };
+  if (result.status !== "ok") return { status: result.status === "handle-unavailable" ? "invalid" : result.status };
   if (!("balance" in result)) return { status: "unavailable" };
   return { status: "ok", account: {
     reviewMember: true,
@@ -68,6 +71,7 @@ export async function reviewWallet(run: Session, change?: Change): Promise<JadeP
     equipped: result.equipped,
     publicDisplay: false,
     ledger: result.history,
+    progress: result.progress,
   } };
 }
 
@@ -81,6 +85,6 @@ export async function reviewProfile(run: Session, draft?: ProfileDraft, revision
   if (!("balance" in result)) return { status: "unavailable" };
   return {
     status: "ok", link: result.link, profile: result.profile, sharing: result.sharing, fields: result.fields,
-    revision: result.revision,
+    revision: result.revision, handle: result.handle,
   };
 }

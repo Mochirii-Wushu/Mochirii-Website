@@ -14,12 +14,12 @@ export const editableProfileFields = [
 
 export const coreProfileFields = [
   ["display_name", "Display name"],
-  ["game_uid", "Game UID"],
   ["region", "Region"],
   ["timezone", "Timezone"],
 ] as const;
 
 export const optionalProfileFields = [
+  ["game_uid", "WWM UID"],
   ["bio", "Bio"],
 ] as const;
 

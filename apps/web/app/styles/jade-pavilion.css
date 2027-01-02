@@ -251,6 +251,25 @@
 .jade-session-summary { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .85rem; }
 .jade-session-summary > * + * { margin: 0; }
 .jade-balance { display: block; color: var(--jade-accent); font-size: 1.25em; }
+.jade-wallet { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; margin-block-end: 1rem; }
+.jade-wallet-head { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.jade-wallet-head img { inline-size: 4rem; block-size: auto; max-inline-size: 100%; }
+.jade-wallet-head h2 { font: inherit; }
+.jade-wallet-head > p { margin-inline-start: auto; }
+.jade-wallet-head strong { color: var(--jade-accent); }
+.jade-allowance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: .85rem;
+  margin-block-end: 0;
+}
+.jade-allowance div { border-block-start: 1px solid var(--line); padding-block-start: .6rem; }
+.jade-allowance dt { font-weight: 700; color: var(--jade-accent); }
+.jade-allowance dd { margin: .2rem 0 0; }
+.jade-allowance dd:last-child, .jade-ledger span span { font-size: .9em; color: var(--ink-2); }
+.jade-ledger span span { display: block; }
+.jade-ledger { font-variant-numeric: tabular-nums; }
+@media (max-width: 36rem) { .jade-wallet-head > p { margin-inline-start: 0; } }
 .jade-equipped-list, .jade-ledger { display: grid; gap: .65rem; }
 .jade-equipped-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
 .jade-equipped-list li > * + * { margin: 0; }

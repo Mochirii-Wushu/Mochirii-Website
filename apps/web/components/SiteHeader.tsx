@@ -1,5 +1,7 @@
 "use client";
 
+import { LanguageControl, Phrase, useLanguage } from "@/components/locale/Locale";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -30,6 +32,7 @@ export function SiteHeader({
   reviewCakes: boolean;
 }) {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const guildNavGroups = reviewCakes ? navGroups.map((group) => group.id === "guild" ? { ...group, items: [...group.items, mochiCakesLink] } : group) : navGroups;
   const activeKey = navKeyFromPath(pathname);
   const { headerRef, openGroup, dismiss, groupProps, triggerProps } = useNavDisclosure(pathname, authState.signedIn);
@@ -70,7 +73,7 @@ export function SiteHeader({
       onFocusCapture={() => void ensureAuthLoaded()}
     >
       <a className="skip-link" href="#main">
-        Skip to main content
+        {t("Skip to main content")}
       </a>
 
       <div className="header-wrap">
@@ -115,7 +118,7 @@ export function SiteHeader({
                   {...triggerProps(group.id)}
                 >
                   <ShellIcon name={group.id} />
-                  {group.label}
+                  {t(group.label)}
                   <ShellIcon name="chevron" />
                 </button>
                 <div
@@ -174,7 +177,7 @@ export function SiteHeader({
                   {...triggerProps("account")}
                 >
                   <ShellIcon name="account" />
-                  Account
+                  {t("Account")}
                   <ShellIcon name="chevron" />
                 </button>
                 <div
@@ -218,6 +221,7 @@ export function SiteHeader({
               ))
             )}
           </div>
+          <LanguageControl path={pathname} />
         </nav>
 
         <div className="utils">
@@ -236,7 +240,7 @@ export function SiteHeader({
             type="button"
             id="menu-btn"
             ref={menuButtonRef}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={t(mobileOpen ? "Close menu" : "Open menu")}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             onClick={() => {
@@ -298,7 +302,7 @@ export function SiteHeader({
               className="icon-btn"
               type="button"
               data-close
-              aria-label="Close menu"
+              aria-label={t("Close menu")}
               ref={closeButtonRef}
               onClick={() => closeMobile({ returnFocus: true })}
             >
@@ -306,10 +310,11 @@ export function SiteHeader({
             </button>
           </div>
 
+          <LanguageControl mobile />
           <nav className="mobile-nav" aria-label="Primary mobile">
             {guildNavGroups.map((group) => (
               <div className="mobile-group" data-section={group.id} key={group.id}>
-                <div className="mobile-group-title">{group.label}</div>
+                <div className="mobile-group-title">{t(group.label)}</div>
                 {group.items.filter((item) => !navItemHidden(item, authState)).map((item) => (
                   <SiteNavLink
                     className="mobile-link"
@@ -323,7 +328,7 @@ export function SiteHeader({
             ))}
 
             <div className="mobile-group">
-              <div className="mobile-group-title">Official Social Profiles</div>
+              <div className="mobile-group-title"><Phrase id="Official Social Profiles" /></div>
               <OfficialGuildProfiles
                 placement="mobile"
                 onNavigate={() => closeMobile()}
@@ -331,7 +336,7 @@ export function SiteHeader({
             </div>
 
             <div className="mobile-group">
-              <div className="mobile-group-title">Visit</div>
+              <div className="mobile-group-title"><Phrase id="Visit" /></div>
               {publicUtilityLinks.map((item) => (
                 <SiteNavLink
                   className="mobile-link"
@@ -346,7 +351,7 @@ export function SiteHeader({
 
             {authState.signedIn ? (
               <div className="mobile-group">
-                <div className="mobile-group-title">Account</div>
+                <div className="mobile-group-title"><Phrase id="Account" /></div>
                 {accountWorkflowLinks.filter((item) => !navItemHidden(item, authState)).map((item) => (
                   item.auth === "spinner-viewer" ? (
                     <SpinnerViewerNavLink

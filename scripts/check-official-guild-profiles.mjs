@@ -23,35 +23,35 @@ const expected = [
     label: "Facebook",
     accountLabel: "mochiriiguild",
     href: "https://www.facebook.com/mochiriiguild/",
-    surfaces: ["header", "footer"],
+    surfaces: ["header"],
   },
   {
     id: "instagram",
     label: "Instagram",
     accountLabel: "@mochirii_guild",
     href: "https://www.instagram.com/mochirii_guild/",
-    surfaces: ["header", "footer"],
+    surfaces: ["header"],
   },
   {
     id: "tiktok",
     label: "TikTok",
     accountLabel: "@mochiriiguild",
     href: "https://www.tiktok.com/@mochiriiguild",
-    surfaces: ["header", "footer"],
+    surfaces: ["header"],
   },
   {
     id: "twitch",
     label: "Twitch",
     accountLabel: "mochiriiguild",
     href: "https://www.twitch.tv/mochiriiguild",
-    surfaces: ["header", "footer"],
+    surfaces: ["header"],
   },
   {
     id: "youtube",
     label: "YouTube",
     accountLabel: "@MochiriiGuild",
     href: "https://www.youtube.com/@MochiriiGuild",
-    surfaces: ["header", "footer"],
+    surfaces: ["header"],
   },
 ];
 
@@ -136,33 +136,33 @@ for (const profile of OFFICIAL_GUILD_PROFILES) {
     failures.push(`${profile.id}: at least one display surface is required`);
   }
   for (const surface of profile.surfaces) {
-    if (!new Set(["header", "footer"]).has(surface)) failures.push(`${profile.id}: unsupported surface ${surface}`);
+    if (!new Set(["header"]).has(surface)) failures.push(`${profile.id}: unsupported surface ${surface}`);
   }
 }
 
 const expectedProfileIds = ["facebook-page", "instagram", "tiktok", "twitch", "youtube"];
 assertIds("header", HEADER_GUILD_PROFILES, expectedProfileIds);
-assertIds("footer", FOOTER_GUILD_PROFILES, expectedProfileIds);
+assertIds("footer", FOOTER_GUILD_PROFILES, []);
 
 for (const snippet of [
   'placement="header"',
   'placement="mobile"',
   'group.id === "guild"',
 ]) assertIncludes("SiteHeader", header, snippet);
-assertIncludes("SiteFooter", footer, '<OfficialGuildProfiles placement="footer" />');
+assertNotIncludes("SiteFooter", footer, "OfficialGuildProfiles");
 for (const snippet of [
   'pathname === "/spinner"',
   'pathname.startsWith("/spinner/")',
   "{isIsolatedSpinnerPath(pathname) ? children : <OrdinarySiteShell reviewCakes={reviewCakes} year={year}>{children}</OrdinarySiteShell>}",
   "<SiteHeader {...auth} reviewCakes={reviewCakes} />",
-  "<SiteFooter authState={auth.authState}",
+  "<SiteFooter year={year} />",
 ]) assertIncludes("SiteRouteShell", routeShell.replace(/\s+/g, " "), snippet);
 assertNotIncludes("SiteRouteShell", routeShell, "OfficialGuildProfiles");
 assertIncludes("profile component", component, 'role="group"');
 assertIncludes("profile component", component, 'aria-label={placementLabels[placement]}');
 assertIncludes("profile component", component, 'Official Mōchirīī social profiles in the Guild menu');
 assertIncludes("profile component", component, 'Official Mōchirīī social profiles in the mobile menu');
-assertIncludes("profile component", component, 'Official Mōchirīī social profiles in the footer');
+assertNotIncludes("profile component", component, 'placement === "footer"');
 assertNotIncludes("profile component", component, "<section");
 assertIncludes("profile component", component, 'className="sr-only"> external profile');
 assertIncludes("profile component", component, '<span className="sr-only">{profile.label}</span>');
@@ -338,7 +338,7 @@ if (failures.length) {
 
 console.log("Official guild profile contract passed.");
 console.log(`- Header/mobile profiles: ${HEADER_GUILD_PROFILES.map((profile) => profile.label).join(", ")}.`);
-console.log(`- Footer destinations: ${FOOTER_GUILD_PROFILES.map((profile) => profile.label).join(", ")}.`);
+console.log("- Footer carries no external social profiles.");
 console.log(`- Local reviewed marks: ${configuredAssets.length}; runtime request evidence requires the browser smoke.`);
 
 function withoutMark(profile) {

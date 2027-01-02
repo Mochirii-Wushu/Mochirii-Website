@@ -356,7 +356,7 @@ assertIncludes("public navigation", navigation, ['href: "/games/mochi-pets", lab
 if (/href: "\/games\/mochi-pets"[^\n]*(?:auth|signedIn|moderator)/.test(navigation)) {
   failures.push("public navigation: Mochi Pets must not be hidden behind an auth state");
 }
-assertIncludes("public footer", footer, ['href: "/games/mochi-pets", label: "Mochi Pets"']);
+if (footer.includes("/games/mochi-pets")) failures.push("Pet links belong in public navigation only.");
 assertIncludes("public sitemap", sitemap, ["<loc>https://mochirii.com/games/mochi-pets</loc>"]);
 
 const activePublicSource = [page, gate, waitingRoom, privateDoorway].join("\n");

@@ -40,6 +40,7 @@ const reviewedDatabaseTestPaths = new Set([
   "supabase/tests/mochi_cakes_member_wallet_test.sql",
   "supabase/tests/mochi_member_profile_test.sql",
   "supabase/tests/mochi_cakes_contributions_test.sql",
+  "supabase/tests/mochi_cakes_progress_test.sql",
   "supabase/tests/mochi_legacy_privacy_test.sql",
   "supabase/tests/member_entitlement_state_foundation_test.sql",
   "supabase/tests/fixtures/reviewed_sya_spinner_classification.sql",

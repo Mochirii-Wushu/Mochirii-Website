@@ -204,6 +204,7 @@ test("review shell renders neither telemetry component even with the system anal
     .replace('import { SpeedInsights } from "@vercel/speed-insights/next";', 'const SpeedInsights = () => <span data-probe="speed" />;')
     .replace('import { SiteFooter } from "@/components/SiteFooter";', "const SiteFooter = () => null;")
     .replace('import { HomeDocumentBoundary } from "@/components/HomeDocumentBoundary";', "const HomeDocumentBoundary = ({ children }) => children;")
+    .replace('import { LanguageNotice } from "@/components/locale/Locale";', "const LanguageNotice = () => null;")
     .replace('import { GuildTrail } from "@/components/discovery/GuildTrail";', "const GuildTrail = () => null;")
     .replace('import { SiteHeader } from "@/components/SiteHeader";', "const SiteHeader = () => null;")
     .replace('import { useHeaderAuthState } from "@/components/site-header/use-header-auth-state";', "const useHeaderAuthState = () => ({});");

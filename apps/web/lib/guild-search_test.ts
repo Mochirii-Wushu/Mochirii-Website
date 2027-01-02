@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { dictionary } from "../components/locale/dictionary.ts";
+import { guildYear } from "./guild-year.ts";
 import { findEntries, indexEntries, queryLimit, searchHash, searchLocation, type Entry } from "./guild-search.ts";
 
 const index = indexEntries([
@@ -43,4 +45,26 @@ test("search state stays in a bounded fragment and leaves other anchors intact",
   assert.deepEqual(searchLocation("#search?page=-5&section=admin&q=" + "a".repeat(200)), {
     section: "All", page: 1, query: "a".repeat(queryLimit),
   });
+});
+
+test("every language carries the same complete first-party key set with English fallback", () => {
+  const english = dictionary("en");
+  assert(english.size >= 90);
+  for (const locale of ["zh-Hans", "zh-Hant", "ja", "ko", "vi", "th", "ms", "de", "es", "fr", "pt-BR", "ru"]) {
+    const messages = dictionary(locale);
+    assert.equal(messages.size, english.size);
+    for (const label of english.keys()) {
+      assert(messages.get(label)?.trim(), locale + " / " + label);
+      assert.equal(english.get(label), label);
+    }
+    for (const key of ["Language", "English fallback", "Search", "Events", "The Mōchirīī Tome", "Save profile"]) {
+      assert(messages.has(key));
+    }
+  }
+  assert.deepEqual(dictionary("unsupported"), english);
+});
+
+test("the guild footer switches year at midnight UTC+8 across the same UTC day", () => {
+  assert.equal(guildYear(Date.parse("2026-12-31T15:59:59.999Z")), 2026);
+  assert.equal(guildYear(Date.parse("2026-12-31T16:00:00.000Z")), 2027);
 });

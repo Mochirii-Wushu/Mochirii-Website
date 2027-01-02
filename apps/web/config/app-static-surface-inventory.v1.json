@@ -75,8 +75,8 @@
     },
     {
       "path": "apps/web/app/layout.tsx",
-      "bytes": 2707,
-      "sha256": "E0F0074619206BD8EC482B5421CE0BEEB83B844D816973C1A9539195C6C1C3D8"
+      "bytes": 2740,
+      "sha256": "F639FCF8BE6D0161A4B368CF9569A4B1D81E9129769FD72254CBCCDDDAB9FD1E"
     },
     {
       "path": "apps/web/app/leader-dashboard/page.tsx",
@@ -105,8 +105,8 @@
     },
     {
       "path": "apps/web/app/page.tsx",
-      "bytes": 23976,
-      "sha256": "867CE7C4597B097FF24A4A8270CFE74BA172A50F274D0D86D2CAAD001FD82F30"
+      "bytes": 24345,
+      "sha256": "4D50C96E8E5B0DE553EA1280240A7DE326E8A5A65FB754C0CACBDCA7C336BF40"
     },
     {
       "path": "apps/web/app/privacy/page.tsx",
@@ -191,7 +191,7 @@
     {
       "path": "apps/web/config/app-route-evidence.v1.json",
       "bytes": 69977,
-      "sha256": "FD1850D1F87F33E1C3BC32073B936FFF63356F7FCBF0EB553A2A5C0B379EE595"
+      "sha256": "850167A3DD984B69BF25C628637B42E142F0951E4919AEEBB8C0F8B181D39234"
     },
     {
       "path": "apps/web/config/app-route-matrix.v1.json",
@@ -211,7 +211,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 12999,
-      "sha256": "F2B3A7A7476B9D8DF0BB8C862B9C4F75E7B6EBFF8304C7E8AC2F503B2CBA5105"
+      "sha256": "35B5A27302B1C8F0B054BCA02D8359C61D30D0373D3C0F5F01DBF7D555727CEB"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -220,8 +220,8 @@
     },
     {
       "path": "scripts/check-observability-metadata-smoke.mjs",
-      "bytes": 29896,
-      "sha256": "910B716D251E5E44707A54FDDF1448394622C6D3BC267D4DB9B8125855FEEEF9"
+      "bytes": 29883,
+      "sha256": "BF63A40826C61D20F65926D3201C684CDC6C399736A3D85CB2A6FB0C160D3BFA"
     },
     {
       "path": "scripts/lib/app-router-inventory.mjs",
@@ -236,7 +236,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133282,
-      "sha256": "EB153F1918312E5D59A7221C4952503B160735DAF6F03A3302FFC2284C8E5CA9"
+      "sha256": "E1DB94B132478D710B47643109F67E0C00BFCE78E1414E3FFC73F811960028D3"
     }
   ],
   "metadataRoutes": [

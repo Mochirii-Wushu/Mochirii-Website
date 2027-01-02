@@ -6,6 +6,7 @@ import { OwnerProfile, SharedProfile, type ProfileRequest } from "./ProfileAcces
 import Link from "next/link";
 import { catalogueById } from "@/lib/member-perks/jade-catalogue";
 import { ProfileSample } from "./JadeProfilePreview";
+import { CakesSummary } from "./CakesSummary";
 import "@/app/styles/jade-pavilion.css";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import type { JadeMutation, JadePavilionResult } from "@/lib/jade-pavilion/types";
@@ -101,16 +102,13 @@ function MemberView({ view, request, signedIn, profileRequest, contributionReque
   }, [request, signedIn]);
 
   if (!view) {
-    if (initial?.status !== "ok") return null;
+    if (!initial) return <p role="status">Checking your Mochi Cakes balance…</p>;
+    if (initial.status !== "ok") return <p role="status">{initial.status === "session-required"
+      ? "Sign in with a verified guild account to see your balance." : "Your balance is unavailable."}</p>;
     const { account } = initial;
     if (profileRequest) {
       return <section className="jade-pavilion" id="account-cakes">
-        <nav aria-label="Mochi Cakes" className="jade-nav">
-          <strong className="jade-balance">{account.balance} Cakes</strong>
-          <Link href="/account/collection" prefetch={false}>Your Collection</Link>
-          <Link href="/perks/rewards" prefetch={false}>Browse rewards</Link>
-          <Link href="/perks/how-it-works" prefetch={false}>Earn Cakes</Link>
-        </nav>
+        <CakesSummary account={account} />
         <OwnerProfile account={account} request={profileRequest} equip={async (slot, rewardId) => {
           const result = await request({ operation: "equip", slot, rewardId, requestId: crypto.randomUUID() });
           if (result.status === "ok" || result.status === "session-required") setInitial(result);
@@ -121,7 +119,8 @@ function MemberView({ view, request, signedIn, profileRequest, contributionReque
     const rewards = Object.values(account.equipped).map(id => catalogueById.get(id))
       .filter(item => item !== undefined);
     return (
-      <section className="jade-pavilion" aria-label="Your Mochi Cakes profile">
+      <section className="jade-pavilion" id="account-cakes" aria-label="Your Mochi Cakes profile">
+        <CakesSummary account={account} />
         <ProfileSample tone="compact" name={account.displayName} rewards={rewards} />
         <Link href="/account/collection" className="jade-link">Manage your collection</Link>
       </section>

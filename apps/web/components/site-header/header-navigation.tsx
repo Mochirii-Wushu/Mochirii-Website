@@ -1,5 +1,7 @@
 "use client";
 
+import { Phrase } from "@/components/locale/Locale";
+
 import Link from "next/link";
 import { ShellIcon } from "../ShellIcon";
 import type { MouseEvent } from "react";
@@ -67,7 +69,7 @@ export function SiteNavLink({
         hidden={hidden}
         {...authAttrs}
       >
-        <ShellIcon name={item.nav} /> {item.label}
+        <ShellIcon name={item.nav} /> <Phrase id={item.label} />
       </a>
     );
   }
@@ -83,7 +85,7 @@ export function SiteNavLink({
       hidden={hidden}
       {...authAttrs}
     >
-      <ShellIcon name={item.nav} /> {item.label}
+      <ShellIcon name={item.nav} /> <Phrase id={item.label} />
     </Link>
   );
 }

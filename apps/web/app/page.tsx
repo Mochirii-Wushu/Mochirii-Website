@@ -1,3 +1,4 @@
+import { Phrase } from "@/components/locale/Locale";
 import "./styles/public-content-shared.css";
 import "./styles/public-home-seal.css";
 import "./styles/public-home-media.css";
@@ -320,7 +321,7 @@ function Descriptor({ lines }: { lines: string[] }) {
     return <p className="muted">No description provided.</p>;
   }
 
-  return lines.map((line) => <p key={line}>{line}</p>);
+  return lines.map((line) => <p key={line}><Phrase id={line} /></p>);
 }
 
 function SealVerse({ lines }: { lines: string[] }) {
@@ -360,7 +361,7 @@ function BulletinList({ items }: { items: Bulletin[] }) {
                 sizes="(max-width: 900px) calc(100vw - 68px), 320px"
               />
               <div className="home-bulletin__scrim" aria-hidden="true" />
-              <div className="home-bulletin__tag">{presentation.label}</div>
+              <div className="home-bulletin__tag"><Phrase id={presentation.label} /></div>
             </div>
             <div className="home-bulletin__body">
               <div className="home-bulletin__date">{presentation.date}</div>
@@ -419,7 +420,13 @@ export default async function Home() {
   const heroBadges = [recruitment.badge, ...homeData.hero.badges.map(cleanLabel).filter(Boolean)];
   const sealVerse = homeData.seal.verse.map(cleanLabel).filter(Boolean);
   const featured = pickFeatured(homeData.bulletins);
-  const secondaryBulletins = homeData.bulletins.filter((item) => cleanLabel(item.type).toLowerCase() !== "event");
+  const recent = [...notices.items].sort((a, b) => b.date.localeCompare(a.date));
+  const latest = recent[0];
+  const secondaryBulletins = homeData.bulletins
+    .filter(item => cleanLabel(item.type).toLowerCase() !== "event")
+    .map(item => item.type === "announcement" && latest ? {
+      ...item, title: latest.title, date: latest.date, href: "/announcements#notice-" + latest.id,
+    } : item);
   const galleryItems = getGallerySpotlightCandidates(galleryData);
   const fallbackGalleryItems = getFallbackGallerySpotlightItems(homeData.gallery);
   const spotlight = homeData.spotlight;
@@ -501,11 +508,11 @@ export default async function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Join on Discord
+                    <Phrase id="Join on Discord" />
                   </a>
                 )}
                 <Link className="hero-cta" href="/join" prefetch={false}>
-                  Read the Joining Guide
+                  <Phrase id="Read the Joining Guide" />
                 </Link>
               </div>
             </section>
@@ -535,8 +542,8 @@ export default async function Home() {
           <OptionalTwitchLive />
           {notices.items.length > 0 && (
             <section className="news-strip" id="whats-new" aria-labelledby="whats-new-heading">
-              <h2 id="whats-new-heading">What&apos;s New</h2>
-              {[...notices.items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((item) => (
+              <h2 id="whats-new-heading"><Phrase id="What's New" /></h2>
+              {recent.slice(0, 3).map((item) => (
                 <a key={item.id} href={"/announcements#notice-" + item.id}>
                   <time dateTime={item.date}>{formatPublicDate(new Date(item.date))}</time>
                   {item.title}
@@ -549,7 +556,7 @@ export default async function Home() {
             id="bulletin"
             aria-label="Guild bulletin"
           >
-            <h2 className="section-title">Guild Bulletin</h2>
+            <h2 className="section-title"><Phrase id="Guild Bulletin" /></h2>
             <p className="muted" id="bulletinIntro">
               {homeData.copy.bulletinIntro}
             </p>

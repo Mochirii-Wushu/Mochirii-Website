@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { EquipmentSlot } from "@/lib/jade-pavilion/types";
-import { profileLink, validDraft, type ProfileView, type ProfileDraft } from "@/lib/jade-pavilion/profile";
+import { normalizeHandle, profileAddress, validDraft, validHandle, type ProfileView, type ProfileDraft } from "@/lib/jade-pavilion/profile";
 import { catalogueById, jadeCatalogue } from "@/lib/member-perks/jade-catalogue";
 import { fitsSlot, previewEquipment } from "@/lib/member-perks/jade-expansion";
 import { normalizeMemberSocialLinkUrl } from "@/lib/member-social-links/profile-links-core";
@@ -16,6 +16,7 @@ type ProfileOwner = {
   sharing: boolean;
   fields: readonly string[];
   link?: string;
+  handle?: string;
   save: (draft: ProfileDraft) => Promise<void>;
   equip?: (slot: EquipmentSlot, rewardId: string | null) => Promise<void>;
   owned?: readonly string[];
@@ -165,6 +166,9 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
   const [bio, setBio] = useState(profile.bio ?? "");
   const [fields, setFields] = useState<readonly string[]>(owner.fields);
   const [sharing, setSharing] = useState(owner.sharing);
+  const [discovery, setDiscovery] = useState(Boolean(owner.handle));
+  const [handle, setHandle] = useState(owner.handle ?? "");
+  const handleInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [discard, setDiscard] = useState(false);
   const firstField = useRef<HTMLInputElement>(null);
@@ -174,6 +178,15 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
     else firstField.current?.focus();
   }, [discard]);
   const id = useId();
+  const dirty = alias !== profile.alias || bio !== (profile.bio ?? "") || sharing !== owner.sharing ||
+    discovery !== Boolean(owner.handle) || handle !== (owner.handle ?? "") ||
+    JSON.stringify(fields) !== JSON.stringify(owner.fields);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const available = {
     bio: Boolean(bio.trim()),
     links: safeLinks(profile.links).length > 0,
@@ -182,7 +195,8 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
     gallery: Boolean(profile.gallery),
   };
   const selected = optionalFields.filter(([key]) => available[key] && fields.includes(key)).map(([key]) => key);
-  const draft: ProfileDraft = { alias: alias.trim().normalize("NFC"), bio: bio.trim(), sharing, fields: sharing ? selected : [] };
+  const draft: ProfileDraft = { alias: alias.trim().normalize("NFC"), bio: bio.trim(), sharing, fields: sharing ? selected : [],
+    ...(sharing && discovery ? { handle: normalizeHandle(handle) } : {}) };
   const shared: ProfileView = {
     alias: draft.alias,
     bio: selected.includes("bio") ? draft.bio : undefined,
@@ -194,14 +208,18 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
 
   function cancel() {
     if (pending || owner.busy) return;
-    if (alias === profile.alias && bio === (profile.bio ?? "") && sharing === owner.sharing &&
-      JSON.stringify(fields) === JSON.stringify(owner.fields)) onClose();
+    if (!dirty) onClose();
     else setDiscard(!discard);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || owner.busy || discard) return;
+    if (discovery && !validHandle(draft.handle)) {
+      setError("Choose another handle. Avoid reserved names, repeated hyphens and six digits in a row.");
+      handleInput.current?.focus();
+      return;
+    }
     if (!validDraft(draft)) {
       setError("Use 2 to 40 characters for your alias. Keep your bio to 1,000 characters without links or contact details.");
       return;
@@ -212,7 +230,10 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
       await owner.save(draft);
       onClose();
     } catch (error) {
-      setError(error instanceof Error && error.message === "Profile changed"
+      if (error instanceof Error && error.message === "Handle unavailable") {
+        setError("This handle is unavailable. Choose another one.");
+        handleInput.current?.focus();
+      } else setError(error instanceof Error && error.message === "Profile changed"
         ? "Your profile or links changed. Refresh and review your sharing choices before saving."
         : "Your changes could not be saved. Check your alias and bio, then try again.");
     } finally {
@@ -245,15 +266,40 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
         <label className="jade-check">
           <input type="checkbox" checked={sharing} onChange={event => {
             setSharing(event.target.checked);
-            if (!event.target.checked) setFields([]);
+            if (!event.target.checked) {
+              setFields([]);
+              setDiscovery(false);
+              setHandle("");
+            }
           }}
             aria-describedby={id} />
           {owner.sample ? "Show a shared preview in this browser" : "Share with verified guild members"}
         </label>
         <p id={id}>{owner.sample
           ? "Only this browser can open your sample profile."
-          : "Only verified active guild members with your link can see your alias and the fields you select."}</p>
+          : "Verified guild members can open your link. Your profile stays out of search unless you choose a handle."}</p>
         {sharing && <>
+          <label className="jade-check">
+            <input type="checkbox" checked={discovery} onChange={event => {
+              setDiscovery(event.target.checked);
+              setHandle("");
+              setError("");
+            }} />
+            {owner.sample ? "Try an exact handle in this browser" : "Let verified members find me by my exact handle"}
+          </label>
+          {discovery && <>
+            <label>Profile handle
+              <input type="text" ref={handleInput} value={handle} required maxLength={24}
+                autoCapitalize="none" spellCheck={false} autoComplete="off" aria-describedby={id + "-handle"}
+                onChange={event => {
+                  setHandle(event.target.value);
+                  setError("");
+                }} />
+            </label>
+            <p id={id + "-handle"}>Start with a letter. Use 3 to 24 letters (a–z), digits or single hyphens. End with a letter or digit.</p>
+            {validHandle(draft.handle) && <p>Profile link · /account/profile#@{draft.handle}</p>}
+          </>}
+          {owner.handle && owner.handle !== draft.handle && <p>The old handle link will stop working.</p>}
           <p>Your alias is always included. Choose what else to show.</p>
           {optionalFields.map(([key, label]) => available[key] && (
             <label className="jade-check" key={key}>
@@ -287,8 +333,7 @@ export function MemberProfileCard({ profile, owner, sample }: { profile: Profile
   const edit = useRef<HTMLButtonElement>(null);
   const editorId = useId();
   const [motion, setMotion] = useState(false);
-  const linkId = owner?.link?.split("#").pop();
-  const href = linkId && profileLink.test(linkId) ? "/account/profile#" + linkId : undefined;
+  const href = profileAddress(owner?.link, owner?.handle);
 
   function closeEditor() {
     setEditing(false);
@@ -320,7 +365,10 @@ export function MemberProfileCard({ profile, owner, sample }: { profile: Profile
         Animate name effects
       </label>}
       {owner && <>
-        <p>{owner.sharing ? owner.sample ? "Shared preview available in this browser." : "Shared with verified guild members who have your link." : "Private · Only you can see this profile."}</p>
+        <p>{owner.sharing ? owner.sample ? "Shared preview available in this browser." : owner.handle
+          ? "Verified guild members can find this profile by its exact handle." : "Shared with verified guild members who have your link."
+          : "Private · Only you can see this profile."}</p>
+        {owner.sharing && validHandle(owner.handle) && <p>Profile handle · @{owner.handle}</p>}
         <div className="jade-actions">
           <button type="button" ref={edit} disabled={pending || owner.busy} aria-expanded={editing}
             aria-controls={editing ? editorId : undefined}
@@ -343,6 +391,7 @@ export function MemberProfileCard({ profile, owner, sample }: { profile: Profile
                 setNotice("Open the shared profile and copy the link from your browser.");
               }
             }}>Copy profile link</button>}
+          <Link href="/account/profile" className="jade-link" prefetch={false}>Find a profile</Link>
           <Link href="/account/collection" className="jade-link" prefetch={false}>Manage your collection</Link>
         </div>
         <p role="status">{notice}</p>

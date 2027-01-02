@@ -608,6 +608,12 @@ try {
         await until(() => new URL(page.url()).pathname === pathname, "navigation did not reach its destination");
         if (!navigationOnly) await page.clock.runFor(5);
       };
+      const openGallery = async () => {
+        const guild = page.locator("#site-header").getByRole("button", { name: "Guild", exact: true });
+        await guild.focus();
+        if (await guild.getAttribute("aria-expanded") !== "true") await page.keyboard.press("Enter");
+        await navigate('#site-header .nav a[href="/gallery"]', "/gallery");
+      };
       const documentPolicy = async (count, pathname) => {
         await until(() => fixture.documents.length >= count, "Home crossing retained the prior document");
         assert.equal(fixture.documents.length, count);
@@ -621,16 +627,16 @@ try {
       await hydrate();
       await navigate('.site-footer a[href="/privacy"]', "/privacy");
       assert.equal(fixture.documents.length, 1, "ordinary non-Home navigation was converted to a document load");
-      await navigate('.site-footer a[href="/gallery"]', "/gallery");
+      await openGallery();
       await hydrate();
-      await navigate(".footer-brand-link", "/");
+      await navigate(".header-wrap > .brand", "/");
       await documentPolicy(2, "/");
       await hydrate();
       if (!navigationOnly) {
         await expectLive(page);
         await activate(page);
       }
-      await navigate('.site-footer a[href="/gallery"]', "/gallery");
+      await openGallery();
       await documentPolicy(3, "/gallery");
       assert.equal(await iframe(page).count(), 0);
       await hydrate();

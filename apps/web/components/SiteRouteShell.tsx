@@ -1,5 +1,7 @@
 "use client";
 
+import { LanguageNotice } from "@/components/locale/Locale";
+
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -46,9 +48,10 @@ function OrdinarySiteShell({ children, reviewCakes, year }: ShellProps) {
           fetchPriority="low"
         />
       </div>
+      <LanguageNotice />
       <GuildTrail key={pathname} pathname={pathname} />
       {children}
-      <SiteFooter authState={auth.authState} launchSpinnerViewer={auth.launchSpinnerViewer} reviewCakes={reviewCakes} year={year} />
+      <SiteFooter year={year} />
       {process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW !== "1" && pathname && pathname !== "/shop" && (
         <>
           <Analytics />

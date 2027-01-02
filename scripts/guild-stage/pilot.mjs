@@ -48,6 +48,12 @@ export function parse(body) {
   const { role, action, id, fields, kind, reason, slot, requestId } = body;
   if (!roles.includes(role) || !operations.includes(action)) return;
   const opts = {};
+  if (Object.hasOwn(body, "handle")) {
+    if (!(action === "view" || (action === "share" && body.sharing === true)) ||
+      typeof body.handle !== "string" || !/^[a-z][a-z0-9-]{1,22}[a-z0-9]$/.test(body.handle) ||
+      /--|[0-9]{6}/.test(body.handle)) return;
+    opts.handle = body.handle;
+  }
   if (caseOps.includes(action)) {
     if (
       typeof id !== "string" ||

@@ -55,7 +55,12 @@ export function cleanProfilePayload(payload: EditableProfilePayload = {}) {
   Object.entries(SAFE_PROFILE_FIELDS).forEach(([key, rules]) => {
     if (!(key in payload)) return;
     const raw = payload[key as keyof EditableProfilePayload];
-    const value = typeof raw === "string" ? raw.trim() : raw == null ? "" : String(raw).trim();
+    const trimmed = typeof raw === "string" ? raw.trim() : raw == null ? "" : String(raw).trim();
+    // Keep leading zeroes and accept full-width digits without coercing an ID to a number.
+    const value = key === "game_uid" ? trimmed.replace(/[０-９]/g, digit => digit.normalize("NFKC")) : trimmed;
+    if (key === "game_uid" && (raw != null && typeof raw !== "string" || /[^0-9]/.test(value))) {
+      throw new Error("Enter digits only for your WWM UID, or leave it blank.");
+    }
 
     if (!value) {
       if ("required" in rules && rules.required) throw new Error("Display name is required.");
@@ -113,12 +118,15 @@ export async function getCurrentProfile() {
   }
 }
 
-export async function updateCurrentProfile(payload: EditableProfilePayload) {
+export async function updateCurrentProfile(
+  payload: EditableProfilePayload, owner: string | undefined, revision: string | null | undefined,
+) {
   try {
     const client = requireBrowserSupabaseClient();
     const userResult = await getCurrentUser();
     const user = userResult.data?.user;
     if (!userResult.ok || !user) throw new Error("Sign in before updating your profile.");
+    if (owner !== user.id || !revision) throw new Error("Reload your account to review your profile.");
 
     const clean = cleanProfilePayload(payload);
     if (!Object.keys(clean).length) throw new Error("No editable profile fields were provided.");
@@ -127,6 +135,7 @@ export async function updateCurrentProfile(payload: EditableProfilePayload) {
       .from("member_profiles")
       .update(clean)
       .eq("id", user.id)
+      .eq("updated_at", revision)
       .select("*")
       .maybeSingle();
 
@@ -140,6 +149,7 @@ export async function updateCurrentProfile(payload: EditableProfilePayload) {
       });
     }
 
+    if (!data || data.id !== owner) throw new Error("Your profile changed. Reload your account before saving again.");
     return okResult(data as MemberProfile, "Profile saved.");
   } catch (error) {
     return failedResult<MemberProfile>(error);

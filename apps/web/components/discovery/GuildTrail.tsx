@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/locale/Locale";
+
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +19,7 @@ const other: Record<string, string> = {
 };
 
 export function GuildTrail({ pathname }: { pathname: string }) {
+  const { t } = useLanguage();
   const trigger = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState<ReturnType<typeof searchLocation>>(null);
   const original = useRef("");
@@ -47,23 +50,23 @@ export function GuildTrail({ pathname }: { pathname: string }) {
     <div className="container guild-trail">
       {pathname === "/" ? (
         <nav aria-label="On this page">
-          <a href="#whats-new">What&apos;s New</a>
-          <a href="#bulletin">Guild Bulletin</a>
-          <a href="#spotlightCard">Spotlight</a>
-          <a href="#home-gallery">Gallery</a>
+          <a href="#whats-new">{t("What's New")}</a>
+          <a href="#bulletin">{t("Guild Bulletin")}</a>
+          <a href="#spotlightCard">{t("Spotlight")}</a>
+          <a href="#home-gallery">{t("Gallery")}</a>
         </nav>
       ) : (
         <nav aria-label="Breadcrumb">
-          <Link href="/" prefetch={false}>Home</Link>
-          {rules && <Link href="/raffle" prefetch={false}>Raffle</Link>}
-          {reward && <Link href="/perks/rewards" prefetch={false}>Rewards</Link>}
+          <Link href="/" prefetch={false}>{t("Home")}</Link>
+          {rules && <Link href="/raffle" prefetch={false}>{t("Raffle")}</Link>}
+          {reward && <Link href="/perks/rewards" prefetch={false}>{t("Rewards")}</Link>}
           {pathname.startsWith("/perks/") && !reward && <Link href="/perks" prefetch={false}>Mochi Cakes</Link>}
-          {pathname.startsWith("/account/") && <Link href="/account" prefetch={false}>Account</Link>}
-          <span aria-current="page">{label}</span>
+          {pathname.startsWith("/account/") && <Link href="/account" prefetch={false}>{t("Account")}</Link>}
+          <span aria-current="page">{t(label)}</span>
         </nav>
       )}
       <button ref={trigger} type="button" aria-haspopup="dialog" className="guild-find"
-        onClick={() => setSearch(searchLocation("#search"))}>Search</button>
+        onClick={() => setSearch(searchLocation("#search"))}>{t("Search")}</button>
       {search && <Search initial={search} close={close} />}
     </div>
   );

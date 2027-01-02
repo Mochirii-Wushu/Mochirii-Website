@@ -72,10 +72,8 @@ const retiredMembersRouteFiles = [
 const navGroupItems = extractItems(navGroups);
 const publicItems = [...navGroupItems, ...extractItems(publicUtilityLinks)];
 const accountItems = extractItems(accountWorkflowLinks);
-const footerItems = extractItems(footer);
 
 assertAdjacentLink("site navigation Guild order", navGroupItems, SOCIAL_HOST, "Social", FORUMS_HOST, "Forums");
-assertAdjacentLink("SiteFooter Guild order", footerItems, SOCIAL_HOST, "Social", FORUMS_HOST, "Forums");
 
 const forbiddenGroupHrefs = ["/members", "/social", "/gallery-submit", "/leader-dashboard", "/spinner"];
 
@@ -111,7 +109,7 @@ assertIncludes("SiteHeader account controls", header, `aria-controls="nav-menu-a
 assertNotIncludes("Disclosure buttons do not open ARIA menus", header, "aria-haspopup");
 assertNotIncludes("Primary navigation uses native links", header, 'role="menu');
 assertIncludes("Each group controls its own disclosure", header, 'aria-controls={`nav-menu-${group.id}`}');
-assertIncludes("SiteFooter navigation landmark", footer, '<nav className="footer-cols" aria-label="Footer navigation">');
+assertIncludes("SiteFooter content landmark", footer, '<footer className="site-footer" role="contentinfo">');
 assertIncludes("SiteHeader account controls", header, `aria-expanded={openGroup === "account"}`);
 assertIncludes("SiteHeader moderator auth marker", headerNavigation, `"data-auth-moderator"`);
 assertIncludes("SiteHeader spinner viewer auth marker", headerNavigation, `"data-auth-spinner-viewer"`);
@@ -137,10 +135,8 @@ for (const detail of ["shop.mochirii.com", "<form", "redirect(", "<iframe", "<sc
 }
 assertNotIncludes("Guild Shop destination", navSource, "shop.mochirii.com");
 assertIncludes("Guild Shop in public utilities", publicUtilityLinks, "shopLink,");
-assertIncludes("Guild Shop in footer", footer, "shopLink,");
 assertIncludes("Mochi Cakes guild entry", navSource, 'href: "/perks", label: "Mochi Cakes"');
 assertIncludes("Mochi Cakes preview-only header", header, "reviewCakes ? navGroups.map");
-assertIncludes("Mochi Cakes preview-only footer", footer, "reviewCakes ? [...guildLinks, mochiCakesLink]");
 for (const surface of [navSource, header, footer, homePage, shop]) {
   for (const detail of ["Mochirii LLC", "Business mailing address", "Macadam Ave", "503) 272-7295", "tel:+15032727295"]) {
     assertNotIncludes("Guild public business-info separation", surface, detail);
@@ -160,21 +156,12 @@ for (const file of retiredMembersRouteFiles) {
   if (existsSync(resolve(root, file))) failures.push(`${file}: retired members route surface must stay removed.`);
 }
 
-assertIncludes("SiteFooter public URL config", footer, `"@/lib/public-urls"`);
-assertIncludes("SiteFooter Social", footer, `href: SOCIAL_HOST, label: "Social", external: true`);
-assertIncludes("SiteFooter Forums", footer, `href: FORUMS_HOST, label: "Forums", external: true`);
-assertIncludes("SiteFooter Mochi Pets", footer, `href: "/games/mochi-pets", label: "Mochi Pets"`);
-assertIncludes("SiteFooter Join CTA", footer, `Join Mōchirīī <ShellIcon name="arrow" />`);
-assertIncludes("SiteFooter Discord destination", footer, "href={DISCORD_INVITE_URL}");
-assertCount("SiteFooter Join CTA", footer, `Join Mōchirīī <ShellIcon name="arrow" />`, 1);
-assertIncludes("SiteFooter recruitment link", footer, [
-  `                <Link className="footer-link" href="/recruitment">`,
-  "                  View Recruitment",
-  "                </Link>",
-].join("\n"));
-assertCount("SiteFooter recruitment link", footer, `href="/recruitment"`, 1);
-assertNotIncludes("SiteFooter retired recruitment label", footer, "Recruitment Tips");
-assertNotIncludes("SiteFooter retired recruitment label", footer, "Recruitment Note");
+assertCount("SiteFooter exact destinations", footer, "href=", 3);
+assertIncludes("SiteFooter guild copyright", footer, 'id="copyright-text">© {year} Mōchirīī');
+assertIncludes("SiteFooter game", footer, '>Where Winds Meet</span>');
+for (const removed of ["<Image", "<ShellIcon", "OfficialGuildProfiles", "SpinnerViewerNavLink", "shopLink", "mochiCakesLink", "DISCORD_INVITE_URL", "footer-cols", "footer-cta", "footer-brand", "footer-desc"]) {
+  assertNotIncludes("Compact footer", footer, removed);
+}
 assertIncludes("Home Discord destination", homePage, "href={DISCORD_INVITE_URL}");
 assertIncludes("Account Discord destination", accountPanel, "href={DISCORD_INVITE_URL}");
 assertIncludes("Join Discord destination", discordServerPreview, "href={DISCORD_INVITE_URL}");
@@ -184,9 +171,6 @@ assertNotIncludes("SiteFooter", footer, "hidden:");
 assertNotIncludes("SiteFooter", footer, "data-auth-");
 assertNotIncludes("SiteFooter public Social", footer, `href: "/social", label: "Social"`);
 assertNotIncludes("SiteFooter signed-out HTML", footer, `href="/spinner"`);
-assertIncludes("SiteFooter authenticated Spinner", footer, "<SpinnerViewerNavLink");
-assertIncludes("SiteFooter authenticated Spinner", footer, "hidden={!authState.spinnerViewer}");
-assertIncludes("SiteFooter official profiles", footer, '<OfficialGuildProfiles placement="footer" />');
 assertIncludes("Official social profile heading", officialGuildProfiles, "Official Social Profiles");
 assertNotIncludes("Official social profile heading", officialGuildProfiles, "Official profiles");
 assertIncludes("SiteFooter legal navigation", footer, 'aria-label="Privacy and support"');
@@ -246,7 +230,7 @@ for (const unsupportedClaim of [
 assertIncludes("official profile semantics", officialGuildProfiles, 'role="group"');
 assertIncludes("official profile semantics", officialGuildProfiles, "Official Mōchirīī social profiles in the Guild menu");
 assertIncludes("official profile semantics", officialGuildProfiles, "Official Mōchirīī social profiles in the mobile menu");
-assertIncludes("official profile semantics", officialGuildProfiles, "Official Mōchirīī social profiles in the footer");
+assertNotIncludes("official profile semantics", officialGuildProfiles, 'placement === "footer"');
 
 if (JSON.stringify(OFFICIAL_GUILD_PROFILES.map((profile) => profile.href)) !== JSON.stringify(expectedOfficialGuildProfileUrls)) {
   failures.push("official guild channel URLs or handle choices do not match the reviewed candidate set.");
@@ -283,7 +267,7 @@ assertIncludes("social page metadata", socialPage, "Mōchirīī Social Access");
 assertIncludes("social page intro", socialPage, "Verified guild members can continue to the private guild social platform.");
 assertIncludes("current live state", currentState, "public website information surface");
 assertIncludes("integration runbook", runbook, "public information site");
-assertIncludes("integration runbook Forums handoff", runbook, "Header and footer Forums links hand off directly to `https://forums.mochirii.com`");
+assertIncludes("integration runbook Forums handoff", runbook, "Header Forums links hand off directly to `https://forums.mochirii.com`");
 assertIncludes("integration runbook Forums ownership", runbook, "the separate Forums repository and runtime remain the sole owners");
 
 checkScenario("signed-out", { signedIn: false, activeMember: false, moderator: false, spinnerViewer: false });
@@ -292,7 +276,6 @@ checkScenario("active-unverified", { signedIn: true, activeMember: true, moderat
 checkScenario("manual-approved-viewer", { signedIn: true, activeMember: false, moderator: false, spinnerViewer: true });
 checkScenario("active-verified-viewer", { signedIn: true, activeMember: true, moderator: false, spinnerViewer: true });
 checkScenario("moderator", { signedIn: true, activeMember: true, moderator: true, spinnerViewer: true });
-checkFooter();
 
 if (failures.length) {
   console.error("Site navigation check failed.");
@@ -302,7 +285,7 @@ if (failures.length) {
 
 console.log("Site navigation OK.");
 console.log("- Header Social, Forums, and the public Mochi Pets page live in the Guild dropdown.");
-console.log("- Footer Social, Forums, and Mochi Pets links are public.");
+console.log("- Footer contains only guild attribution, privacy, data deletion and support.");
 console.log("- Ranks links to Leaders; Join and Recruitment labels match the approved copy.");
 console.log("- All live Website Discord links use the canonical owner-approved invite.");
 console.log("- Official profile surfaces pin the approved Facebook, Instagram, TikTok, Twitch, and YouTube URLs.");
@@ -468,16 +451,6 @@ function checkScenario(label, state) {
   }
   if (!items.some((item) => item.href === FORUMS_HOST && item.label === "Forums" && item.external)) {
     failures.push(`header ${label}: expected public Forums link to the configured Forums host.`);
-  }
-}
-
-function checkFooter() {
-  checkDuplicates("footer", footerItems);
-  if (!footerItems.some((item) => item.href === SOCIAL_HOST && item.label === "Social" && item.external)) {
-    failures.push(`footer: expected visible Social link to ${SOCIAL_HOST}.`);
-  }
-  if (!footerItems.some((item) => item.href === FORUMS_HOST && item.label === "Forums" && item.external)) {
-    failures.push("footer: expected visible Forums link to the configured Forums host.");
   }
 }
 

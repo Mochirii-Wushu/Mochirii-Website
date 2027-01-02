@@ -53,3 +53,24 @@ test("a second sign-in reads the current member balance without retrying the awa
   ctx.run = () => { ctx.revision++; return { status: "already" }; };
   assert.equal((await contributionQueue(ctx, { action: "login", revision: 7 })).status, "session-required");
 });
+
+test("private progress and bounded receipts are visible to the acting member only", async () => {
+  const progress = { state: "unavailable", gross: 1, held: 0, pending: 0 };
+  const history = Array.from({ length: 60 }, () => ({
+    label: "Earned Mochi Cakes", cakes: 1, time: "2027-01-01T04:00:00Z", rewardId: null,
+    id: 1010, requestId: id, userId: "private",
+  }));
+  for (const role of ["member", "reviewer", "registrar", "corrector", "appeal", "newcomer"]) {
+    const result = await contributionQueue({ role, revision: 1, run: () => ({ ...fixture, progress, history }) },
+      { action: "status" });
+    assert.equal(result.status, "ok");
+    assert.equal("entries" in result, role === "member");
+    assert.equal("progress" in result, role === "member");
+    if (role === "member") {
+      assert.deepEqual(result.progress, progress);
+      assert.equal(result.entries.length, 50);
+      assert.equal(result.entries[0].id, 0);
+      assert.doesNotMatch(JSON.stringify(result.entries), /private|requestId|userId|1010/);
+    }
+  }
+});

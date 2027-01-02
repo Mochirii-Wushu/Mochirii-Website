@@ -213,3 +213,31 @@ export async function listMyGallerySubmissions() {
     return failedResult<GallerySubmission[]>("Your submissions could not be loaded.");
   }
 }
+
+// Never create a shareable storage URL. Both the row and object use the
+// current member session under their own RLS policies.
+export async function readOwnSubmission(id: string, signal: AbortSignal) {
+  if (!isolatedFromLiveStorage()) throw new Error();
+  const { GALLERY_UUID, inspectGalleryInput, validateGalleryInputSize } = await import("../gallery/media-policy");
+  if (!GALLERY_UUID.test(id)) throw new Error();
+  const auth = await requireAuth();
+  const owner = auth.ok && auth.data?.user.id;
+  if (!owner || !GALLERY_UUID.test(owner)) throw new Error();
+  const client = requireBrowserSupabaseClient();
+  const { data: row, error } = await client.from("gallery_submissions")
+    .select("storage_path,size_bytes,mime_type")
+    .eq("id", id).eq("user_id", owner).eq("storage_bucket", MEMBER_GALLERY_BUCKET)
+    .abortSignal(signal).single();
+  if (error || !row || !acceptedTypes.has(row.mime_type)) throw new Error();
+  const path = String(row.storage_path);
+  if (!path.startsWith(owner + "/") || !/^(?:tus-v1\/)?[a-z0-9_-]{1,128}\.(?:jpe?g|webp|png)$/i.test(path.slice(owner.length + 1))) throw new Error();
+  validateGalleryInputSize(row.size_bytes);
+  const { data, error: downloadError } = await client.storage.from(MEMBER_GALLERY_BUCKET)
+    .download(path, {}, { signal, cache: "no-store" });
+  if (downloadError || !data || data.size !== row.size_bytes || data.type !== row.mime_type) throw new Error();
+  const meta = inspectGalleryInput(new Uint8Array(await data.arrayBuffer()));
+  if (meta.mimeType !== row.mime_type || signal.aborted) throw new Error();
+  const session = await getCurrentSession();
+  if (session.data?.session?.user.id !== owner) throw new Error();
+  return data;
+}

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import type { EquipmentSlot, JadeAccount } from "@/lib/jade-pavilion/types";
-import { profileLink, type ProfileDraft, type ProfileResult, type ProfileView } from "@/lib/jade-pavilion/profile";
+import { normalizeHandle, profileLink, validHandle, type ProfileDraft, type ProfileResult, type ProfileView } from "@/lib/jade-pavilion/profile";
 import { readSampleProfile, saveSampleProfile, viewSampleProfile } from "@/lib/jade-pavilion/actions";
 import { useReviewSession } from "./RewardCatalogue";
 import { MemberProfileCard } from "./MemberProfileCard";
@@ -11,6 +11,7 @@ import { MemberProfileCard } from "./MemberProfileCard";
 export type ProfileRequest = (body:
   | { operation: "profile-read" | "profile-revoke" }
   | { operation: "profile-view"; link: string }
+  | { operation: "profile-find"; handle: string }
   | ({ operation: "profile-save"; revision: string } & ProfileDraft)
 ) => Promise<ProfileResult>;
 
@@ -44,6 +45,7 @@ export function OwnerProfile({ account, request, equip }: {
     if (next.status === "conflict") {
       throw new Error("Profile changed");
     }
+    if (next.status === "handle-unavailable") throw new Error("Handle unavailable");
     if (next.status !== "ok") {
       if (next.status === "session-required") setState(next);
       throw new Error("Profile update failed");
@@ -54,25 +56,57 @@ export function OwnerProfile({ account, request, equip }: {
 
   return <MemberProfileCard profile={{ ...state.profile, equipped: account.equipped,
     achievements: account.owned.length ? ["First reward redeemed"] : [] }}
-    owner={{ sharing: state.sharing, fields: state.fields, link: state.link,
+    owner={{ sharing: state.sharing, fields: state.fields, link: state.link, handle: state.handle,
       owned: account.owned, sample: Boolean(account.persona), save, equip }} />;
+}
+
+function ProfileLookup({ sample, refresh }: { sample: boolean; refresh: () => void }) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [invalid, setInvalid] = useState(false);
+  return <form role="search" aria-label="Guild profile" className="jade-member-form" onSubmit={event => {
+    event.preventDefault();
+    const handle = normalizeHandle(input.current?.value ?? "");
+    if (!validHandle(handle)) {
+      setInvalid(true);
+      input.current?.focus();
+      return;
+    }
+    setInvalid(false);
+    // The fragment stays out of request URLs, search indexes and referrers.
+    if (window.location.hash === "#@" + handle) refresh();
+    else window.location.hash = "@" + handle;
+  }}>
+    <label>Find by handle
+      <input ref={input} required type="text" maxLength={25} autoComplete="off" spellCheck={false}
+        autoCapitalize="none" aria-describedby={id} aria-invalid={invalid}
+        onChange={() => setInvalid(false)} />
+    </label>
+    <p id={id}>{sample ? "Only a sample handle shared in this browser can be found."
+      : "Enter an exact handle. Only verified members who chose to be found appear here."}</p>
+    {invalid && <p role="alert">Check the handle. Use 3 to 24 letters, digits or hyphens.</p>}
+    <div className="jade-actions"><button type="submit">Find profile</button></div>
+  </form>;
 }
 
 export function SharedProfile({ request, reviewMember }: { request?: ProfileRequest; reviewMember?: boolean }) {
   useReviewSession(reviewMember);
-  const [profile, setProfile] = useState<ProfileView | null>();
+  const [attempt, setAttempt] = useState(0);
+  const [profile, setProfile] = useState<ProfileView | null | "empty">();
   useEffect(() => {
     let revision = 0;
     async function read() {
       const check = ++revision;
       setProfile(undefined);
       const link = window.location.hash.slice(1);
-      if (!profileLink.test(link)) {
-        setProfile(null);
+      const handle = link.startsWith("@") ? link.slice(1) : "";
+      if (!profileLink.test(link) && !validHandle(handle)) {
+        setProfile(link ? null : "empty");
         return;
       }
       try {
-        const result = request ? await request({ operation: "profile-view", link }) : await viewSampleProfile(link);
+        const result = request ? await request(handle ? { operation: "profile-find", handle }
+          : { operation: "profile-view", link }) : await viewSampleProfile(link);
         if (revision === check) {
           setProfile(request ? result && "status" in result && result.status === "ok" ? result.profile : null
             : result && "alias" in result ? result : null);
@@ -98,13 +132,14 @@ export function SharedProfile({ request, reviewMember }: { request?: ProfileRequ
       window.removeEventListener("pageshow", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [request]);
+  }, [request, attempt]);
 
   return <main className="jade-pavilion" id="main">
     <div className="jade-wrap">
       <h1>{request ? "Member profile" : "Shared profile preview"}</h1>
-      {profile === undefined ? <p role="status">Checking access…</p> : profile
-        ? <MemberProfileCard profile={profile} sample={!request} />
+      <ProfileLookup sample={!request} refresh={() => setAttempt(value => value + 1)} />
+      {profile === "empty" ? null : profile === undefined ? <p role="status">Checking access…</p> : profile
+        ? <><p role="status">Profile found.</p><MemberProfileCard profile={profile} sample={!request} /></>
         : <p role="status">This profile is unavailable. Check the link and your guild access.</p>}
       <Link className="jade-link" href="/account/collection" prefetch={false}>Your Collection</Link>
     </div>

@@ -96,8 +96,8 @@
       "id": "metadata-smoke",
       "path": "scripts/check-observability-metadata-smoke.mjs",
       "scope": "offline metadata contract; live mode is not claimed by this ledger",
-      "bytes": 29896,
-      "sha256": "910B716D251E5E44707A54FDDF1448394622C6D3BC267D4DB9B8125855FEEEF9",
+      "bytes": 29883,
+      "sha256": "BF63A40826C61D20F65926D3201C684CDC6C399736A3D85CB2A6FB0C160D3BFA",
       "status": "verified_source"
     },
     {
@@ -128,8 +128,8 @@
       "id": "public-url-config",
       "path": "apps/web/config/public-urls.json",
       "scope": "canonical Website origin source used by route URL evidence",
-      "bytes": 1397,
-      "sha256": "5602217D08A7B8D29AC89A3129557063658D3FDC23F1ECD34F2B19A7BBA0EB1D",
+      "bytes": 1347,
+      "sha256": "B9532865C74F526DE36A75ED4D64F9D575EF6A2FDA7E4BCCFDCD0734109DEAA0",
       "status": "verified_source"
     },
     {
@@ -160,8 +160,8 @@
       "id": "site-navigation",
       "path": "scripts/check-site-navigation.mjs",
       "scope": "source-only shared navigation contract; no browser journey claim",
-      "bytes": 29655,
-      "sha256": "4A8F5270DCB6EE6E19B652B3556AF28565B66345194453C9DECC4D3CE1359876",
+      "bytes": 27938,
+      "sha256": "0216404E89F37E423CB754415E3795D3699CA7DBEBDA6A21D8E38679B07ADC88",
       "status": "verified_source"
     }
   ],

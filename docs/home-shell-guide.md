@@ -79,7 +79,7 @@ canonical Next Home route, and intentionally scoped. Any seal poem change requir
 
 Header behavior comes from `apps/web/components/SiteHeader.tsx`, its focused helpers under `apps/web/components/site-header`, and controlled navigation data in `apps/web/lib/site-navigation.ts`.
 
-The header and footer brand blocks match: the prominent `Mōchirīī` guild name sits above the concise `Asia Pacific Guild` regional label. Keep the game name in metadata and approved supporting contexts instead of the brand subtitle.
+The header retains the brand lockup: the prominent `Mōchirīī` guild name sits above the concise `Asia Pacific Guild` regional label. Keep the game name in metadata and approved supporting contexts instead of the brand subtitle.
 
 Current desktop navigation:
 
@@ -113,48 +113,13 @@ The Next root layout uses two tracked Latin WOFF2 files through `next/font/local
 
 The exact game name may remain in header brand text and shared shell metadata contexts.
 
+The language chooser uses explicit `?lang=` deep links on ordinary pages and keeps a browser preference on this device. Authentication, consent and service handoffs keep their original query strings. Use the local dictionary for first-party labels. Keep guild names, rank names, member posts and official policy copy intact. Outside English, the header explains that untranslated material remains in English. The newest dated published announcement supplies the Bulletin headline, date and destination. The legacy home record supplies its artwork.
+
 ## 5. Footer
 
 Footer presentation and links come from `apps/web/components/SiteFooter.tsx`; `apps/web/components/SiteRouteShell.tsx` owns the ordinary shared shell and omits it only for the isolated Spinner route family.
 
-Current footer content:
-
-- Brand link to Home.
-- Emblem image.
-- Compact identity description.
-- Exact identity description: `Mōchirīī is an Asia Pacific Where Winds Meet guild for casual players, guild events, and member projects.`
-- Discord `Join Mōchirīī` CTA with `target="_blank"` and `rel="noopener noreferrer"`.
-- `View Recruitment` link.
-- Guild, Culture, and Updates navigation columns.
-- `Official Social Profiles` renders from the shared canonical profile collection. Facebook, Instagram, TikTok,
-  Twitch, and YouTube appear in both header and footer.
-- Copyright year rendered by the Footer component.
-- Footer metadata line with the game name.
-- Privacy and Data Deletion links.
-- Public support contact at `support@mochirii.com`.
-
-The two linked pages are deliberately scoped to current Website source and request intake. They do not claim a
-complete cross-service legal notice, a verified mailbox service level, a universal retention schedule, or automatic
-removal of third-party copies. Provider and counsel-backed statements remain separate release gates.
-
-Keep the footer compact. It should remain a shared navigation and identity surface, not a full mission statement or duplicate Recruitment/Join content.
-
-Official Social Profiles are direct HTTPS links, not embeds. Keep provider URLs out of components, never add social
-widgets or SDKs, and do not load provider assets or requests before a visitor activates a link. General-purpose
-provider marks belong only under `apps/web/public/assets/social-profiles` and must satisfy that directory's provenance
-and permission contract; authentication-provider marks are not reusable.
-
-The owner-approved homepage stream is a narrow exception for its own focused
-component, not the profile links or shared shell. It uses a same-origin public
-status endpoint; only explicit Watch here activation may load the official
-Twitch iframe. Do not load provider SDKs, thumbnails, preconnections or frames
-before activation. Preserve the existing header/footer no-embed tests.
-Activation is kept only in component memory for the current observed broadcast
-fingerprint. A changed fingerprint, unavailable status, expiry or backgrounding
-requires another click. Cached status cannot extend its original expiry, and
-polling cannot guarantee detection of every reconnect or unobserved broadcast.
-Home/non-Home navigation obtains a fresh document to apply the destination's
-exact frame policy; do not widen shared CSP merely to support client routing.
+The footer contains the current UTC+8 copyright year, Mōchirīī, Where Winds Meet, Privacy, Data Deletion and the support email. Keep the last three destinations underlined and keyboard accessible. Official profiles, Shop, guild navigation and account actions belong in the header and mobile navigation only.
 
 ## 6. App Router Ownership
 
@@ -312,7 +277,7 @@ responsive contract on that production-mode Next app at `127.0.0.1:8765`.
 - Seal poem renders unchanged.
 - Key links resolve.
 - The exact approved Facebook, Instagram, TikTok, Twitch, and YouTube profiles appear in the desktop Guild dropdown,
-  mobile Official Social Profiles group, and footer without provider requests before activation.
+  mobile Official Social Profiles group, and the three footer destinations without provider requests before activation.
 - Mobile widths `360px`, `390px`, and `768px` have no horizontal overflow.
 - No console-breaking errors occur.
 - Supabase page shell does not cause signed-out runtime errors.

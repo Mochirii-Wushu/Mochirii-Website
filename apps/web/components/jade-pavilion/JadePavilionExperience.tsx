@@ -1,6 +1,7 @@
 "use client";
 
 import { PilotRules } from "./PilotRules";
+import { CakesHistory, CakesSummary } from "./CakesSummary";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useRef, useState, useTransition } from "react";
@@ -49,7 +50,6 @@ const failureCopy = {
   conflict: "Your collection changed. Check the reward and try again.",
   unavailable: "Your collection could not be loaded. Try again.",
 };
-const ledgerTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Singapore" });
 
 type Run = (action: JadeMutation | (() => Promise<JadePavilionResult>), message: string, signOut?: boolean) => void;
 
@@ -177,9 +177,6 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
   const owned = jadeCatalogue.filter((reward) => account.owned.includes(reward.id));
   const equipped = owned.filter((reward) => Object.values(account.equipped).includes(reward.id));
   const { visible: offers, controls, list, total, showMore } = useRewardFilters(account, fullIndex, true);
-  const earned = account.ledger.reduce((sum, entry) => sum + Math.max(0, entry.cakes), 0);
-  const spent = account.ledger.reduce((sum, entry) => sum + (entry.rewardId ? -entry.cakes : 0), 0);
-  const corrected = account.ledger.reduce((sum, entry) => sum + (!entry.rewardId && entry.cakes < 0 ? -entry.cakes : 0), 0);
   const visible = offers.filter((reward): reward is Reward => "slot" in reward);
   const stickerCount = equipped.reduce((total, item) => total + (item.slot === "sticker" ? item.art.length : 0), 0);
   return (
@@ -249,18 +246,7 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
         </div>
       </section>}
       </div>
-      <section className="jade-section" aria-labelledby="jade-ledger">
-        <h2 id="jade-ledger">Cakes history</h2>
-        <p>Remaining balance · {cakeCount(account.balance)}</p>
-        {account.ledger.length > 0 && <p>Last {account.ledger.length} entries · {earned} credited · {spent} spent · {corrected} corrected</p>}
-        {!account.ledger.length && <p>Your earned and redeemed Cakes will appear here.</p>}
-        <ul className="jade-ledger">
-          {account.ledger.map((entry) => <li key={entry.id}>
-            <span>{entry.label} <time dateTime={entry.time}>{ledgerTime.format(new Date(entry.time))} SGT</time></span>
-            <span>{entry.cakes > 0 ? "+" : ""}{entry.cakes} Cakes</span>
-          </li>)}
-        </ul>
-      </section>
+      <CakesHistory account={account} />
     </>
   );
 }
@@ -318,6 +304,7 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
           setMessage(signOut && next.status === "session-required" ? success : memberRequest && next.status === "session-required" ? "Sign in with a verified guild account." : failureCopy[next.status]);
         }
       } catch {
+        if (memberRequest) setSnapshot({ status: "unavailable" });
         setMessage(failureCopy.unavailable);
       }
       requestAnimationFrame(() => {
@@ -343,7 +330,7 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
             <a href="#jade-redeem" className="jade-link">{account && rewardState(account, detail) ? "View ownership" : "Check cost"}</a>
           </div></>}
           {memberRequest && !account && view.page !== "collection" && view.page !== "detail" && <p>{result.status === "session-required"
-            ? <><Link href="/auth">Sign in</Link> with a verified guild account to open Your Collection.</>
+            ? <><Link href="/auth">Sign in</Link> with a verified guild account to {view.page === "how-it-works" ? "see your balance and earning progress." : "open Your Collection."}</>
             : "Your collection is unavailable. Refresh to try again."}</p>}
           {!memberRequest && !account && view.page !== "collection" && <p>{result.status === "disabled"
             ? "You can preview rewards. Earning and redemption are unavailable."
@@ -354,6 +341,7 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
         {view.page === "hub" && <section aria-labelledby="jade-launch">
           <div className="jade-actions">
             <Link href="/perks/rewards" className="jade-primary" prefetch={false}>Browse rewards</Link>
+            <Link href="/perks/how-it-works" className="jade-link" prefetch={false}>Earn Mochi Cakes</Link>
             <Link href="#jade-profile-border" className="jade-link">Preview your profile</Link>
           </div>
           <h2 id="jade-launch">Starter rewards</h2>
@@ -372,14 +360,15 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
         </details>}
         {view.page === "collection" && <Collection result={result} pending={pending} run={run} member={Boolean(memberRequest)} profileRequest={profileRequest} />}
         {view.page === "how-it-works" && account && <>
-          <p className="jade-balance">{cakeCount(account.balance)}</p>
+          <CakesSummary account={account} hub />
           {account.reviewMember ? <Link className="jade-link" href="/pilot" target="_top" prefetch={false}>Sign in and review contributions</Link>
             : account.persona ? <SampleContributions onChange={() => run(readJadePavilion, "Balance updated.")} />
             : contributionRequest && refreshWallet ? <Contributions request={contributionRequest}
                 onChange={() => run(refreshWallet, "Balance updated.")} />
             : <p>Contribution review is unavailable at the moment.</p>}
+          <CakesHistory account={account} compact />
         </>}
-        {view.page === "how-it-works" && <section className="jade-surface" aria-labelledby="jade-earn">
+        {view.page === "how-it-works" && <section className="jade-surface jade-section" aria-labelledby="jade-earn">
           <PilotRules />
           <h2 id="jade-earn">Redeem and equip</h2>
           <ol>

@@ -3398,36 +3398,34 @@ function productionScriptPayloadText(tag, text) {
 // Keep foreign SVG trees, alternate serialization, extra attributes, and SVG
 // in Flight rejected. This does not grant a new header or resource policy.
 function shellIconVerifier() {
-  const fingerprints = {
-    header: new Set([
+  const fingerprints = new Set([
       "4945733e3756913372d5a7710e6e0ed1981c766843b2094c9d27d8b34421fd3b",
       "8058ddcfd10c5b5192b014f771c9c95f365111c8bb405dd5bed106dc2f867fd9",
-    ]),
-    footer: new Set(["36fc02394bf62f23e4a2b9880b5beaedb1572cfbf5985cfa41bdbf75919cfeb4"]),
-  };
+    ]);
   const opening = '<svg class="shell-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
-  const glyphs = { header: [], footer: [] };
+  const glyphs = [];
+  let footerSeen = false;
   let region = "";
   return {
     boundary(tag, raw) {
       if (tag.name !== "header" && tag.name !== "footer") return;
       if (raw === '<header id="site-header" class="site-header">') region = "header";
-      else if (raw === '<footer class="site-footer" role="contentinfo">') region = "footer";
-      else region = "";
+      else {
+        if (raw === '<footer class="site-footer" role="contentinfo">') footerSeen = true;
+        region = "";
+      }
     },
     consume(html, start, cursor) {
-      if (!region || glyphs[region].length >= (region === "header" ? 45 : 4)
+      if (region !== "header" || footerSeen || glyphs.length >= 45
         || html.slice(start, cursor) !== opening) return -1;
       const path = /^<path d="[Mm][MmLlHhVvQqTtCcAaZz0-9. ,-]{1,160}"><\/path><\/svg>/.exec(html.slice(cursor, cursor + 200));
       if (!path) return -1;
-      glyphs[region].push(opening + path[0]);
+      glyphs.push(opening + path[0]);
       return cursor + path[0].length;
     },
     valid() {
-      if (!glyphs.header.length && !glyphs.footer.length) return true;
-      return ["header", "footer"].every((key) => fingerprints[key].has(
-        createHash("sha256").update(glyphs[key].join("")).digest("hex"),
-      ));
+      if (!glyphs.length) return true;
+      return footerSeen && fingerprints.has(createHash("sha256").update(glyphs.join("")).digest("hex"));
     },
   };
 }

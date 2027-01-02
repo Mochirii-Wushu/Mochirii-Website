@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ContributionList, type ContributionAction, type ContributionResult } from "./Contributions";
 import { PilotRules } from "./PilotRules";
-import { cakeCount, useReviewSession } from "./RewardCatalogue";
+import { CakesHistory, CakesSummary } from "./CakesSummary";
+import type { CakeProgress, LedgerEntry } from "@/lib/jade-pavilion/types";
+import { useReviewSession } from "./RewardCatalogue";
 
 const sources = { guide: "Guide update", mentoring: "Newcomer mentoring", site: "Accessibility improvement", discord: "Event support" };
 const kinds = { guide: "guide", mentoring: "mentoring", site: "accessibility", discord: "event-support" } as const;
@@ -24,6 +26,7 @@ const errors = {
 type Cases = Extract<ContributionResult, { status: "ok" }>["cases"];
 type Queue = {
   status: "ok"; role: keyof typeof roles; revision: number; opted?: boolean; balance?: number; alreadyChecked?: boolean;
+  progress?: CakeProgress; entries?: LedgerEntry[];
   cases: Array<Omit<Cases[number], "reference" | "kind"> & { kind: keyof typeof sources }>;
 };
 type Input = Exclude<ContributionAction, { operation: "register" }> | { operation: "register"; kind: keyof typeof sources }
@@ -88,6 +91,8 @@ export function ReviewContributions() {
   }
 
   const member = queue?.role === "member";
+  const wallet = member && queue.balance !== undefined && queue.entries
+    ? { balance: queue.balance, ledger: queue.entries, progress: queue.progress } : null;
   const cases = queue?.cases.map(item => ({ ...item, kind: kinds[item.kind], reference: new Date(item.createdAt).toLocaleDateString("en-GB", { timeZone: "Asia/Singapore" }) })) ?? [];
   return <main className="jade-pavilion" id="main">
     <div className="jade-wrap">
@@ -98,12 +103,12 @@ export function ReviewContributions() {
         <button type="button" disabled={busy} onClick={() => void act({ operation: "status" })}>Refresh</button>
       </div>
       <p ref={message} role="status" tabIndex={-1}>{busy ? "Checking your account…" : notice}</p>
+      {wallet && <CakesSummary account={wallet} hub />}
       {queue && <section className="jade-section jade-surface jade-contributions" aria-label="Contributions">
         <h2>{roles[queue.role]}</h2>
         <p>Fictional accounts only. Participation is optional. Guild activities stay free.</p>
         <PilotRules />
         {member && queue.balance !== undefined && <>
-          <p className="jade-balance">{cakeCount(queue.balance)}</p>
           <button type="button" disabled={busy} onClick={() => void act({ operation: queue.opted ? "login" : "opt-in" })}>
             {queue.opted ? "Check today’s sign-in" : "Join the 30-day pilot"}
           </button>
@@ -120,6 +125,7 @@ export function ReviewContributions() {
           run={action => action.operation === "register" ? Promise.resolve(false) : act(action)}
           leader={!member && queue.role !== "newcomer"} newcomer={queue.role === "newcomer"} />
       </section>}
+      {wallet && <CakesHistory account={wallet} compact />}
     </div>
   </main>;
 }

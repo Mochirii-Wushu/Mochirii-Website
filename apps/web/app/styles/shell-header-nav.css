@@ -248,3 +248,35 @@
   .nav-menu, .site-header .mobile-sheet{border:2px solid CanvasText;}
   .site-header .shell-icon, .site-footer .shell-icon{color:currentColor;}
 }
+
+.guild-language{
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:.4em;
+  color:var(--gold);
+  min-height:44px;
+  min-width:44px;
+  padding:0 6px;
+  font:600 .8rem/1.4 system-ui,sans-serif;
+  border-radius:8px;
+}
+.nav .guild-language::after{content:"";width:.45em;height:.45em;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-.15em) rotate(45deg);}
+.nav .guild-language select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.guild-language:focus-within{outline:3px solid currentColor;outline-offset:1px;}
+.guild-language:hover{background:rgba(255,244,227,.08);}
+.mobile-sheet .guild-language{justify-content:space-between;flex-wrap:wrap;padding:.4rem;}
+.mobile-sheet .guild-language select{font:inherit;min-height:44px;max-width:100%;color:var(--cream);background:#15382d;border:1px solid #c59a68;border-radius:8px;padding:.4em;}
+.guild-language-note{padding-block:.45rem;font:500 .9rem/1.5 system-ui,sans-serif;color:var(--cream);background:#15382d;overflow-wrap:anywhere;}
+html:not(:lang(en)) :is(.display-title,.section-title){text-wrap:balance;overflow-wrap:anywhere;}
+html:not(:lang(en)) :is(.nav-link,.nav-item,.mobile-link,.nav-trigger,.guild-trail a,.guild-trail button){white-space:normal;overflow-wrap:anywhere;min-width:0;}
+html:not(:lang(en)) .nav-auth-slot{min-width:0;width:auto;}
+@media (min-width:981px) and (max-width:1240px){
+  .nav-link{padding-inline:6px;}
+  .nav-link:not(.nav-trigger) .shell-icon{display:none;}
+}
+@media (forced-colors:active){
+  .nav .guild-language select{position:static;opacity:1;width:6rem;}
+  .nav .guild-language span,.nav .guild-language::after{display:none;}
+}

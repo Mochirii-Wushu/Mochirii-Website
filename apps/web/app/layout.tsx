@@ -1,3 +1,4 @@
+import { guildYear } from "@/lib/guild-year";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
@@ -93,7 +94,7 @@ export default function RootLayout({
   return (
     <html lang={SITE_LANGUAGE} className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body data-page="home">
-        <SiteRouteShell reviewCakes={isMemberPerksPreviewConfigured()} year={new Date().getFullYear()}>{children}</SiteRouteShell>
+        <SiteRouteShell reviewCakes={isMemberPerksPreviewConfigured()} year={guildYear()}>{children}</SiteRouteShell>
       </body>
     </html>
   );

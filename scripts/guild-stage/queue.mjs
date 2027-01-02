@@ -44,6 +44,11 @@ export async function contributionQueue(context, body) {
   return {
     status: "ok", role, revision: context.revision, cases,
     ...(alreadyChecked ? { alreadyChecked: true } : {}),
-    ...(role === "member" ? { balance: result.balance, opted: result.opted } : {}),
+    ...(role === "member" ? {
+      balance: result.balance, opted: result.opted, progress: result.progress,
+      // No account, evidence, request or database identifiers in the local queue.
+      entries: result.history.slice(0, 50).map(({ label, cakes, time, rewardId }, id) =>
+        ({ id, label, cakes, time, rewardId })),
+    } : {}),
   };
 }

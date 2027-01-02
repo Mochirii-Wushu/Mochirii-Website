@@ -1,6 +1,6 @@
 import type { JadeAccount } from "./types.ts";
 
-export type ProfileDraft = { alias: string; bio: string; fields: string[]; sharing: boolean };
+export type ProfileDraft = { alias: string; bio: string; fields: string[]; sharing: boolean; handle?: string };
 export type ProfileView = {
   alias: string;
   rank?: string;
@@ -11,16 +11,32 @@ export type ProfileView = {
   achievements?: readonly string[];
 };
 export type ProfileResult =
-  | { status: "ok"; profile: ProfileView; fields: string[]; sharing: boolean; link?: string; revision?: string }
-  | { status: "invalid" | "unavailable" | "session-required" | "conflict" };
+  | { status: "ok"; profile: ProfileView; fields: string[]; sharing: boolean; link?: string; revision?: string; handle?: string }
+  | { status: "invalid" | "unavailable" | "session-required" | "conflict" | "handle-unavailable" };
 
 const fields = ["bio", "links", "equipped", "achievements", "gallery"];
 export const profileLink = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+const reserved = /^(admin|moderator|mod|official|staff|support|guildleader|viceleader|steward|hallleader|dharmapala|petalkeeper|lotuswarden|kitoko|mochirii|reaper|root|system|account|auth|login|logout|profile|privacy|members?|twills|meenari|blackheart|sinbell|mrssya)[0-9]*$/;
+
+export function validHandle(value: unknown): value is string {
+  return typeof value === "string" && /^[a-z][a-z0-9-]{1,22}[a-z0-9]$/.test(value) &&
+    !/--|[0-9]{6}/.test(value) && !reserved.test(value.replaceAll("-", ""));
+}
+
+export function normalizeHandle(value: string) {
+  return value.trim().replace(/^@/, "").replace(/[A-Z]/g, letter => letter.toLowerCase());
+}
+
+export function profileAddress(link?: string, handle?: string) {
+  if (!link || !profileLink.test(link)) return;
+  return "/account/profile#" + (validHandle(handle) ? "@" + handle : link);
+}
 
 export function validDraft(value: unknown): value is ProfileDraft {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const draft = value as ProfileDraft;
-  return Object.keys(value).length === 4 && typeof draft.alias === "string" &&
+  return Object.keys(value).length === (draft.handle === undefined ? 4 : 5) &&
+    (draft.handle === undefined || draft.sharing && validHandle(draft.handle)) && typeof draft.alias === "string" &&
     /^[\p{L}\p{N}][\p{L}\p{N}\p{M} .'’_-]{1,39}$/u.test(draft.alias.trim()) && !/\d{6}/.test(draft.alias) &&
     typeof draft.bio === "string" && draft.bio.length <= 1000 &&
     !/[<>@\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200d\u202a-\u202e\u2060\u2066-\u2069\ufeff]|https?:|www\.|\d{6}/i.test(draft.bio) &&
@@ -40,11 +56,13 @@ export function sampleProfile(account: JadeAccount, draft?: ProfileDraft, link?:
     links: [], gallery: "Lantern Bridge",
   };
   const sharing = Boolean(draft?.sharing && link && profileLink.test(link));
-  return { status: "ok", profile, fields: sharing ? draft!.fields : [], sharing, link: sharing ? link : undefined };
+  return { status: "ok", profile, fields: sharing ? draft!.fields : [], sharing, link: sharing ? link : undefined,
+    handle: sharing ? draft?.handle : undefined };
 }
 
 export function selectedProfile(result: ProfileResult, link: string): ProfileView | null {
-  if (result.status !== "ok" || !result.sharing || result.link !== link) return null;
+  if (result.status !== "ok" || !result.sharing || !result.link || !profileLink.test(result.link) ||
+    result.link !== link && !(validHandle(result.handle) && link === "@" + result.handle)) return null;
   const { profile, fields } = result;
   return {
     alias: profile.alias,

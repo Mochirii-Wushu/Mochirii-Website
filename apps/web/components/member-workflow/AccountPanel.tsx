@@ -1,5 +1,7 @@
 "use client";
 
+import { Phrase } from "@/components/locale/Locale";
+import { SubmissionPreview } from "./SubmissionPreview";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -63,6 +65,7 @@ function SubmissionItem({ item }: { item: GallerySubmission }) {
         <h3>{title}</h3>
         <SubmissionStatus status={item.status} />
       </div>
+      <SubmissionPreview id={item.id} title={title} />
       {item.caption ? <p>{item.caption}</p> : null}
       {item.rejection_reason ? <p className="submission-reason">Reason: {item.rejection_reason}</p> : null}
       <div className="submission-meta">
@@ -110,6 +113,14 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
   const liveDrawHandoffStartedRef = useRef(false);
   const accountLoadGenerationRef = useRef(0);
   const [activeGeneration, setActiveGeneration] = useState(0);
+
+  const unsaved = profile && editableProfileFields.some(field => formState[field] !== text(profile[field], ""));
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
 
   const [submissionLimit, setSubmissionLimit] = useState(5);
   const loadSubmissions = useCallback(async (loadGeneration: number) => {
@@ -210,7 +221,8 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
     ]);
     if (accountLoadGenerationRef.current !== loadGeneration) return;
     const accessProfile = accessResult.ok ? accessResult.data?.profile || null : null;
-    const nextProfile = accessProfile || (profileResult.ok ? profileResult.data || null : null);
+    const nextProfile = accessProfile?.id === auth.data.user.id ? accessProfile :
+      profileResult.ok && profileResult.data?.id === auth.data.user.id ? profileResult.data : null;
     setProfile(nextProfile);
     setFormState(formStateFromProfile(nextProfile));
     if (!profileResult.ok && !accessProfile) {
@@ -343,16 +355,23 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || !profile || profile.id !== user?.id) return;
     setProfileError("");
     setProfileStatus("Saving profile.");
     setBusy(true);
 
     const payload = editableProfileFields.reduce((memo, field) => {
-      memo[field] = formState[field];
+      // Preserve unchanged legacy values, including older game IDs.
+      if (formState[field] !== text(profile?.[field], "")) memo[field] = formState[field];
       return memo;
     }, {} as EditableProfilePayload);
 
-    const result = await updateCurrentProfile(payload);
+    if (!Object.keys(payload).length) {
+      setProfileStatus("No changes to save.");
+      setBusy(false);
+      return;
+    }
+    const result = await updateCurrentProfile(payload, user.id, profile.updated_at);
     if (activeGeneration !== accountLoadGenerationRef.current) return;
     if (result.ok && result.data && result.data.id !== user?.id) {
       setProfileError("Reload your account to review your profile.");
@@ -452,6 +471,8 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
           <nav className="auth-actions" aria-label="Account tasks">
             {moderatorAvailable && <Link className="hero-cta hero-cta--primary" href="/leader-dashboard" prefetch={false}>Leader Dashboard</Link>}
             {access.ok && cakes && <Link className="hero-cta" href="/account/collection" prefetch={false}>My collection</Link>}
+            {access.ok && cakes && <Link className="hero-cta" href="/perks/how-it-works" prefetch={false}><Phrase id="Earn Mochi Cakes" /></Link>}
+            {access.ok && cakes && <Link className="hero-cta" href="/account/profile" prefetch={false}><Phrase id="Profile" /></Link>}
             {access.ok && <Link className="hero-cta" href="/gallery-submit">Upload image</Link>}
             <a className="hero-cta" href="#accountSubmissionsTitle">My submissions</a>
             <a className="hero-cta" href="#linkedMethodsTitle">Connected accounts</a>
@@ -660,7 +681,7 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
           <div className="auth-panel__head">
             <div>
               <p className="kicker">My Gallery</p>
-              <h2 className="section-title" id="accountSubmissionsTitle">Submission Summary</h2>
+              <h2 className="section-title" id="accountSubmissionsTitle"><Phrase id="My Submissions" /></h2>
             </div>
             {access.ok && <Link className="hero-cta" href="/gallery-submit">Open Upload Page</Link>}
           </div>
@@ -675,7 +696,7 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
           </div>
 
           <div className="submission-list" id="accountSubmissionsList" aria-live="polite">
-            {submissions.length ? submissions.slice(0, submissionLimit).map((item) => (
+            {submissionsError ? null : submissions.length ? submissions.slice(0, submissionLimit).map((item) => (
               <div key={item.id}>
                 <SubmissionItem item={item} />
                 <GallerySharingControls item={item} onChange={() => loadSubmissions(activeGeneration)} />
@@ -743,6 +764,10 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
         <MemberSocialLinks key={user.id} currentUserId={user.id} />
 
         <form className="glass-card glass-card--soft glass-pad auth-form" id="profileForm" onSubmit={saveProfile}>
+          <nav className="auth-actions" aria-label="Privacy and preferences">
+            <Link href="/privacy"><Phrase id="Privacy" /></Link>
+            <Link href="/meta-data-deletion"><Phrase id="Data Deletion" /></Link>
+          </nav>
           <p className="kicker">Profile</p>
           <h2 className="section-title section-title--sm">Editable Fields</h2>
 
@@ -760,11 +785,11 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
 
           {coreProfileFields.map(([field, label]) => (
             <label className="form-field" key={field}>
-              <span>{label}</span>
+              <span><Phrase id={label} /></span>
               <input
                 id={field}
                 name={field}
-                maxLength={field === "display_name" || field === "game_uid" ? 40 : 80}
+                maxLength={field === "display_name" ? 40 : 80}
                 minLength={field === "display_name" ? 2 : undefined}
                 required={field === "display_name"}
                 autoComplete={field === "display_name" ? "nickname" : "off"}
@@ -776,7 +801,23 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
           ))}
 
           <label className="form-field">
-            <span>Bio</span>
+            <span><Phrase id="WWM UID (optional)" /></span>
+            <input
+              id="game_uid"
+              name="game_uid"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={40}
+              aria-describedby="gameUidHint"
+              value={formState.game_uid}
+              onChange={(event) => setFormState((current) => ({ ...current, game_uid: event.target.value }))}
+              disabled={busy}
+            />
+            <small id="gameUidHint"><Phrase id="Private and self-reported. Enter digits only. This does not verify your game account." /></small>
+          </label>
+
+          <label className="form-field">
+            <span><Phrase id="Bio" /></span>
             <textarea
               id="bio"
               name="bio"
@@ -790,9 +831,15 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
           </label>
 
           <div className="auth-actions">
-            <button className="hero-cta hero-cta--primary" type="submit" disabled={busy}>Save profile</button>
+            <button className="hero-cta hero-cta--primary" type="submit" disabled={busy || !profile}><Phrase id="Save profile" /></button>
+            <button type="button" className="hero-cta" disabled={busy} onClick={() => {
+              setFormState(formStateFromProfile(profile));
+              setProfileStatus("Unsaved changes discarded.");
+              setProfileError("");
+            }}><Phrase id="Cancel" /></button>
           </div>
 
+          {unsaved && <small>Unsaved changes</small>}
           <WorkflowNotice id="profileStatus" hidden={!profileStatus}>{profileStatus}</WorkflowNotice>
           <WorkflowNotice id="profileError" tone="danger" role="alert" hidden={!profileError}>{profileError}</WorkflowNotice>
         </form>

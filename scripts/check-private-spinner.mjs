@@ -435,14 +435,14 @@ for (const snippet of [
 ]) includes("route-aware site shell", source.siteShell.replace(/\s+/g, " "), snippet);
 for (const snippet of [
   "<SiteHeader {...auth} reviewCakes={reviewCakes} />",
-  '<SiteFooter authState={auth.authState} launchSpinnerViewer={auth.launchSpinnerViewer} reviewCakes={reviewCakes} year={year} />',
+  "<SiteFooter year={year} />",
   "<Analytics />",
   "<SpeedInsights />",
 ]) {
   includes("ordinary route site shell", source.siteShell, snippet);
   excludes("root layout", source.layout, snippet.slice(0, -3));
 }
-includes("root layout", source.layout, "<SiteRouteShell reviewCakes={isMemberPerksPreviewConfigured()} year={new Date().getFullYear()}>{children}</SiteRouteShell>");
+includes("root layout", source.layout, "<SiteRouteShell reviewCakes={isMemberPerksPreviewConfigured()} year={guildYear()}>{children}</SiteRouteShell>");
 
 for (const snippet of [
   "poweredByHeader: false",

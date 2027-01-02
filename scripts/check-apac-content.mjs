@@ -12,7 +12,6 @@ const expected = {
   spotlight: "Each month, members recognize one person for a specific contribution.",
   gatheringTitle: "Monthly Guild Gathering",
   gatheringDescription: "A monthly gathering where every member can discuss anything they'd like with the guild.",
-  footer: "Mōchirīī is an Asia Pacific Where Winds Meet guild for casual players, guild events, and member projects.",
   heroIntro: "Mōchirīī is an Asia Pacific guild for casual Where Winds Meet players. We organize teams, events, raffles, guides & member projects.",
   heroFollowup: "Discord handles onboarding & event planning. The website keeps guild rules, ranks, leaders, updates, screenshots, social posts & forums in one place.",
   join: "There is room in the guild for pretty Wanderers. We gather in Asia Pacific & players farther away are welcome when the ping works for them.",
@@ -205,12 +204,12 @@ assertInOrder("Next Home section order", homePage, [
 ]);
 
 const footerComponent = read("apps/web/components/SiteFooter.tsx");
-assertIncludes("Next footer", footerComponent, expected.footer);
+assertIncludes("Next footer", footerComponent, "© {year} Mōchirīī");
 
 const headerComponent = read("apps/web/components/SiteHeader.tsx");
 const nextBrandLockup = `<span className="brand-text"> <span className="brand-name">Mōchirīī</span> <span className="brand-sub">${expected.brandSubtitle}</span>`;
 assertCompactOccurrenceCount("Next header brand lockups", headerComponent, nextBrandLockup, 2);
-assertCompactOccurrenceCount("Next footer brand lockup", footerComponent, nextBrandLockup, 1);
+assertCompactOccurrenceCount("Next footer brand lockup", footerComponent, nextBrandLockup, 0);
 assert(!headerComponent.includes("Where Winds Meet Guild"), "the Next header brand must use the concise regional label.");
 
 const scheduleHelper = read("apps/web/lib/guild-schedule.ts");

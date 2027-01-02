@@ -1,6 +1,6 @@
 import publicUrls from "@/config/public-urls.json";
 
-export type OfficialGuildProfileSurface = "header" | "footer";
+export type OfficialGuildProfileSurface = "header";
 
 export type OfficialGuildProfile = {
   id: string;
@@ -23,7 +23,4 @@ export const OFFICIAL_GUILD_PROFILES = publicUrls.officialGuildProfiles.map((pro
 })) satisfies OfficialGuildProfile[];
 export const HEADER_GUILD_PROFILES = OFFICIAL_GUILD_PROFILES.filter((profile) =>
   profile.surfaces.includes("header"),
-);
-export const FOOTER_GUILD_PROFILES = OFFICIAL_GUILD_PROFILES.filter((profile) =>
-  profile.surfaces.includes("footer"),
 );

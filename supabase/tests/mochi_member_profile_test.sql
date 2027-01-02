@@ -1,5 +1,5 @@
 begin;
-select plan(38);
+select plan(66);
 
 -- Synthetic member identities. Existing wallet authority must succeed for
 -- both members before the profile reader returns anything.
@@ -129,5 +129,89 @@ select is(public.mochi_profile_v1('7a530000-0000-4000-8000-000000000002','view',
   'unavailable','The old link fails immediately after withdrawal');
 select is(public.mochi_profile_v1('7a530000-0000-4000-8000-000000000001','read')->'profile'->>'bio',
   'Guide editor','The private draft survives withdrawal');
+-- Synthetic authenticated sessions. The Edge actor and session are both mandatory.
+insert into auth.sessions(id,user_id,created_at,updated_at)
+  select ('7a540000-0000-4000-8000-00000000000'||i)::uuid,
+    ('7a530000-0000-4000-8000-00000000000'||i)::uuid, now(), now() from generate_series(1,3) i;
+insert into private.mochi_controls(member,role) values
+  ('7a530000-0000-4000-8000-000000000001','member'), ('7a530000-0000-4000-8000-000000000002','moderator');
+create function pg_temp.address(i int, op text, handle text default null, stamp text default null)
+returns jsonb language sql as $$
+  select public.mochi_profile_v2(
+    ('7a530000-0000-4000-8000-00000000000'||i)::uuid, ('7a540000-0000-4000-8000-00000000000'||i)::uuid, op,
+    p_alias => case when op='save' then 'River' end, p_bio => case when op='save' then 'Private draft' end,
+    p_fields => case when op='save' then '{}'::text[] end, p_sharing => case when op='save' then true end,
+    p_revision => stamp, p_handle => handle);
+$$;
+select ok((select relrowsecurity from pg_class where oid='private.mochi_handle_reservations'::regclass) and
+  not exists(select from unnest(array['anon','authenticated','service_role']) r
+    where has_table_privilege(r,'private.mochi_handle_reservations','select,insert,update,delete')
+       or has_function_privilege(r,'private.mochi_lookup_link(text)','execute')
+       or has_function_privilege(r,'private.mochi_member_v1(uuid,uuid,text,jsonb)','execute')),
+  'Handle reservations, resolvers and internal session checks have no direct grants');
+select ok(not exists(select from unnest(array['anon','authenticated']) r
+  where has_function_privilege(r,'public.mochi_profile_v2(uuid,uuid,text,uuid,text,text,text[],boolean,text,text)','execute')),
+  'No anonymous or direct member lookup');
+select is(public.mochi_profile_v2('7a530000-0000-4000-8000-000000000001',
+  '7a540000-0000-4000-8000-000000000002','read')->>'status','session-required','A different session cannot read a draft');
+select ok(not exists(select from unnest(array['a','x--y','Ábc','abc/','a b','a123456','-ab','abc-','aA1',
+  'admin','guild-leader','twills','support0','mochirii','a-b-c-d-e-f-g-h-i-j-k-l-m']) h
+  where private.mochi_valid_handle(h)), 'Unsafe, reserved, overlong and identity-like handles are rejected');
+select is(pg_temp.address(2,'view','river-jade')->>'status','unavailable','No alias lookup without consent');
+select is(pg_temp.address(1,'save','admin',pg_temp.address(1,'read')->>'revision')->>'status','invalid',
+  'Reserved handles rejected before mutation');
+update editor_revision set revision = pg_temp.address(1,'read')->>'revision';
+select is(pg_temp.address(1,'save','river-jade',(select revision from editor_revision))->>'handle','river-jade',
+  'Verified owner may opt in with an exact handle');
+insert into public.discord_resources(kind,label,discord_id,discord_parent_id,metadata)
+  values ('role','Young Bamboo','700010000000000002','1078630751077142608',
+    '{"managedBy":"reaper-rank-sync","vanityOnly":true,"rankOrder":10}');
+insert into public.member_auth_identities(user_id, provider, provider_subject)
+  values ('7a530000-0000-4000-8000-000000000001','discord','700010000000000001');
+update public.member_profiles set has_required_discord_roles=true, discord_user_id='700010000000000001',
+  discord_roles=array['700010000000000002'],discord_verified_at=now()
+  where id='7a530000-0000-4000-8000-000000000001';
+select is(pg_temp.address(1,'read')->'profile'->>'rank','Young Bamboo','Fresh registered rank appears for its owner');
+select is(pg_temp.address(1,'save','changed',(select revision from editor_revision))->>'status','conflict',
+  'Concurrent stale save cannot change a handle');
+select is(pg_temp.address(2,'view','river-jade'),'{"status":"ok","profile":{"alias":"River","verified":true}}'::jsonb,
+  'Moderator sees only selected fields, with no link, UID, draft, receipts, progress or identifier');
+update public.member_profiles set discord_verified_at=now()-interval '8 days'
+  where id='7a530000-0000-4000-8000-000000000001';
+select ok(not (pg_temp.address(1,'read')->'profile' ? 'rank'),'Stale rank cannot survive manual membership verification');
+update public.member_profiles set discord_roles='{}', discord_verified_at=now()
+  where id='7a530000-0000-4000-8000-000000000001';
+select ok(not (pg_temp.address(1,'read')->'profile' ? 'rank'),'Removed rank disappears');
+select is(pg_temp.address(3,'view','river-jade')->>'status','session-required','Unverified lookup fails');
+select is(pg_temp.address(2,'view','river')->>'status','unavailable','No partial or directory search');
+select is(pg_temp.address(2,'save','river-jade',pg_temp.address(2,'read')->>'revision')->>'status','handle-unavailable',
+  'Only one account can own a handle');
+select is(pg_temp.address(2,'read')->>'sharing','false','A collision rolls back the entire save');
+select is(pg_temp.address(1,'save','river-jade',pg_temp.address(1,'read')->>'revision')->>'handle','river-jade',
+  'Handle stays stable across explicit consent changes');
+select is(pg_temp.address(1,'save','river-lantern',pg_temp.address(1,'read')->>'revision')->>'handle','river-lantern',
+  'Owner may rename');
+select is(pg_temp.address(2,'view','river-jade')->>'status','unavailable','Retired links never redirect');
+select is(pg_temp.address(2,'save','river-jade',pg_temp.address(2,'read')->>'revision')->>'status','handle-unavailable',
+  'Retired handles cannot be claimed by another account');
+select is(pg_temp.address(1,'revoke')->>'sharing','false','Owner can revoke both lookup and link');
+select is(pg_temp.address(2,'view','river-lantern')->>'status','unavailable','Lookup immediately fails after withdrawal');
+select ok(not (pg_temp.address(1,'save',null,pg_temp.address(1,'read')->>'revision') ? 'handle'),
+  'Later link-only consent does not revive an old handle');
+update auth.sessions set not_after=now()-interval '1 minute' where id='7a540000-0000-4000-8000-000000000002';
+select is(pg_temp.address(2,'view','river-lantern')->>'status','session-required','Expired session rejected');
+set local "request.jwt.claim.sub" = '7a530000-0000-4000-8000-000000000001';
+set local "request.jwt.claim.role" = 'authenticated';
+set local role authenticated;
+select throws_ok($$update public.member_profiles set game_uid='001' where id=auth.uid()$$,
+  '42501',null,'A previous token without a current session cannot edit a private UID');
+set local "request.jwt.claims"='{"sub":"7a530000-0000-4000-8000-000000000001","role":"authenticated","session_id":"7a540000-0000-4000-8000-000000000001"}';
+update public.member_profiles set game_uid=' ００１２３４５６７８ ' where id=auth.uid();
+select is((select game_uid from public.member_profiles where id=auth.uid()),'0012345678','UID normalizes digits and keeps leading zeros');
+select throws_ok($$update public.member_profiles set game_uid='uid/123' where id=auth.uid()$$,
+  '23514',null,'Invalid UID rejected by database even without client validation');
+select is((select count(*) from public.member_profiles where id='7a530000-0000-4000-8000-000000000002'),0::bigint,
+  'UID is visible only to its owner under member RLS');
+reset role;
 select * from finish();
 rollback;

@@ -12,6 +12,26 @@ export type LedgerEntry = {
   rewardId: RewardId | null;
 };
 
+export type CakePeriod = {
+  earned: number;
+  signIns: number;
+  approvals: number;
+  resetAt: string;
+};
+
+export type CakeProgress = {
+  gross: number;
+  pending: number;
+  held: number;
+} & ({ state: "unavailable" } | {
+  state: "active" | "opt-in" | "sample";
+  rate: number;
+  until?: string;
+  day: CakePeriod;
+  week: CakePeriod;
+  month: CakePeriod;
+});
+
 export type JadeAccount = {
   persona?: FixturePersona;
   reviewMember?: true;
@@ -21,6 +41,7 @@ export type JadeAccount = {
   equipped: Partial<Record<EquipmentSlot, RewardId>>;
   publicDisplay: boolean;
   ledger: LedgerEntry[];
+  progress?: CakeProgress;
 };
 
 export type JadePavilionResult =

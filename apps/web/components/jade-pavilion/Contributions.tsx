@@ -280,7 +280,7 @@ export function Contributions({ request, sample = false, sampleKeys, onChange }:
         : action.operation === "register" ? "Contribution registered. The member can now submit it."
         : "Contribution updated.";
       setState({ source: request, overview: result, notice });
-      if (action.operation !== "status") onChange?.();
+      onChange?.();
       return true;
     } catch {
       if (!signal.aborted) setState({ source: request, error: errors.unavailable });

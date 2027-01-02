@@ -266,10 +266,10 @@ async function verifyAccessibleNames(page, surface) {
   );
   await assertComputedAccessibleName(
     page,
-    page.locator(".footer-brand-link"),
+    page.locator(".footer-legal a[href='/privacy']"),
     "link",
-    brandName,
-    "Footer brand",
+    "Privacy",
+    "Footer privacy",
   );
 
   const featured = page.locator("#featuredBulletin");

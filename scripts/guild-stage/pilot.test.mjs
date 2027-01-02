@@ -57,6 +57,14 @@ test("private profile default, explicit field consent and stale-version input va
     revision,
   };
   assert.deepEqual(parse({ ...input, ...save }).opts, save);
+  const lookup = { role: "peer", action: "view", handle: "orchid-nine" };
+  assert.deepEqual(parse(lookup).opts, { handle: lookup.handle });
+  assert.equal(parse({ ...input, ...save, handle: lookup.handle }).opts.handle, lookup.handle);
+  for (const handle of ["*", "a", "a--z", "rose123456", "abc?id", "ab/../../root"]) {
+    assert.equal(parse({ ...lookup, handle }), undefined);
+  }
+  assert.equal(parse({ ...input, ...save, sharing: false, fields: [], handle: lookup.handle }), undefined);
+  assert.equal(parse({ ...lookup, role: "reviewer", userId: randomUUID() }), undefined);
   for (
     const fields of [["uid"], ["bio", "bio"], ["balance"], ["email"], ["login"]]
   ) {

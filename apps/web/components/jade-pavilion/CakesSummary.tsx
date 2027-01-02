@@ -1,0 +1,90 @@
+import Link from "next/link";
+import { useId } from "react";
+import { recentReceipts } from "@/lib/jade-pavilion/earnings";
+import type { JadeAccount } from "@/lib/jade-pavilion/types";
+import { jadeCakesMark } from "@/lib/member-perks/jade-catalogue";
+import { formatPublicDateTime } from "@/lib/public-date";
+import { Artwork } from "./RewardArtwork";
+import { cakeCount } from "./RewardCatalogue";
+
+type Wallet = Pick<JadeAccount, "balance" | "progress" | "ledger">;
+const periods = [["day", "Today"], ["week", "This week"], ["month", "This month"]] as const;
+
+function GuildTime({ at }: { at: string }) {
+  return <time dateTime={at}>{formatPublicDateTime(new Date(at), "Asia/Singapore")} UTC+8</time>;
+}
+
+export function CakesSummary({ account, hub = false }: { account: Wallet; hub?: boolean }) {
+  const title = useId();
+  const { progress } = account;
+  const sample = progress?.state === "sample";
+  return <section className="jade-surface jade-wallet" aria-labelledby={title}>
+    <div className="jade-wallet-head">
+      <Artwork decorative art={jadeCakesMark} width={64} sizes="4rem" />
+      <div>
+        <h2 id={title}>{sample ? "Sample balance" : "Available Mochi Cakes"}</h2>
+        <strong className="jade-balance">{cakeCount(account.balance)}</strong>
+      </div>
+      {progress && <p>Total earned <strong>{cakeCount(progress.gross)}</strong><br />Before spending and corrections</p>}
+    </div>
+    {sample && <p>One contribution per sample profile. Starting Cakes are excluded. Sign-in credits are unavailable here.</p>}
+    {progress?.state === "opt-in" && <p>Join the earning pilot to start earning Cakes.</p>}
+    {!progress || progress.state === "unavailable" ? <p>Earning limits are unavailable.</p> :
+      <dl className="jade-allowance">
+        {periods.map(([key, label]) => {
+          const { earned, signIns, approvals, resetAt } = progress[key];
+          const remaining = signIns + approvals * progress.rate;
+          const end = progress.until && Date.parse(progress.until) <= Date.parse(resetAt) ? progress.until : undefined;
+          return <div key={key}>
+            <dt>{label}</dt>
+            <dd>{cakeCount(earned)} earned</dd>
+            <dd><strong>{progress.state === "opt-in" ? "Not enrolled" : remaining === 0
+              ? sample ? "Sample limit reached" : "Limit reached"
+              : "Up to " + cakeCount(remaining) + " left"}</strong></dd>
+            {remaining > 0 && <dd>{[
+              signIns && signIns + (signIns === 1 ? " sign-in" : " sign-ins"),
+              approvals && approvals + (approvals === 1 ? " approval" : " approvals"),
+            ].filter(Boolean).join(" + ")}</dd>}
+            <dd>{end ? "Pilot ends" : "Resets"} <GuildTime at={end || resetAt} /></dd>
+          </div>;
+        })}
+      </dl>}
+    {progress && progress.pending > 0 && <p>{progress.pending} pending · Subject to approval</p>}
+    {progress && progress.held > 0 && <p>{progress.held} on hold · Corrections under review have not changed your balance.</p>}
+    <div className="jade-actions">
+      <Link href="/perks/rewards" className="jade-primary" prefetch={false}>Browse rewards</Link>
+      {hub ? <>
+        <a className="jade-link" href="#pilot-rules">Earning rules</a>
+        <a className="jade-link" href="#jade-ledger">Cakes history</a>
+      </> : <>
+        <Link href="/account/collection" className="jade-link" prefetch={false}>Your Collection</Link>
+        <Link href="/perks/how-it-works" className="jade-link" prefetch={false}>Earn Cakes</Link>
+      </>}
+    </div>
+  </section>;
+}
+
+export function CakesHistory({ account, compact = false }: { account: Wallet; compact?: boolean }) {
+  const { balance, ledger } = account;
+  const entries = recentReceipts(balance, ledger, compact ? 5 : 50);
+  const credited = entries.reduce((sum, entry) => sum + Math.max(0, entry.cakes), 0);
+  const spent = entries.reduce((sum, entry) => sum + (entry.rewardId ? -entry.cakes : 0), 0);
+  const corrected = entries.reduce((sum, entry) => sum + (!entry.rewardId && entry.cakes < 0 ? -entry.cakes : 0), 0);
+  return <section className="jade-section jade-surface" aria-labelledby="jade-ledger">
+    <h2 id="jade-ledger">Cakes history</h2>
+    <p>Remaining balance · {cakeCount(balance)}</p>
+    {entries.length ? <>
+      <p>Last {entries.length} {entries.length === 1 ? "entry" : "entries"} · {credited} credited · {spent} spent · {corrected} corrected</p>
+      <ul className="jade-ledger">
+        {entries.map(entry => <li key={entry.id}>
+          <span>{entry.label} <GuildTime at={entry.time} /></span>
+          <span>{entry.cakes > 0 ? "+" : ""}{cakeCount(entry.cakes)}
+            {entry.after !== undefined && <span>Balance · {cakeCount(entry.after)}</span>}
+          </span>
+        </li>)}
+      </ul>
+      {compact && ledger.length > entries.length &&
+        <Link className="jade-link" href="/account/collection#jade-ledger" prefetch={false}>More history</Link>}
+    </> : <p>Your earned and redeemed Cakes will appear here.</p>}
+  </section>;
+}

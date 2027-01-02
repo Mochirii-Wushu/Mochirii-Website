@@ -1,3 +1,4 @@
+import { Phrase } from "@/components/locale/Locale";
 import Image from "next/image";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { formatPublicDate } from "@/lib/public-date";
@@ -148,7 +149,7 @@ export function ProseStack({
   return (
     <div id={id} className={className}>
       {cleanLines.length ? (
-        cleanLines.map((line) => <p key={line}>{line}</p>)
+        cleanLines.map((line) => <p key={line}><Phrase id={line} /></p>)
       ) : (
         <p className="muted">{fallback}</p>
       )}
@@ -212,10 +213,10 @@ export function PageHero({
       <div className="container hero-overlap">
         <section className={`glass-card glass-card--strong glass-pad hero-intro${center ? " center-stack" : ""}`}>
           <p className="kicker" id={`${page}Kicker`}>
-            {kicker}
+            {typeof kicker === "string" ? <Phrase id={kicker} /> : kicker}
           </p>
           <h1 className="display-title" id={`${page}Heading`}>
-            {title}
+            {typeof title === "string" ? <Phrase id={title} /> : title}
           </h1>
           {meta}
           {intro}

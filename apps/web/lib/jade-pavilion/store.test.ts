@@ -14,8 +14,9 @@ import { jadeOffers } from "../member-perks/jade-offers.ts";
 import { previewEquipment, reviewOffers, reviewBundles, rewardSlot } from "../member-perks/jade-expansion.ts";
 import type { FixtureClaim, JadeMutation, JadePavilionResult, RewardId } from "./types.ts";
 import { replaySample } from "./sample.ts";
+import { recentReceipts, sampleProgress } from "./earnings.ts";
 import { nextSample, sampleKeys } from "./contribution-sample.ts";
-import { sampleProfile, selectedProfile, validDraft } from "./profile.ts";
+import { normalizeHandle, profileAddress, sampleProfile, selectedProfile, validDraft, validHandle } from "./profile.ts";
 
 function temporaryPath(t: { after: (cleanup: () => void) => void }) {
   const root = mkdtempSync(join(tmpdir(), "jade-fixture-"));
@@ -34,6 +35,36 @@ function newOwner(db: DatabaseSync) {
   assert.ok(session.token);
   return session.token;
 }
+
+test("receipts work backwards from the current balance even for truncated history", () => {
+  const ledger = [-5, 5, 0, -10].map((cakes, id) => ({
+    id, cakes, label: "Sample", time: "2027-01-01T15:53Z", rewardId: null,
+  }));
+  assert.deepEqual(recentReceipts(3, ledger).map(item => item.after), [3, 8, 3, 3]);
+  assert.deepEqual(recentReceipts(3, ledger, 2).map(item => item.after), [3, 8]);
+  assert.equal(recentReceipts(-1, ledger)[0].after, undefined);
+});
+
+test("sample balances stay separate from real earning rules and the original receipt time survives replay", () => {
+  const transcript = "river-lantern~" + Math.floor(Date.parse("2026-01-01T12:00Z") / 1000).toString(36);
+  const sample = replaySample(transcript, { operation: "claim-guide", requestId: randomUUID() });
+  assert.equal(sample.status, "ok");
+  const { ledger } = wallet(replaySample(sample.transcript));
+  assert.equal(ledger[1].time, "2026-01-01T12:00:00.000Z");
+  assert.equal(ledger[0].time, sample.account.ledger[0].time);
+  assert.equal(replaySample(transcript + "~invalid").status, "session-required");
+  assert.equal(replaySample("river-lantern~zzzzzzzz").status, "session-required");
+  assert.equal(sampleProgress(ledger.slice(1), "submitted").gross, 0);
+  assert.equal(sampleProgress(ledger.slice(1), "submitted").pending, 1);
+  const held = sampleProgress([{ ...ledger[0], time: "2027-01-31T15:59:00Z" }], "held", new Date("2027-01-31T16:00:00Z"));
+  assert.equal(held.state, "sample");
+  assert.equal(held.held, 1);
+  assert.equal(held.gross, 5);
+  assert.equal(held.month.earned, 0);
+  assert.equal(held.day.signIns, 0);
+  assert.equal(held.month.approvals, 0);
+  assert.equal(held.week.resetAt, "2027-02-07T16:00:00.000Z");
+});
 
 test("sample contributions require independent review, and corrections preserve purchases", () => {
   const item = nextSample("registrar", { operation: "register", reference: "GUIDE-001", kind: "guide", memberKey: sampleKeys.memberKey });
@@ -78,6 +109,32 @@ test("sample profile sharing requires explicit fields, a current link and an act
   assert.equal(selectedProfile(result, randomUUID()), null);
   assert.equal(selectedProfile(sampleProfile(account, { ...draft, sharing: false }, link), link), null);
   assert.equal(selectedProfile(sampleProfile({ ...account, persona: undefined }, draft, link), link), null);
+});
+
+test("handle lookup is exact, separately opted in, and returns only selected sample fields", () => {
+  const session = replaySample(undefined, undefined, "river-lantern");
+  assert.equal(session.status, "ok");
+  const link = randomUUID();
+  const draft = { alias: "Orchid", bio: "Private", fields: [], sharing: true };
+  const handle = normalizeHandle(" @Orchid-7 ");
+  assert.equal(handle, "orchid-7");
+  assert.equal(validHandle(handle), true);
+  assert.equal(validDraft({ ...draft, handle }), true);
+  assert.equal(validDraft({ ...draft, handle, sharing: false }), false);
+  for (const candidate of ["-", "ab", "xx--yy", "abc-", "guild-leader", "support1", "a123456", "admin",
+    "name/../../", "a".repeat(25), "Ａｄｍｉｎ", "%61%62%63", "1name", "  ", "other?name", "name#other"]) {
+    assert.equal(validHandle(candidate), false);
+    assert.equal(validDraft({ ...draft, handle: candidate }), false);
+  }
+  assert.equal(profileAddress(link), "/account/profile#" + link);
+  assert.equal(profileAddress(link, handle), "/account/profile#@orchid-7");
+  assert.equal(profileAddress("bad", handle), undefined);
+  assert.equal(selectedProfile(sampleProfile(session.account, draft, link), "@orchid-7"), null);
+  const shared = sampleProfile(session.account, { ...draft, handle }, link);
+  assert.deepEqual(selectedProfile(shared, "@orchid-7"), { alias: "Orchid" });
+  assert.equal(selectedProfile(shared, "@orchid"), null);
+  assert.equal(selectedProfile(sampleProfile(session.account, { ...draft, handle: "different" }, randomUUID()), "@orchid-7"), null);
+  assert.equal(selectedProfile(sampleProfile(session.account, { ...draft, sharing: false }, link), "@orchid-7"), null);
 });
 
 test("protected sample actions survive a fresh runtime and reject invalid or oversized state", () => {

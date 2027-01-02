@@ -155,3 +155,19 @@ body:has(.guild-search[open]){overflow:hidden}
   .guild-search,.guild-trail nav,.news-strip,.guide-contents{border:1px solid CanvasText}
   :is(.guild-trail,.news-strip,.guide-contents,.notice-details) :focus-visible{outline-color:Highlight}
 }
+
+.guild-filters,.guide-related{display:flex;gap:.65rem 1rem;align-items:end;flex-wrap:wrap;min-width:0}
+.guide-contents :is(.guild-filters,.guide-related){flex-basis:100%}
+.guide-related{border-top:1px solid var(--shell-line);padding-top:.4rem}
+.guild-filters{margin-block:.6rem;color:var(--cream)}
+.guild-filters label{display:grid;gap:.3rem;min-width:0;max-width:100%;font-weight:600}
+.guild-filters :is(input,select,button){
+  font:inherit;min-width:0;width:100%;max-width:min(100%,24rem);min-height:44px;
+  background:#15382d;border:1px solid #c59a68;border-radius:8px;color:inherit;padding:.45rem .7rem
+}
+.guild-filters button{width:auto;cursor:pointer;color:var(--gold)}
+.guild-filters :focus-visible,.notice-link:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.notice-link{display:inline-block;padding-block:.75rem;color:var(--gold);text-underline-offset:.22em}
+:is(.notice-link,.guild-filters button):hover{text-decoration:underline}
+#announcementsList [id],#accountPanel :is(form,[id]){scroll-margin-top:8rem}
+@media(max-width:35rem){.guild-filters label{width:100%}}

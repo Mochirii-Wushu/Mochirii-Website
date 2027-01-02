@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLanguage } from "@/components/locale/Locale";
 import { findEntries, indexEntries, queryLimit, searchHash, sections, type Section } from "@/lib/guild-search";
 import { readGuildIndex } from "./read-index";
 
 type Options = { query: string; section: Section; page: number };
 
 export default function GuildSearch({ initial, close }: { initial: Options; close: () => void }) {
+  const { t, locale } = useLanguage();
   const modal = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const first = useRef<HTMLAnchorElement>(null);
@@ -61,8 +63,8 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
     <dialog className="guild-search" aria-labelledby="guild-search-heading" ref={modal}
       onCancel={(event) => { event.preventDefault(); dismiss(); }}>
       <div className="search-row">
-        <h2 id="guild-search-heading">Search Mōchirīī</h2>
-        <button type="button" onClick={dismiss}>Close</button>
+        <h2 id="guild-search-heading">{t("Search")} Mōchirīī</h2>
+        <button type="button" onClick={dismiss}>{t("Close")}</button>
       </div>
       <form role="search" onSubmit={(event) => {
         event.preventDefault();
@@ -70,18 +72,18 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
         requestAnimationFrame(() => first.current?.focus());
       }}>
         <input ref={input} value={draft} type="text" inputMode="search" enterKeyHint="search"
-          autoComplete="off" aria-label="Search titles and categories" placeholder="Search titles and categories"
+          autoComplete="off" aria-label={t("Search titles and categories")} placeholder={t("Search titles and categories")}
           onChange={(event) => setDraft(event.target.value)} maxLength={queryLimit} />
-        <select aria-label="Search category" value={section}
+        <select aria-label={locale === "en" ? "Search category" : t("Category")} value={section}
           onChange={(event) => setOptions({ section: event.target.value as Section, query: draft, page: 1 })}>
           {sections.map((item) => item === "Rewards" && index && !index.some((row) => row.section === item) && section !== item
-            ? null : <option key={item} value={item}>{item}{index ? " (" + (result.counts.get(item) ?? 0) + ")" : ""}</option>)}
+            ? null : <option key={item} value={item}>{t(item)}{index ? " (" + (result.counts.get(item) ?? 0) + ")" : ""}</option>)}
         </select>
-        <button type="button" onClick={reset}>Reset</button>
+        <button type="button" onClick={reset}>{t("Reset")}</button>
       </form>
-      <p role="status">{failed ? "Search is unavailable." : !index ? "Loading…" : !result.total ? "No results. Try another title or category." :
+      <p role="status">{failed ? t("Search is unavailable.") : !index ? t("Loading…") : locale !== "en" ? (result.total ? t("Results") + " · " + result.total.toLocaleString(locale) + " · " + result.page + "/" + result.pages : t("No results")) : !result.total ? "No results. Try another title or category." :
         result.total + (result.total === 1 ? " result" : " results") + " · Page " + result.page + " of " + result.pages}</p>
-      {failed && <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Retry</button>}
+      {failed && <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>{t("Retry")}</button>}
       <ul>
         {result.rows.map((entry, i) => (
           <li key={entry.href}>
@@ -89,15 +91,15 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
               if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dismiss();
             }}>
               <strong>{entry.title}</strong>
-              <span>{entry.section}{entry.detail && " · " + entry.detail}</span>
+              <span>{t(entry.section)}{entry.detail && " · " + entry.detail}</span>
             </a>
           </li>
         ))}
       </ul>
       {result.pages > 1 && (
         <div className="search-row">
-          <button type="button" disabled={result.page === 1} onClick={() => paginate(result.page - 1)}>Previous</button>
-          <button type="button" disabled={result.page === result.pages} onClick={() => paginate(result.page + 1)}>Next</button>
+          <button type="button" disabled={result.page === 1} onClick={() => paginate(result.page - 1)}>{t("Previous")}</button>
+          <button type="button" disabled={result.page === result.pages} onClick={() => paginate(result.page + 1)}>{t("Next")}</button>
         </div>
       )}
     </dialog>

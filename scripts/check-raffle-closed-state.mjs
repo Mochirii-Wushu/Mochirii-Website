@@ -234,7 +234,7 @@ assert(nextRedirects.get("/raffles") === "/raffle", "Next redirects: missing /ra
 assert(nextRedirects.get("/raffles.html") === "/raffle", "Next redirects: missing /raffles.html -> /raffle");
 assert(nextRedirects.get("/raffle/rules") === "/raffle", "Next redirects: missing /raffle/rules -> /raffle");
 assertIncludes("navigation", read(files.navigation), 'href: "/raffle", label: "Raffle", nav: "raffle"');
-assertIncludes("footer", read(files.footer), '{ href: "/raffle", label: "Raffle" }');
+assert(!read(files.footer).includes("/raffle"), "Raffle belongs in header navigation only.");
 assertIncludes("home bulletin", read(files.home), '"href": "/raffle"');
 assertIncludes("Tome raffle guidance", read(files.tome), "the current raffle status stays public & clearly labeled");
 assertIncludes("website event cards", read(files.scheduleHelper), '.filter((item) => item.id !== "monthly-raffle")');

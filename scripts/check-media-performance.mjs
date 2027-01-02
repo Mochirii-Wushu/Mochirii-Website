@@ -515,11 +515,7 @@ assertIncludes("shared image LCP hint", sharedPublicComponents, "fetchPriority={
   'fetchPriority={pathname === "/perks/rewards" ? "high" : "low"}',
 ].forEach((snippet) => assertIncludes("optimized header emblem", siteHeader, snippet));
 
-[
-  'import Image from "next/image";',
-  'src="/assets/img/brand/emblem.webp"',
-  'sizes="56px"',
-].forEach((snippet) => assertIncludes("optimized footer emblem", siteFooter, snippet));
+if (/next\/image|<img|<Image|<svg/.test(siteFooter)) failures.push("Compact footer must contain no image or icon payload.");
 
 [
   "function SpotifyEmbed",

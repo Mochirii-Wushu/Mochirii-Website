@@ -1,5 +1,6 @@
 "use client";
 
+import { Phrase, useLanguage } from "@/components/locale/Locale";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { JadeAccount, JadePavilionResult } from "@/lib/jade-pavilion/types";
@@ -97,6 +98,7 @@ export function OfferCard({ reward, account, index }: { reward: Offer; account: 
 }
 
 export function useRewardFilters(account: JadeAccount | null, initial: CatalogueIndex, collection = false) {
+  const { t } = useLanguage();
   const [index, setIndex] = useState(initial);
   const [loading, setLoading] = useState<"idle" | "pending" | "failed">("idle");
   const complete = index.rewards.length === index.total;
@@ -140,17 +142,17 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
       }
     }}>
       <div className="jade-fields jade-catalogue-filters">
-        <label>{collection ? "Search collection" : "Search rewards"}
+        <label>{t(collection ? "Search collection" : "Search rewards")}
           <input type="search" autoComplete="off" maxLength={80} value={query} onChange={(event) => update({ query: event.target.value })} />
         </label>
-        <label>Category
+        <label>{t("Category")}
           <select value={category} onChange={(event) => update({ category: event.target.value })}>
-            <option value="all">{collection ? "All owned" : "All rewards"}</option>
+            <option value="all">{collection ? "All owned" : t("All rewards")}</option>
             {!collection && <option value="bundle">Bundles ({index.bundleCount})</option>}
             {equipmentSlots.map(({ slot, category }) => <option key={slot} value={slot}>{category}</option>)}
           </select>
         </label>
-        <label>Sort by
+        <label>{t("Sort by")}
           <select value={sort} onChange={(event) => update({ sort: event.target.value })}>
             <option value="featured">{collection ? "Catalogue" : "Featured"}</option>
             <option value="name">Name A–Z</option>
@@ -160,8 +162,8 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
           </select>
         </label>
         <button type="button" ref={disclosure} className="jade-secondary" aria-expanded={expanded} aria-controls="jade-facets"
-          onClick={() => setExpanded(!expanded)}>Filters{selected > 0 && " (" + selected + ")"}</button>
-        <button type="button" className="jade-secondary" onClick={() => update(initialFilters)}>Clear filters</button>
+          onClick={() => setExpanded(!expanded)}>{t("Filters")}{selected > 0 && " (" + selected + ")"}</button>
+        <button type="button" className="jade-secondary" onClick={() => update(initialFilters)}>{t("Clear filters")}</button>
       </div>
       <div id="jade-facets" hidden={!expanded}>
         <div className="jade-fields jade-catalogue-filters">
@@ -171,7 +173,7 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
               {index.themes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
-          <label>Rarity
+          <label>{t("Rarity")}
             <select value={rarity} onChange={(event) => update({ rarity: event.target.value })}>
               <option value="all">All tiers</option>
               {tiers.map((tier) => <option key={tier}>{tier}</option>)}
@@ -179,16 +181,16 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
           </label>
           {account && <label>{collection ? "Display" : "Ownership"}
             <select value={ownership} onChange={(event) => update({ ownership: event.target.value })}>
-              <option value="all">{collection ? "All owned" : "All rewards"}</option>
-              {!collection && <option value="owned">Owned</option>}
-              <option value="equipped">Equipped</option>
+              <option value="all">{collection ? "All owned" : t("All rewards")}</option>
+              {!collection && <option value="owned">{t("Owned")}</option>}
+              <option value="equipped">{t("Equipped")}</option>
               {collection && <option value="unequipped">Unequipped</option>}
               {!collection && <option value="unowned">Unowned</option>}
               {!collection && <option value="available">Within balance</option>}
-              {!collection && <option value="locked">Locked</option>}
+              {!collection && <option value="locked">{t("Locked")}</option>}
             </select>
           </label>}
-          {!collection && <label>Price
+          {!collection && <label>{t("Price")}
             <select value={price} onChange={(event) => update({ price: event.target.value })}>
               <option value="all">All prices</option>
               <option value="free">Free</option>
@@ -225,7 +227,7 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
         if (limit >= total || loading !== "idle") return;
         expand();
         setLimit(current => current + cataloguePageSize);
-      }}>{limit >= total ? "All rewards shown" : "Show more rewards"}</button>
+      }}>{limit >= total ? "All rewards shown" : t("Show more rewards")}</button>
   );
   return { index, expand, loading, visible: visible.slice(0, limit), controls, total, filters, list, showMore };
 }
@@ -238,8 +240,8 @@ export function Catalogue({ account, initial }: { account: JadeAccount | null; i
       <div className="jade-catalogue-heading">
         <h2 id="jade-filters">Find a reward</h2>
         <div className="jade-switch" role="group" aria-label="Reward layout">
-          <button type="button" aria-pressed={!compact} onClick={() => setCompact(false)}>Grid</button>
-          <button type="button" aria-pressed={compact} onClick={() => setCompact(true)}>List</button>
+          <button type="button" aria-pressed={!compact} onClick={() => setCompact(false)}><Phrase id="Grid" /></button>
+          <button type="button" aria-pressed={compact} onClick={() => setCompact(true)}><Phrase id="List" /></button>
         </div>
         {account && <p>{account.persona ? "Sample balance" : "Balance"} <strong className="jade-balance">{cakeCount(account.balance)}</strong></p>}
       </div>
@@ -267,7 +269,7 @@ export function BrowseRewards({ initial, page }: { initial: JadePavilionResult; 
     <main id="main" className="jade-pavilion" data-view="rewards" data-motion-off={motionOff || undefined}>
       <div className="jade-wrap">
         <nav className="jade-nav" aria-label="Jade Pavilion">
-          {pages.map(([href, label, key]) => <Link key={href} href={href} prefetch={false} aria-current={key === "rewards" ? "page" : undefined}>{label}</Link>)}
+          {pages.map(([href, label, key]) => <Link key={href} href={href} prefetch={false} aria-current={key === "rewards" ? "page" : undefined}><Phrase id={label} /></Link>)}
           {account?.reviewMember && <Link href="/pilot" target="_top" prefetch={false}>Earning and privacy</Link>}
         </nav>
         <header className="jade-heading jade-market">

@@ -5,7 +5,7 @@ import { reviewProfile, reviewSession, reviewWallet } from "./review-session";
 import type { ProfileRequest } from "../../components/jade-pavilion/ProfileAccess";
 import { isAbsolute } from "node:path";
 import { randomUUID } from "node:crypto";
-import { profileLink, sampleProfile, selectedProfile, validDraft, type ProfileResult } from "./profile";
+import { profileLink, sampleProfile, selectedProfile, validDraft, validHandle, type ProfileResult } from "./profile";
 import { cookies, headers } from "next/headers";
 import { isHostedPreview } from "../member-perks/preview";
 import { bundleById, fitsSlot, reviewById, reviewSlots, stickerSlots } from "../member-perks/jade-expansion";
@@ -107,14 +107,18 @@ export async function editReviewProfile(input: Parameters<ProfileRequest>[0]): P
   const member = await reviewSession(input.operation !== "profile-read");
   if (!member) return { status: "session-required" };
   if (input.operation === "profile-read") return reviewProfile(member);
-  if (input.operation === "profile-view" && typeof input.link === "string" && profileLink.test(input.link)) {
-    const result = await member({ action: "view", link: input.link });
+  if (input.operation === "profile-view" || input.operation === "profile-find") {
+    const command = input.operation === "profile-find"
+      ? validHandle(input.handle) && { handle: input.handle }
+      : typeof input.link === "string" && profileLink.test(input.link) && { link: input.link };
+    if (!command) return { status: "invalid" };
+    const result = await member({ action: "view", ...command });
     if (result.status !== "ok" || "balance" in result) return { status: "unavailable" };
     return { status: "ok", profile: result.profile, fields: [], sharing: true };
   }
   if (input.operation !== "profile-save" || typeof input.revision !== "string") return { status: "invalid" };
-  const { alias, bio, sharing, fields } = input;
-  const draft = { alias, bio, sharing, fields };
+  const { alias, bio, sharing, fields, handle } = input;
+  const draft = { alias, bio, sharing, fields, ...(handle === undefined ? {} : { handle }) };
   if (!validDraft(draft)) return { status: "invalid" };
   return reviewProfile(member, draft, input.revision);
 }
@@ -143,12 +147,17 @@ export async function saveSampleProfile(input: unknown): Promise<ProfileResult> 
 }
 
 export async function viewSampleProfile(link: string) {
-  if (typeof link !== "string" || !profileLink.test(link)) return null;
+  if (typeof link !== "string" || !(profileLink.test(link) || link.startsWith("@") && validHandle(link.slice(1)))) return null;
   return selectedProfile(await readSampleProfile(), link);
 }
 
 export async function readJadePavilion(): Promise<JadePavilionResult> {
-  return withFixture(false, ({ database, store, token }) => store.readFixtureSession(database, token));
+  const result = await withFixture(false, ({ database, store, token }) => store.readFixtureSession(database, token));
+  if (result.status !== "ok" || !result.account.persona) return result;
+  const { readSampleCase } = await import("./contribution-sample");
+  const { sampleProgress } = await import("./earnings");
+  const current = readSampleCase((await cookies()).get(contributionCookie)?.value, result.account);
+  return { status: "ok", account: { ...result.account, progress: sampleProgress(result.account.ledger, current?.state) } };
 }
 
 export async function startJadePavilionFixture(persona: unknown): Promise<JadePavilionResult> {
