@@ -7,6 +7,7 @@ import type { ProfileDraft, ProfileResult, ProfileView } from "./profile";
 type Change = JadeMutation | FixtureClaim;
 type Request =
   | { action: "status" }
+  | { action: "setup"; task: string; answer: string; requestId: string }
   | { action: "view"; link: string }
   | { action: "view"; handle: string }
   | { action: "share"; revision: string } & ProfileDraft
@@ -53,7 +54,11 @@ type Session = NonNullable<Awaited<ReturnType<typeof reviewSession>>>;
 export async function reviewWallet(run: Session, change?: Change): Promise<JadePavilionResult> {
   let result: Result;
   if (!change) result = await run({ action: "status" });
-  else if (change.operation === "redeem") {
+  else if (change.operation === "setup") {
+    if (change.persona) return { status: "conflict" };
+    result = await run({ action: "setup", task: change.task, answer: change.answer, requestId: change.requestId });
+    if (!["ok", "session-required", "invalid", "conflict"].includes(result.status)) return { status: "unavailable" };
+  } else if (change.operation === "redeem") {
     result = await run({ action: "redeem", id: change.rewardId, requestId: change.requestId });
   } else if (change.operation === "equip") {
     result = await run(change.rewardId

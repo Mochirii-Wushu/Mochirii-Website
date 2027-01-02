@@ -139,11 +139,13 @@ assertIncludes("spinner viewer link session-first navigation", spinnerViewerNavL
 
 const shop = read("apps/web/app/shop/page.tsx");
 assertIncludes("Guild Shop destination", navSource, 'href: "/shop", label: "Mochirii Shop", nav: "shop"');
-assertIncludes("Shop placeholder", shop, '>Coming Soon</h1>');
-assertIncludes("Shop return", shop, 'href="/"');
+const arrival = read("apps/web/components/public-pages/ComingSoon.tsx");
+assertIncludes("Shop placeholder", shop, '<ComingSoon title="Mochirii Cosmetics" description="The Mochirii Cosmetics store is coming soon."');
+assertIncludes("Coming Soon status", arrival, '<Phrase id="Coming Soon" />');
+assertIncludes("Shop return", arrival, 'href="/"');
 assertIncludes("Shop telemetry exclusion", read("apps/web/components/SiteRouteShell.tsx"), 'pathname !== "/shop"');
 for (const detail of ["shop.mochirii.com", "<form", "redirect(", "<iframe", "<script", "checkout"]) {
-  assertNotIncludes("Shop placeholder", shop, detail);
+  assertNotIncludes("Shop placeholder", shop + arrival, detail);
 }
 assertNotIncludes("Guild Shop destination", navSource, "shop.mochirii.com");
 assertIncludes("Guild Shop in public utilities", publicUtilityLinks, "shopLink,");
@@ -198,14 +200,18 @@ assertIncludes("Data Deletion route component", deletionRoute, 'import { MetaDat
 assertIncludes("Data Deletion route metadata", deletionRoute, 'metadataFor("metaDataDeletion")');
 assertIncludes("Privacy page scope", privacyPage, "This page summarizes information handled by the Mōchirīī website");
 assertIncludes("Privacy page provider boundary", privacyPage, "does not describe every Mōchirīī service");
-assertIncludes("Privacy page Gallery delivery fact", privacyPage, "delivered through bounded");
-assertIncludes("Privacy page Gallery delivery fact", privacyPage, "public media URLs");
-assertIncludes("Privacy page incomplete retention boundary", privacyPage, "does not establish one complete retention schedule");
+assertIncludes("Privacy page Gallery delivery fact", privacyPage, "Approved images, captions and any displayed credit are public");
+assertIncludes("Privacy page Gallery delivery fact", privacyPage, "A media link may expire");
+assertIncludes("Privacy page incomplete retention boundary", privacyPage, "Retention depends on the type of record");
 assertIncludes("Privacy page support contact", privacyPage, 'const SUPPORT_EMAIL = "support@mochirii.com";');
 assertIncludes("Data Deletion request scope", deletionPage, "review deletion of eligible website data it controls");
 assertIncludes("Data Deletion provider boundary", deletionPage, "does not delete Facebook, Instagram, Discord, or other provider accounts");
 assertIncludes("Data Deletion secret boundary", deletionPage, "Do not send a password, access token, recovery code, signed media URL, or identity document");
-assertIncludes("Data Deletion operational boundary", deletionPage, "No automatic site-wide deletion, complete provider propagation, or response deadline is represented");
+assertIncludes("Data Deletion operational boundary", deletionPage, "Sending a request does not delete your account automatically");
+assertIncludes("Data Deletion review boundary", deletionPage, "backups and moderation records separately");
+for (const page of [privacyPage, deletionPage]) {
+  assertIncludes("No response time promise", page, "We cannot guarantee a response deadline.");
+}
 assertIncludes("Data Deletion request subject", deletionPage, 'const REQUEST_SUBJECT = "Mōchirīī data deletion request";');
 assertIncludes("Privacy metadata canonical", publicMetadata, 'path: "/privacy"');
 assertIncludes("Data Deletion metadata canonical", publicMetadata, 'path: "/meta-data-deletion"');

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { twitchLiveConfiguration } from "@/lib/twitch-live/configuration";
+import homeData from "@/public/data/home.json";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { BadgeRow, PageHero } from "../common";
 
@@ -51,14 +52,19 @@ export function PrivacyPage() {
               <h2 className="section-title" id="privacyScopeTitle">Website scope</h2>
               <div className="prose-stack">
                 <p>
-                  The website source includes public pages, member sign-in and guild verification, protected account
-                  and Gallery workflows, analytics and performance components, and user-activated external links or
-                  embeds. Some deployed-runtime and provider details still require separate verification.
+                  You can browse public pages without signing in. Member features use sign-in and guild
+                  verification. We use website analytics and performance measurements. External players
+                  load only when you choose to use them.
                 </p>
                 <p>
                   Depending on the feature used, the website can handle account and provider identifiers, profile and
                   guild-role information, session and verification state, Gallery images and submission metadata,
-                  moderation records, and optional Instagram-sharing choices.
+                  moderation records, and separate choices for each sharing destination.
+                </p>
+                <p>
+                  In the member preview, your profile starts private. Sharing it with verified members is optional.
+                  Your game UID is self-reported and stays private. Rewards and account setup use sample activity
+                  in this preview. They do not change your real balance.
                 </p>
               </div>
             </section>
@@ -81,10 +87,10 @@ export function PrivacyPage() {
             <section className="col-12 glass-card glass-card--soft glass-pad" aria-labelledby="privacySpotlightTitle">
               <h2 className="section-title" id="privacySpotlightTitle">Monthly member Spotlight</h2>
               <p>
-                Beginning on the first day of each month, the website selects one current active member account at
-                random for the Mōchirīī Spotlight. Only the selected member&apos;s website display name and Spotlight
-                month are published; the candidate list, account identifier, and selection audit details remain
-                private. For a name correction or withdrawal request, email{" "}
+                {homeData.copy.spotlightIntro} Selection begins on the first day of the month.
+                Only the selected member&apos;s website display name and Spotlight month are published. The
+                candidate list, account identifier, and selection audit details remain private.
+                For a name correction or withdrawal request, email{" "}
                 <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
               </p>
             </section>
@@ -95,15 +101,15 @@ export function PrivacyPage() {
                 <section aria-labelledby="privacySharingTitle">
                   <h3 className="section-title section-title--sm" id="privacySharingTitle">Optional sharing</h3>
                   <p>
-                    Instagram sharing is optional and defaults off in source. Gallery approval and external sharing
-                    are separate actions.
+                    Sharing outside the Gallery is optional and starts off for every destination. Gallery approval
+                    does not publish an image elsewhere. You can withdraw permission before sharing.
                   </p>
                 </section>
                 <section aria-labelledby="privacyDeliveryTitle">
                   <h3 className="section-title section-title--sm" id="privacyDeliveryTitle">Approved Gallery items</h3>
                   <p>
-                    Approved Gallery items can include uploader display information and are delivered through bounded
-                    public media URLs.
+                    Approved images, captions and any displayed credit are public. A media link may expire even
+                    while the image remains in the Gallery.
                   </p>
                 </section>
               </div>
@@ -129,8 +135,7 @@ export function PrivacyPage() {
               <h2 className="section-title" id="privacyLimitsTitle">Current limits</h2>
               <p>
                 If content has been published or shared outside Mōchirīī, copies may remain outside Mōchirīī&apos;s
-                control. The current source does not establish one complete retention schedule or a guaranteed
-                response deadline.
+                control. Retention depends on the type of record. We cannot guarantee a response deadline.
               </p>
             </section>
           </div>

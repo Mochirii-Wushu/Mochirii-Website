@@ -9,7 +9,6 @@
     "imageAlt": "Join Mōchirīī banner artwork",
     "atmosphereImage": "",
     "badges": [
-      "Welcome within a day",
       "Discord onboarding",
       "Newcomer help",
       "Casual pace"
@@ -34,7 +33,7 @@
       {
         "number": "3",
         "title": "Share Your Name",
-        "description": "Post your in-game name or UID & time zone so we can find you & match event times."
+        "description": "Tell a moderator your in-game name if you need help finding the guild. Your UID is optional and private. Keep it out of chat."
       },
       {
         "number": "4",
@@ -67,9 +66,7 @@
     "items": [
       {
         "title": "Kindness Comes First",
-        "text": "Be nice & give people room to recover from mistakes.",
-        "href": "./tome.html",
-        "label": "Read the Tome"
+        "text": "Be nice & give people room to recover from mistakes."
       },
       {
         "title": "Real Life Comes First",
@@ -77,15 +74,11 @@
       },
       {
         "title": "UTC+8 Event Times",
-        "text": "Most planned guild events follow Asia Pacific hours. Check that the timing & ping suit you.",
-        "href": "./events.html",
-        "label": "See Events"
+        "text": "Most planned guild events follow Asia Pacific hours. Check that the timing & ping suit you."
       },
       {
         "title": "Discord Keeps Us Connected",
-        "text": "Roles, announcements & event planning live there.",
-        "href": "https://discord.com/invite/9HQKz6rqF4",
-        "label": "Join on Discord"
+        "text": "Roles, announcements & event planning live there."
       },
       {
         "title": "Questions Are Welcome",
@@ -121,11 +114,10 @@
     "title": "Good to Know",
     "body": [
       "Voice chat is optional unless an event notice requires it.",
-      "Everyday questions begin with middle leadership, Hall Leaders handle wider concerns.",
+      "Ask Kitoko or the Lotus Warden first. See the Leaders page for the next step.",
       "When you feel lost, ask early. One question can spare a long detour."
     ],
     "links": [
-      { "label": "Join on Discord", "href": "https://discord.com/invite/9HQKz6rqF4" },
       { "label": "Meet the Leaders", "href": "./leaders.html" }
     ]
   }

@@ -3,6 +3,17 @@ import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { createPilot, parse } from "./pilot.mjs";
 
+test("setup allows a checked security answer and no identity or grant input", () => {
+  const opts = { task: "privacy", answer: "choose-sharing", requestId: randomUUID() };
+  const base = { role: "member", action: "setup" };
+  assert.deepEqual(parse({ ...base, ...opts }), { ...base, opts });
+  for (const invalid of [
+    { answer: "yes" }, { requestId: undefined }, { member: randomUUID() },
+    { consent: true }, { amount: 2 }, { provider: "discord" }, { task: "apple" },
+    { task: "__proto__" }, { task: "google" }, { task: "twitch" },
+  ]) assert.equal(parse({ ...base, ...opts, ...invalid }), undefined);
+});
+
 test("stage stays closed without the complete explicit server binding", async () => {
   const unsafe = {
     enabled: "false",

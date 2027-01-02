@@ -1,6 +1,7 @@
 "use server";
 
 import { sessionLifetime } from "./fixture-config";
+import { validSetup } from "./setup";
 import { reviewProfile, reviewSession, reviewWallet } from "./review-session";
 import type { ProfileRequest } from "../../components/jade-pavilion/ProfileAccess";
 import { isAbsolute } from "node:path";
@@ -152,7 +153,10 @@ export async function viewSampleProfile(link: string) {
 }
 
 export async function readJadePavilion(): Promise<JadePavilionResult> {
-  const result = await withFixture(false, ({ database, store, token }) => store.readFixtureSession(database, token));
+  return withProgress(await withFixture(false, ({ database, store, token }) => store.readFixtureSession(database, token)));
+}
+
+async function withProgress(result: JadePavilionResult): Promise<JadePavilionResult> {
   if (result.status !== "ok" || !result.account.persona) return result;
   const { readSampleCase } = await import("./contribution-sample");
   const { sampleProgress } = await import("./earnings");
@@ -162,13 +166,13 @@ export async function readJadePavilion(): Promise<JadePavilionResult> {
 
 export async function startJadePavilionFixture(persona: unknown): Promise<JadePavilionResult> {
   if (persona !== "river-lantern" && persona !== "willow-cloud" && persona !== "plum-blossom") return { status: "invalid" };
-  return withFixture(true, ({ database, store, jar, token }) => {
+  return withProgress(await withFixture(true, ({ database, store, jar, token }) => {
     const next = store.createFixtureSession(database, persona, token);
     if (next.token) jar.set(cookieName, next.token, {
       path: "/", httpOnly: true, secure: isHostedPreview(), sameSite: "strict", maxAge: sessionLifetime,
     });
     return { status: "ok", account: next.account };
-  }, { start: persona });
+  }, { start: persona }));
 }
 
 export async function resetJadePavilionFixtureSession(): Promise<JadePavilionResult> {
@@ -188,9 +192,23 @@ function recordWithRequestId(input: unknown) {
 }
 
 async function mutate(mutation: JadeMutation | FixtureClaim): Promise<JadePavilionResult> {
-  return withFixture(true, ({ database, store, token }) => token
+  return withProgress(await withFixture(true, ({ database, store, token }) => token
     ? store.mutateFixture(database, token, mutation)
-    : { status: "session-required" }, { action: mutation });
+    : { status: "session-required" }, { action: mutation }));
+}
+
+export async function claimAccountSetup(input: unknown): Promise<JadePavilionResult> {
+  const value = recordWithRequestId(input);
+  if (!value || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value.requestId)) {
+    return { status: "invalid" };
+  }
+  const { task, answer, persona } = value.entry;
+  if (Object.keys(value.entry).some(key => !["task", "answer", "persona", "requestId"].includes(key)) ||
+      typeof answer !== "string" || !validSetup(task, answer) ||
+      (persona !== undefined && persona !== "river-lantern" && persona !== "willow-cloud" && persona !== "plum-blossom")) {
+    return { status: "invalid" };
+  }
+  return mutate({ operation: "setup", task, answer, requestId: value.requestId, persona });
 }
 
 export async function exerciseContribution(

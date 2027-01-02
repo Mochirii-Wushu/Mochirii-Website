@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemberWords } from "./member-words";
+import { Phrase } from "@/components/locale/Locale";
 import { PilotRules } from "./PilotRules";
 import { CakesHistory, CakesSummary } from "./CakesSummary";
 import dynamic from "next/dynamic";
@@ -21,13 +23,13 @@ import { ProfileSample, ProfileTryOn } from "./JadeProfilePreview";
 import { Artwork, RewardPreview } from "./RewardArtwork";
 import { rewardState } from "@/lib/member-perks/reward-filter";
 import { fullIndex } from "@/lib/member-perks/catalogue-index";
-import { artworkUrl, cakeCount, Catalogue, useReviewSession, OfferCard, pages, Price, RewardMeta, useRewardFilters } from "./RewardCatalogue";
+import { artworkUrl, cakeCount, Catalogue, notifyReview, useReviewSession, OfferCard, pages, Price, RewardMeta, useRewardFilters } from "./RewardCatalogue";
 import { useMotionOff, setMotion } from "./motion";
 import type { ProfileRequest } from "./ProfileAccess";
 import type { ContributionAction, ContributionResult } from "./Contributions";
 import { sampleActors, sampleKeys } from "@/lib/jade-pavilion/contribution-sample";
 
-const OwnerProfile = dynamic(() => import("./ProfileAccess").then((module) => module.OwnerProfile));
+const AccountSetup = dynamic(() => import("./AccountSetup").then((module) => module.AccountSetup));
 const Contributions = dynamic(() => import("./Contributions").then((module) => module.Contributions));
 
 export type JadePavilionView =
@@ -173,6 +175,7 @@ function Collection({ result, pending, run, member, profileRequest }: {
 function OwnerCollection({ account, pending, run, profileRequest }: {
   account: JadeAccount; pending: boolean; run: Run; profileRequest?: ProfileRequest;
 }) {
+  const words = useMemberWords();
   const [consent, setConsent] = useState(account.publicDisplay);
   const owned = jadeCatalogue.filter((reward) => account.owned.includes(reward.id));
   const equipped = owned.filter((reward) => Object.values(account.equipped).includes(reward.id));
@@ -192,8 +195,10 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
       </section>
       <div className="jade-actions">
         <a className="jade-link" href="#jade-owned">Equip rewards</a>
-        <a className="jade-link" href="#wardrobe-profile">Profile &amp; privacy</a>
-        <a className="jade-link" href="#jade-ledger">Cakes history</a>
+        {account.persona || profileRequest
+          ? <Link href="/account/profile" className="jade-link" prefetch={false}><Phrase id="Profile" /></Link>
+          : <a className="jade-link" href="#wardrobe-profile">Profile &amp; privacy</a>}
+        <a className="jade-link" href="#jade-ledger">{words("Cakes history")}</a>
         <Link className="jade-link" href="/perks/how-it-works" prefetch={false}>Earn Mochi Cakes and review contributions</Link>
       </div>
       <section className="jade-section" aria-labelledby="jade-owned">
@@ -228,8 +233,7 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
         ) : owned.length ? <p>No rewards match. Try another name or clear the filters.</p> : <p>Your collection is empty. Start with <Link href="/perks/rewards/tea-toast" prefetch={false}>Tea Toast</Link>, a free sticker.</p>}
         {showMore}
       </section>
-      <div id="wardrobe-profile">
-      {account.persona || profileRequest ? <OwnerProfile account={account} request={profileRequest} /> :
+      {!account.persona && !profileRequest && <div id="wardrobe-profile">
       <section className="jade-surface jade-section" aria-labelledby="jade-display">
         <h2 id="jade-display">Profile display</h2>
         <p>{account.persona ? "Your changes stay on this sample profile." : "Your rewards are private. Choose whether to share your equipped artwork if profile sharing becomes available."}</p>
@@ -244,8 +248,8 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
           <ProfileSample tone="dark" name={account.displayName} rewards={account.publicDisplay ? equipped : []} />
           <ProfileSample tone="compact" name={account.displayName} rewards={account.publicDisplay ? equipped : []} />
         </div>
-      </section>}
-      </div>
+      </section>
+      </div>}
       <CakesHistory account={account} />
     </>
   );
@@ -274,6 +278,7 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
   view: JadePavilionView; initial: JadePavilionResult; profileRequest?: ProfileRequest;
   memberRequest?: (action: JadeMutation) => Promise<JadePavilionResult>;
 }) {
+  const words = useMemberWords();
   const [snapshot, setSnapshot] = useState<JadePavilionResult | null>(null);
   const [message, setMessage] = useState("");
   const announcement = useRef<HTMLDivElement>(null);
@@ -281,7 +286,7 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
   const motionOff = useMotionOff();
   const result = snapshot ?? initial;
   const account = result.status === "ok" ? result.account : null;
-  useReviewSession(account?.reviewMember);
+  useReviewSession(!memberRequest);
   const detail = view.page === "detail" ? catalogueById.get(view.rewardId) ?? bundleById.get(view.rewardId) : undefined;
   const title = detail?.name ?? {
     hub: "Jade Pavilion", rewards: "Rewards", collection: "Your Collection",
@@ -296,6 +301,7 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
           : action.operation === "redeem" ? await redeemJadePavilionReward(action)
           : action.operation === "equip" ? await setJadePavilionEquipment(action)
           : await setJadePavilionDisplayConsent(action);
+        if (!memberRequest && (next.status === "ok" || signOut)) notifyReview();
         if (next.status === "ok") {
           setSnapshot(next);
           setMessage(success);
@@ -317,14 +323,14 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
       <div className="jade-wrap">
         <nav className="jade-nav" aria-label="Jade Pavilion">
           {pages.map(([href, label, page]) => <Link key={href} href={href} prefetch={false}
-            aria-current={view.page === page ? "page" : detail && page === "rewards" ? "location" : undefined}>{label}</Link>)}
+            aria-current={view.page === page ? "page" : detail && page === "rewards" ? "location" : undefined}><Phrase id={label} /></Link>)}
           {account?.reviewMember && <Link href="/pilot" target="_top" prefetch={false}>Earning and privacy</Link>}
         </nav>
         <header className="jade-heading">
           <p className="jade-kicker">Mochi Cakes{account?.persona ? ` · ${account.displayName} · Sample profile` : ""}</p>
-          <h1>{title}</h1>
+          <h1>{detail ? title : <Phrase id={title} />}</h1>
           {view.page === "hub" && <p>Choose a banner, frame your avatar and add up to three stickers to your guild profile.</p>}
-          {account && (view.page === "hub" || detail) && <p className="jade-balance">{cakeCount(account.balance)}</p>}
+          {account && view.page === "hub" && <p className="jade-balance">{cakeCount(account.balance)}</p>}
           {detail && <><p>{"members" in detail ? detail.members.length + " pieces. Try the full set or explore each item." : detail.description}</p><div className="jade-actions">
             <a href="#jade-try-on" className="jade-primary">Try it on</a>
             <a href="#jade-redeem" className="jade-link">{account && rewardState(account, detail) ? "View ownership" : "Check cost"}</a>
@@ -355,20 +361,31 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
         {view.page === "rewards" && <Catalogue account={account} initial={fullIndex} />}
         {detail && <RewardDetail key={detail.id} reward={detail} account={account} readOnly={result.status === "disabled"} member={Boolean(memberRequest)} pending={pending} run={run} />}
         {view.page === "detail" && view.fontNotice && <details className="jade-composer">
-          <summary>Source Serif 4 font license</summary>
+          <summary>{words("Font license")}</summary>
           <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{view.fontNotice}</p>
         </details>}
         {view.page === "collection" && <Collection result={result} pending={pending} run={run} member={Boolean(memberRequest)} profileRequest={profileRequest} />}
         {view.page === "how-it-works" && account && <>
           <CakesSummary account={account} hub />
+          <AccountSetup key={account.persona} account={account} pending={pending}
+            onResult={account.persona || account.reviewMember ? next => { setSnapshot(next); notifyReview(); } : undefined} />
+          <div id="contributions">
           {account.reviewMember ? <Link className="jade-link" href="/pilot" target="_top" prefetch={false}>Sign in and review contributions</Link>
             : account.persona ? <SampleContributions onChange={() => run(readJadePavilion, "Balance updated.")} />
             : contributionRequest && refreshWallet ? <Contributions request={contributionRequest}
                 onChange={() => run(refreshWallet, "Balance updated.")} />
             : <p>Contribution review is unavailable at the moment.</p>}
+          </div>
           <CakesHistory account={account} compact />
         </>}
         {view.page === "how-it-works" && <section className="jade-surface jade-section" aria-labelledby="jade-earn">
+          {!account && <>
+            <AccountSetup />
+            <h2 id="contributions">{words("Contributions")}</h2>
+            <Link className="jade-link" href={memberRequest ? "/auth" : "/account/collection"} prefetch={false}>
+              {memberRequest ? <Phrase id="Sign in" /> : <Phrase id="Your Collection" />}
+            </Link>
+          </>}
           <PilotRules />
           <h2 id="jade-earn">Redeem and equip</h2>
           <ol>
@@ -376,8 +393,8 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
             <li>Confirm your choice. For bundles, you spend Cakes only on pieces you still need.</li>
             <li>Open Your Collection to equip or remove rewards. Your choices are private by default.</li>
           </ol>
-          <p>Mochi Cakes have no cash value and cannot be transferred. Rewards change your guild website profile only. They do not change your chat profile or subscriber benefits. Joining, guides, events, rankings and raffles stay free.</p>
-          <Link href="/perks/rewards" prefetch={false}>Browse rewards</Link>
+          <p>Mochi Cakes have no cash value and cannot be transferred. Rewards change your guild website profile only. Joining, guides, events, rankings and raffles stay free.</p>
+          {!account && <Link href="/perks/rewards" prefetch={false}>Browse rewards</Link>}
         </section>}
       </div>
     </main>

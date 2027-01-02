@@ -160,8 +160,8 @@
       "id": "site-navigation",
       "path": "scripts/check-site-navigation.mjs",
       "scope": "source-only shared navigation contract; no browser journey claim",
-      "bytes": 29193,
-      "sha256": "9B933F15CEAA4255949302D131763925E1421237167FCD39B16404954E6D5580",
+      "bytes": 29685,
+      "sha256": "ACF061EC14F9C511D8E3E4653B1C108B0BDAAE8DA81D8D8AF445AC43BDA331D3",
       "status": "verified_source"
     }
   ],

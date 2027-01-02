@@ -22,11 +22,7 @@ export function AuthPanel() {
   const oauthProviders = useMemo(() => enabledOAuthProviders(), []);
   const placeholderProviders = useMemo(() => placeholderOAuthProviders(), []);
   const phoneProvider = providers.find((provider) => provider.id === "phone");
-  const redirectTo = useMemo(() => {
-    const raw = String(searchParams.get("redirect") || "").trim();
-    if (!raw.startsWith("/") || raw.startsWith("//")) return "/account";
-    return raw;
-  }, [searchParams]);
+  const redirectTo = searchParams.get("redirect") || "/account";
 
   async function load() {
     setBusy(true);

@@ -1,5 +1,5 @@
 begin;
-select plan(66);
+select plan(82);
 
 -- Synthetic member identities. Existing wallet authority must succeed for
 -- both members before the profile reader returns anything.
@@ -198,6 +198,50 @@ select is(pg_temp.address(1,'revoke')->>'sharing','false','Owner can revoke both
 select is(pg_temp.address(2,'view','river-lantern')->>'status','unavailable','Lookup immediately fails after withdrawal');
 select ok(not (pg_temp.address(1,'save',null,pg_temp.address(1,'read')->>'revision') ? 'handle'),
   'Later link-only consent does not revive an old handle');
+-- Owner-only edits use the active session and cannot alter the shared projection.
+select ok(not exists(select from unnest(array['anon','authenticated']) r
+  where has_function_privilege(r,'public.mochi_profile_v3(uuid,uuid,text,uuid,text,text,text[],boolean,text,text,jsonb)','execute'))
+  and has_function_privilege('service_role','public.mochi_profile_v3(uuid,uuid,text,uuid,text,text,text[],boolean,text,text,jsonb)','execute'),
+  'Only the verified service can call the owner editor');
+create function pg_temp.edit_profile(i int, op text, patch jsonb default null, stamp text default null)
+returns jsonb language sql as $$
+  select public.mochi_profile_v3(
+    ('7a530000-0000-4000-8000-00000000000'||i)::uuid, ('7a540000-0000-4000-8000-00000000000'||i)::uuid, op,
+    p_alias => case when op='save' then 'Lantern' end, p_bio => case when op='save' then 'Guide' end,
+    p_fields => case when op='save' then array['bio'] end, p_sharing => case when op='save' then true end,
+    p_revision => stamp, p_private => patch);
+$$;
+create temp table owner_check as select pg_temp.edit_profile(1,'read') as original;
+select is((select original#>>'{privateDetails,discordHandle}' from owner_check),'private_handle',
+  'Fresh owner handle comes from verification');
+select is(pg_temp.edit_profile(1,'view')->>'status','invalid','Owner editor never resolves a viewer');
+select is(pg_temp.edit_profile(3,'read')->>'status','session-required','Unverified member has no private editor');
+select is(public.mochi_profile_v3('7a530000-0000-4000-8000-000000000001',
+  '7a540000-0000-4000-8000-000000000002','read')->>'status','session-required','Other account session rejected');
+select is(pg_temp.edit_profile(1,'details',jsonb_build_object('stamp',repeat('1',64),'discordHandle','fake'))->>'status',
+  'invalid','Identity is read-only');
+select is(pg_temp.edit_profile(1,'details',jsonb_build_object('stamp',repeat('1',64),'gameUid','x'))->>'status',
+  'invalid','UID can contain digits only');
+select is(pg_temp.edit_profile(1,'save',jsonb_build_object('stamp',repeat('1',64),'region','South'),
+  (select original->>'revision' from owner_check))->>'status','conflict','A stale account detail edit fails');
+select is(pg_temp.edit_profile(1,'read'),(select original from owner_check),
+  'Private conflict rolls back alias, biography, consent and sharing link together');
+create temp table owner_saved as select pg_temp.edit_profile(1,'save',
+  jsonb_build_object('stamp',original#>>'{privateDetails,stamp}','gameUid','００１２３','region','East'),
+  original->>'revision') as item from owner_check;
+select is((select item#>>'{privateDetails,gameUid}' from owner_saved),'00123','One save normalizes UID and retains zeroes');
+select is((select item#>>'{privateDetails,region}' from owner_saved),'East','Private region saved');
+select is((select item#>>'{privateDetails,privateBio}' from owner_saved),'Private source biography',
+  'Shared edits do not overwrite historical private fields');
+select is(public.mochi_profile_v2('7a530000-0000-4000-8000-000000000002',
+  '7a540000-0000-4000-8000-000000000002','view',(select (item->>'link')::uuid from owner_saved)),
+  '{"status":"ok","profile":{"alias":"Lantern","verified":true,"bio":"Guide"}}'::jsonb,
+  'Shared projection never contains private fields or revision');
+select is(pg_temp.edit_profile(1,'details',jsonb_build_object('stamp',
+  (select item#>>'{privateDetails,stamp}' from owner_saved),'gameUid',''))->>'link',
+  (select item->>'link' from owner_saved),'A details-only edit leaves the sharing link intact');
+select is(pg_temp.edit_profile(1,'read')#>>'{privateDetails,gameUid}','','The owner may clear the UID');
+select is(pg_temp.edit_profile(1,'revoke')->>'sharing','false','Withdrawal remains independent of the editor');
 update auth.sessions set not_after=now()-interval '1 minute' where id='7a540000-0000-4000-8000-000000000002';
 select is(pg_temp.address(2,'view','river-lantern')->>'status','session-required','Expired session rejected');
 set local "request.jwt.claim.sub" = '7a530000-0000-4000-8000-000000000001';

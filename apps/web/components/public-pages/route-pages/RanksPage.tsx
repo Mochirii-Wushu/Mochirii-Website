@@ -1,3 +1,4 @@
+import { Phrase } from "@/components/locale/Locale";
 import Link from "next/link";
 import ranksData from "@/public/data/ranks.json";
 import { BodyPageMarker } from "../BodyPageMarker";
@@ -40,6 +41,7 @@ export function RanksPage() {
               </h2>
               <BadgeRow id="progressionPills" items={strings(progression.pills, 10)} label="Progression categories" />
               <ProseStack id="progressionBody" lines={progression.body} className="prose-stack" />
+              <Link className="footer-link" href="/leaders#leadersPanelNote"><Phrase id="Who to contact" /></Link>
             </div>
           </section>
 

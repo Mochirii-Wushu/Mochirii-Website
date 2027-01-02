@@ -55,6 +55,24 @@ function requestArguments(body: Record<string, unknown>) {
   return null;
 }
 
+function privateChanges(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const patch = value as Record<string, unknown>;
+  return typeof patch.stamp === "string" && /^[a-f0-9]{64}$/.test(patch.stamp) &&
+    Object.keys(patch).length > 1 && Object.entries(patch).every(([name, field]) => {
+      if (typeof field !== "string") return false;
+      switch (name) {
+        case "stamp": return true;
+        case "gameUid": return /^[0-9０-９]{0,40}$/.test(field);
+        case "region":
+        case "timezone": return field.length <= 80;
+        case "displayName": return field.trim().length >= 2 && field.length <= 40;
+        case "privateBio": return field.length <= 1000;
+        default: return false;
+      }
+    });
+}
+
 function profileArguments(body: Record<string, unknown>) {
   const { operation, link, alias, bio, fields, sharing, revision, handle } = body;
   const count = Object.keys(body).length;
@@ -69,7 +87,12 @@ function profileArguments(body: Record<string, unknown>) {
   if (operation === "profile-find" && count === 2 && typeof handle === "string") {
     return { p_operation: "view", p_handle: handle };
   }
-  if (operation === "profile-save" && count === (handle === undefined ? 6 : 7) &&
+  const { privateDetails } = body;
+  if (privateDetails !== undefined && !privateChanges(privateDetails)) return null;
+  if (operation === "profile-details" && count === 2 && privateDetails !== undefined) {
+    return { p_operation: "details", p_private: privateDetails };
+  }
+  if (operation === "profile-save" && count === 6 + Number(handle !== undefined) + Number(privateDetails !== undefined) &&
     (handle === undefined || sharing === true) &&
     typeof revision === "string" && /^[a-f0-9]{64}$/.test(revision) &&
     typeof alias === "string" && alias.length <= 40 &&
@@ -78,6 +101,7 @@ function profileArguments(body: Record<string, unknown>) {
     fields.every(field => ["bio", "links", "equipped", "achievements", "gallery"].includes(field)) &&
     new Set(fields).size === fields.length && typeof sharing === "boolean") {
     return { p_operation: "save", p_alias: alias, p_bio: bio, p_fields: fields, p_sharing: sharing, p_revision: revision,
+      ...(privateDetails === undefined ? {} : { p_private: privateDetails }),
       ...(handle === undefined ? {} : { p_handle: handle }) };
   }
   return null;
@@ -198,7 +222,7 @@ export async function handleCakes(
     const wallet = contributionRequest
       ? await admin.rpc("mochi_contributions_v1", { ...args, p_actor: user.id })
       : profileRequest
-      ? await admin.rpc("mochi_profile_v2", { ...args, p_actor: user.id })
+      ? await admin.rpc(args.p_operation === "view" ? "mochi_profile_v2" : "mochi_profile_v3", { ...args, p_actor: user.id })
       : await admin.rpc("mochi_cakes_v2", { ...args, p_user_id: user.id });
     if (wallet.error || !wallet.data) return reply("unavailable", 503);
     if (wallet.data.status === "session-required") {

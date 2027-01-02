@@ -25,9 +25,9 @@ const libraryUrl = pathToFileURL(libraryPath).href;
 const appRouterLibraryPath = path.join(root, "scripts", "lib", "app-router-inventory.mjs");
 const productionCheckerPath = path.join(root, "scripts", "check-production.mjs");
 const configPath = path.join(root, "apps", "web", "config", "app-static-surface-inventory.v1.json");
-const expectedSuccess = "App static surface inventory OK (30 metadata routes, 250 public files, 50246513 bytes).\n";
+const expectedSuccess = "App static surface inventory OK (30 metadata routes, 250 public files, 50245019 bytes).\n";
 const expectedCheckerBytes = 12_999;
-const expectedCheckerSha256 = "039ABF3A4136A995F8C62122F488C7F5D1B8BE8676C103292BAC10DAA69D942A";
+const expectedCheckerSha256 = "9F45CA92BD7B492AA6DBA9A162E25FFBE2BCBB5C5E7F5C21907ECF71FAAA1656";
 const expectedLibraryBytes = 25_430;
 const expectedLibrarySha256 = "AE8BF5FC4337044AE83E0D3D7E445D3A68316B1215EFDCC454D361DAE3F9CA4D";
 const expectedAppRouterLibraryBytes = 59_510;
@@ -257,7 +257,7 @@ test("current source builds the complete source-only inventory", () => {
     indexedMetadataRoutes: 17,
     nonindexedMetadataRoutes: 13,
     publicFiles: 250,
-    publicBytes: 50_246_513,
+    publicBytes: 50_245_019,
     sourceFiles: 45,
   });
   assert.deepEqual(inventory.coverage, {
@@ -323,7 +323,7 @@ test("public inventory covers every ordinary file with exact aggregate categorie
       .map((category) => [category, rows.filter((row) => row.category === category).length]),
   );
   assert.equal(rows.length, 250);
-  assert.equal(rows.reduce((sum, row) => sum + row.bytes, 0), 50_246_513);
+  assert.equal(rows.reduce((sum, row) => sum + row.bytes, 0), 50_245_019);
   assert.deepEqual(categoryCounts, {
     asset: 232,
     discovery: 3,

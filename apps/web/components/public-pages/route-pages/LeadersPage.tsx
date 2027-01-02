@@ -1,8 +1,10 @@
+import Link from "next/link";
+import { Phrase } from "@/components/locale/Locale";
 import leadersData from "@/public/data/leaders.json";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { LeaderProfileButton } from "../ProfileCardLinks";
 import { BadgeRow, cleanRoute, ImagePanel, PageHero, ProseStack, text } from "../common";
-import { OverlayCard, ReturnHomeLink, record, records, strings } from "../page-helpers";
+import { OverlayCard, ReturnHomeLink, rankAnchor, record, records, strings } from "../page-helpers";
 
 export function LeadersPage() {
   const data = record(leadersData);
@@ -66,7 +68,9 @@ export function LeadersPage() {
                     <h3 className="section-title section-title--sm u-mt-10">
                       {text(leader.name, "Leader")}
                     </h3>
-                    {leader.summary ? <p className="muted u-mt-10">{text(leader.summary)}</p> : null}
+                    <Link className="footer-link u-mt-10" href={"/ranks#" + rankAnchor(text(leader.role))} prefetch={false}>
+                      <Phrase id="Rank duties" /><span className="sr-only"> · {text(leader.role)}</span>
+                    </Link>
                     <LeaderProfileButton
                       slug={text(leader.memberProfileSlug)}
                       fallbackHref={cleanRoute(leader.profileHref, "")}

@@ -25,7 +25,7 @@ export function TwillsPage() {
         avatar={text(profile.avatar, "./assets/img/profiles/twills/avatar.webp")}
         avatarAlt="Twills profile picture"
         bioTitle={text(profile.bioTitle, "Bio")}
-        bio={profile.bio}
+        bio={twillsData.profile.bio.map(line => line.replace("softly led", "led").replace("warm & open wide", "open wide"))}
       />
     </>
   );

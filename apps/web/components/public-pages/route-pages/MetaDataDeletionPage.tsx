@@ -68,8 +68,8 @@ export function MetaDataDeletionPage() {
             <aside className="col-4 glass-card glass-card--soft glass-pad" aria-labelledby="deletionScopeTitle">
               <h2 className="section-title section-title--sm" id="deletionScopeTitle">Request scope</h2>
               <p>
-                A request may concern website-account, Gallery-submission, consent, moderation, or optional
-                Instagram-publication records associated with the requester.
+                You can ask us to review your account, profile, Gallery submissions, sharing choices,
+                moderation records and any external publication arranged by the guild.
               </p>
               <p>
                 This page does not delete Facebook, Instagram, Discord, or other provider accounts and cannot remove
@@ -80,9 +80,9 @@ export function MetaDataDeletionPage() {
             <section className="col-12 glass-card glass-card--primary glass-pad" aria-labelledby="deletionLimitsTitle">
               <h2 className="section-title" id="deletionLimitsTitle">Current limits</h2>
               <p>
-                No automatic site-wide deletion, complete provider propagation, or response deadline is represented
-                here. Account, Storage, approved-feed, external-copy, backup, moderation, security, dispute, and
-                legal-hold outcomes require review.
+                Sending a request does not delete your account automatically. We review stored images, Gallery
+                listings, backups and moderation records separately. Some records may need to be kept for security,
+                disputes or legal obligations. We cannot guarantee a response deadline.
               </p>
             </section>
           </div>

@@ -3,9 +3,11 @@ import "../styles/member-workflow.css";
 import { ComingSoon } from "@/components/public-pages/ComingSoon";
 import { hostedReview } from "@/lib/public-urls";
 import type { Metadata } from "next";
-import { SocialHubPanel } from "@/components/member-workflow/SocialHubPanel";
+import dynamic from "next/dynamic";
 import { BodyPageMarker } from "@/components/public-pages/BodyPageMarker";
 import { PageHero } from "@/components/public-pages/common";
+
+const SocialHubPanel = dynamic(() => import("@/components/member-workflow/SocialHubPanel").then(module => module.SocialHubPanel));
 
 export const metadata: Metadata = {
   title: hostedReview ? "Social · Coming Soon · Mōchirīī" : "Mōchirīī Social Access",

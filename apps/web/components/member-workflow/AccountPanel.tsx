@@ -88,7 +88,9 @@ const Companion = dynamic(() => import("./JianghuCompanion"), {
   loading: () => <p role="status">Opening your notebook…</p>,
 });
 
-export function AccountPanel({ companion = false, cakes = false }: { companion?: boolean; cakes?: boolean }) {
+export function AccountPanel({ companion = false, cakes = false, profiles = false, sample = false }: {
+  companion?: boolean; cakes?: boolean; profiles?: boolean; sample?: boolean;
+}) {
   const [notebook, setNotebook] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [user, setUser] = useState<User | null>(null);
@@ -450,7 +452,8 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
   );
   const linkProviderCount = availableLinkProviders.length + placeholderLinkProviders.length;
   const counts = countSubmissions(submissions);
-  const discordHandle = text(profile?.discord_handle || profile?.discord_username || profile?.discord_global_name, signedInName(user, profile));
+  const discordHandle = recentRoles ? text(profile?.discord_handle, "—") : "—";
+  const separateEditor = profiles && access.ok && profile?.id === user.id;
   const bioLength = formState.bio.length;
   const pixelfedAccount = socialAccounts.find((account) => text(account.provider).toLowerCase() === "pixelfed") || null;
   const pixelfedReady = pixelfedAccount?.status === "active" && Boolean(pixelfedAccount.profile_url);
@@ -472,7 +475,7 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
             {moderatorAvailable && <Link className="hero-cta hero-cta--primary" href="/leader-dashboard" prefetch={false}>Leader Dashboard</Link>}
             {access.ok && cakes && <Link className="hero-cta" href="/account/collection" prefetch={false}>My collection</Link>}
             {access.ok && cakes && <Link className="hero-cta" href="/perks/how-it-works" prefetch={false}><Phrase id="Earn Mochi Cakes" /></Link>}
-            {access.ok && cakes && <Link className="hero-cta" href="/account/profile" prefetch={false}><Phrase id="Profile" /></Link>}
+            {access.ok && (profiles || sample) && <Link className="hero-cta" href="/account/profile" prefetch={false}><Phrase id="Profile" /></Link>}
             {access.ok && <Link className="hero-cta" href="/gallery-submit">Upload image</Link>}
             <a className="hero-cta" href="#accountSubmissionsTitle">My submissions</a>
             <a className="hero-cta" href="#linkedMethodsTitle">Connected accounts</a>
@@ -480,7 +483,7 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
               <button className="hero-cta" type="button" aria-expanded={notebook === user.id}
                 onClick={() => setNotebook(notebook === user.id ? null : user.id)}>Jianghu Companion</button>
             )}
-            <a className="hero-cta" href="#profileForm">Profile settings</a>
+            {!separateEditor && <a className="hero-cta" href="#profileForm">Profile settings</a>}
           </nav>
           {access.ok && companion && notebook === user.id && <Companion key={user.id} />}
           <dl className="status-grid account-overview-grid" aria-label="Account overview">
@@ -763,7 +766,7 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
 
         <MemberSocialLinks key={user.id} currentUserId={user.id} />
 
-        <form className="glass-card glass-card--soft glass-pad auth-form" id="profileForm" onSubmit={saveProfile}>
+        {!separateEditor && <form className="glass-card glass-card--soft glass-pad auth-form" id="profileForm" onSubmit={saveProfile}>
           <nav className="auth-actions" aria-label="Privacy and preferences">
             <Link href="/privacy"><Phrase id="Privacy" /></Link>
             <Link href="/meta-data-deletion"><Phrase id="Data Deletion" /></Link>
@@ -842,7 +845,7 @@ export function AccountPanel({ companion = false, cakes = false }: { companion?:
           {unsaved && <small>Unsaved changes</small>}
           <WorkflowNotice id="profileStatus" hidden={!profileStatus}>{profileStatus}</WorkflowNotice>
           <WorkflowNotice id="profileError" tone="danger" role="alert" hidden={!profileError}>{profileError}</WorkflowNotice>
-        </form>
+        </form>}
       </aside>
 
       <div className="col-divider" aria-hidden="true" />

@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { LeaderDashboard } from "@/components/member-workflow/LeaderDashboard";
 import { BodyPageMarker } from "@/components/public-pages/BodyPageMarker";
 import { PageHero } from "@/components/public-pages/common";
+import { isMemberPerksPreviewConfigured } from "@/lib/member-perks/preview";
 import { SITE_ORIGIN } from "@/lib/public-urls";
 import { SITE_OG_LOCALE } from "@/lib/site-metadata";
 
@@ -53,7 +54,7 @@ export default function LeaderDashboardPage() {
       />
       <main className="page-main" id="main">
         <div className="container">
-          <LeaderDashboard />
+          <LeaderDashboard cakes={isMemberPerksPreviewConfigured()} />
         </div>
       </main>
     </>

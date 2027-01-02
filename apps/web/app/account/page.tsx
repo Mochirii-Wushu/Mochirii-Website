@@ -43,7 +43,8 @@ export default async function AccountPage() {
   const showCompanion = process.env.MOCHIRII_JIANGHU_REVIEW === "1" && !process.env.VERCEL &&
     !process.env.VERCEL_ENV && await isMemberPerksPreviewEnabled();
   const showProfile = isMemberCollectionConfigured() && await isMemberPerksPreviewEnabled();
-  const MemberProfile = showProfile
+  const showSample = !showProfile && isMemberPerksPreviewConfigured() && await isMemberPerksPreviewEnabled();
+  const MemberProfile = showProfile || showSample
     ? (await import("@/components/jade-pavilion/MemberJadePavilion")).MemberJadePavilion
     : null;
   return (
@@ -61,8 +62,9 @@ export default async function AccountPage() {
       />
       <main className="page-main" id="main">
         <div className="container">
-          {MemberProfile && <MemberProfile profiles={isMemberProfileConfigured()} />}
-          <AccountPanel companion={showCompanion} cakes={isMemberPerksPreviewConfigured()} />
+          {MemberProfile && <MemberProfile profiles={isMemberProfileConfigured()} sample={showSample} />}
+          <AccountPanel companion={showCompanion} cakes={showProfile || showSample} profiles={showProfile && isMemberProfileConfigured()}
+            sample={showSample} />
         </div>
       </main>
     </>

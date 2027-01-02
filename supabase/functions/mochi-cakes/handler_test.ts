@@ -61,7 +61,8 @@ function fakeAdmin(
         calls.push(args);
         return { data: { status: "ok", cases: [] } };
       }
-      if (name === "mochi_profile_v2") {
+      if (name === "mochi_profile_v2" || name === "mochi_profile_v3") {
+        if ((args.p_operation === "view") !== (name === "mochi_profile_v2")) throw new Error("Wrong profile boundary");
         calls.push(args);
         return { data: { status: "ok", profile: { alias: "Jade Traveller" } } };
       }
@@ -155,6 +156,32 @@ Deno.test("profile search requires an exact handle, current session and explicit
     if (response.status !== 200 || response.headers.get("cache-control") !== "private, no-store" ||
       sent?.p_actor !== memberId || sent?.p_session !== requestId || sent?.p_handle !== find.handle ||
       sent?.p_operation !== (input === save ? "save" : "view")) throw new Error("Incorrect handle projection");
+  }
+});
+
+Deno.test("owner editor requires a scoped patch and rejects private fields on shared operations", async () => {
+  const { admin, calls } = fakeAdmin();
+  const privateDetails = { stamp: "c".repeat(64), gameUid: "００１２３", region: "East" };
+  const patch = { operation: "profile-details", privateDetails };
+  const save = { ...patch, operation: "profile-save", revision: "a".repeat(64),
+    alias: "River", bio: "Guide", fields: ["bio"], sharing: true };
+  for (const bad of [
+    { operation: "profile-view", link: requestId, privateDetails },
+    { operation: "profile-read", privateDetails }, { operation: "profile-revoke", privateDetails },
+    { ...patch, actor: memberId }, { ...save, fields: ["gameUid"] },
+    ...[{ discordHandle: "bad" }, { role: "admin" }, { gameUid: 123 }, { gameUid: "12 3" },
+      { gameUid: "3".repeat(41) }, { stamp: "stale" }, { displayName: " " }, { userId: memberId },
+      { region: "a".repeat(81) }, { privateBio: "a".repeat(1001) }]
+      .map(changes => ({ ...save, privateDetails: { ...privateDetails, ...changes } })),
+  ]) {
+    if ((await handleCakes(request(bad), admin, true)).status !== 400) throw new Error("Invalid editor input");
+  }
+  if (calls.length || (await handleCakes(request(patch), admin, false)).status !== 503) throw new Error("Profile gate");
+  for (const operation of [patch, save]) {
+    if ((await handleCakes(request(operation), admin, true)).status !== 200) throw new Error("Owner edit failed");
+    const args = calls.at(-1);
+    if (args?.p_actor !== memberId || args.p_session !== requestId ||
+      JSON.stringify(args.p_private) !== JSON.stringify(privateDetails)) throw new Error("Incorrect owner");
   }
 });
 

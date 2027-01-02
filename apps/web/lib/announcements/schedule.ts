@@ -1,9 +1,8 @@
 import { type GuildScheduleData, scheduleLine } from "../guild-schedule.ts";
-import { streamingScheduleLines } from "../events/streaming-schedule.ts";
 
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
-export function announcementScheduleLines(schedule: GuildScheduleData): string[] {
+export function recurringScheduleLines(schedule: GuildScheduleData): string[] {
   const weekly = (schedule.weekly || [])
     .filter((item) => item.discord === true)
     .map((item) => {
@@ -15,5 +14,5 @@ export function announcementScheduleLines(schedule: GuildScheduleData): string[]
   if (gathering?.id === "monthly-gathering" && gathering.rule === "next-first-sunday" && gathering.startDayOffset === 1) {
     weekly.push(scheduleLine({ ...gathering, dayText: "Monday after the first Sunday" }, schedule));
   }
-  return [...weekly, ...streamingScheduleLines(schedule)];
+  return weekly;
 }

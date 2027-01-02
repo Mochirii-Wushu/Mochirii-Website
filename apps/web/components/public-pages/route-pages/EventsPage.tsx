@@ -3,7 +3,9 @@ import eventsData from "@/public/data/events.json";
 import guildScheduleData from "@/public/data/guild-schedule.json";
 import { DISCORD_INVITE_URL } from "@/lib/public-urls";
 import { publicGuildSchedule } from "@/lib/events/public-schedule";
+import { recurringScheduleLines } from "@/lib/announcements/schedule";
 import { streamingScheduleLines } from "@/lib/events/streaming-schedule";
+import { Phrase } from "@/components/locale/Locale";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { EventsSchedule } from "../EventsSchedule";
 import { BadgeRow, formatDateUTC, MetaRow, PageHero, text } from "../common";
@@ -13,6 +15,7 @@ type EventsPageProps = {
   referenceTime: string;
 };
 
+const recurringSchedule = recurringScheduleLines(guildScheduleData);
 const streamSchedule = streamingScheduleLines(guildScheduleData);
 
 export function EventsPage(props: EventsPageProps) {
@@ -48,7 +51,7 @@ export function EventsPage(props: EventsPageProps) {
           <div className="grid-12 grid-gap u-mt-24">
             <section className="col-8">
               <div className="glass-card glass-card--primary glass-pad">
-                <h2 className="section-title">Recurring Events</h2>
+                <h2 className="section-title" id="weekly-schedule">Recurring Events</h2>
                 <p className="muted" id="eventsRhythmIntro">
                   {text(recurring.intro)}
                 </p>
@@ -65,6 +68,14 @@ export function EventsPage(props: EventsPageProps) {
                     <p className="muted">No recurring events posted yet.</p>
                   )}
                 </div>
+                {recurringSchedule.length > 0 && (
+                  <details className="notice-details">
+                    <summary><Phrase id="Weekly schedule" /></summary>
+                    <ul className="list-stack" id="eventsWeeklySchedule">
+                      {recurringSchedule.map(line => <li key={line}>{line}</li>)}
+                    </ul>
+                  </details>
+                )}
                 <section className="u-mt-24" aria-labelledby="eventsStreamingTitle">
                   <h3 className="section-title section-title--sm" id="eventsStreamingTitle">Twitch Streams</h3>
                   <ul className="list-stack" id="eventsStreamingSchedule">

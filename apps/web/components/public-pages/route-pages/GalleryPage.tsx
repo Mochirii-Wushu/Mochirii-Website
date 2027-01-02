@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Phrase } from "@/components/locale/Locale";
 import galleryData from "@/public/data/gallery.json";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { GalleryBrowser } from "../GalleryBrowser";
@@ -53,7 +55,8 @@ export function GalleryPage() {
           <section className="glass-card glass-card--primary glass-pad center-stack">
             <h2 className="section-title">Gallery</h2>
             <p className="muted" id="galleryIntro">
-              Send screenshots to the Discord gallery channel when a run, view, or tiny guild moment feels worth saving.
+              <Phrase id="Verified members can submit screenshots here or in the Discord gallery channel." />{" "}
+              <Link className="gallery-copy-link" href="/gallery-submit" prefetch={false}><Phrase id="Submit Image" /></Link>
             </p>
             <GalleryItems />
             <p id="galleryError" className="sr-only" role="status" aria-live="polite" />

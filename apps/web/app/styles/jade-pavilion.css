@@ -675,3 +675,18 @@
   .jade-court-shelf button[aria-pressed="true"] { border: 3px solid Highlight; }
   .jade-nameplate { display: none; }
 }
+
+.jade-setup > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+.jade-setup li { border-block-start: 1px solid var(--line); padding-block-start: .75rem; min-width: 0; }
+.jade-setup fieldset { display: grid; gap: .5rem; border: 0; padding: 0; min-width: 0; }
+.jade-setup legend { padding: .5rem 0; }
+.jade-setup .jade-check { display: flex; min-height: 2.75rem; }
+.jade-setup progress { display: block; width: min(100%, 26rem); accent-color: var(--jade-accent); }
+.jade-setup [role="status"] { scroll-margin-block: 7rem; }
+.jade-setup [role="status"]:empty { display: none; }

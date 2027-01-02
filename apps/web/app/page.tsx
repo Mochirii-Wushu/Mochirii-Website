@@ -418,21 +418,23 @@ export default async function Home() {
   const recruitment = recruitmentPresentation(recruitmentData.meta.status);
   const heroDescriptor = homeData.hero.descriptor.map(cleanLabel).filter(Boolean);
   const heroBadges = [recruitment.badge, ...homeData.hero.badges.map(cleanLabel).filter(Boolean)];
-  const sealVerse = homeData.seal.verse.map(cleanLabel).filter(Boolean);
+  const sealVerse = homeData.seal.verse.map(line => cleanLabel(line)
+    .replace("softly gleams, where quiet petals", "gleams, where petals")
+    .replace("unhurried, warm & true", "unhurried & true")).filter(Boolean);
   const featured = pickFeatured(homeData.bulletins);
   const recent = [...notices.items].sort((a, b) => b.date.localeCompare(a.date));
   const latest = recent[0];
   const secondaryBulletins = homeData.bulletins
     .filter(item => cleanLabel(item.type).toLowerCase() !== "event")
     .map(item => item.type === "announcement" && latest ? {
-      ...item, title: latest.title, date: latest.date, href: "/announcements#notice-" + latest.id,
+      ...item, title: latest.summary || latest.title, date: latest.date, href: "/announcements",
     } : item);
   const galleryItems = getGallerySpotlightCandidates(galleryData);
   const fallbackGalleryItems = getFallbackGallerySpotlightItems(homeData.gallery);
   const spotlight = homeData.spotlight;
   const recognition = spotlightRecognition(spotlight, winner);
-  const spotlightIntro = recognition ? homeData.copy.spotlightIntro : spotlight.fallbackIntro;
-  const spotlightSummary = recognition?.summary || spotlight.summary;
+  const spotlightIntro = homeData.copy.spotlightIntro;
+  const spotlightSummary = winnerName ? recognition?.summary || spotlight.summary : spotlight.fallbackIntro;
   const spotlightDisplayName = winnerName || spotlight.title;
   const spotlightImageAlt = winnerName
     ? `Member Spotlight cover for ${winnerName}`
@@ -455,7 +457,7 @@ export default async function Home() {
       <OptionalBirthdaySplash config={homeData.celebrationSplash} />
       <header className="page-hero-shell" aria-label="Home hero">
         <div className="container">
-          <section className="page-hero page-hero--tall">
+          <section className="page-hero page-hero--tall home-landscape">
             <StaticImage
               id="heroImage"
               src={publicPath(homeData.hero.image, "/assets/img/hero/hero.webp")}
@@ -487,13 +489,7 @@ export default async function Home() {
               <p className="kicker" id="homeKicker">Jianghu Guild Hall</p>
               <h1 className="display-title" id="homeHeading">Mōchirīī</h1>
               <div id="heroDescriptor" className="prose-stack" aria-live="polite">
-                <Descriptor lines={heroDescriptor} />
-              </div>
-
-              <div className="badge-row" id="heroBadges" role="group" aria-label="Guild badges">
-                {heroBadges.slice(0, 8).map((badge) => (
-                  <span key={badge}>{badge}</span>
-                ))}
+                <Descriptor lines={heroDescriptor.slice(0, 1)} />
               </div>
 
               <div className="hero-cta-row" role="group" aria-label="Primary actions">
@@ -515,6 +511,13 @@ export default async function Home() {
                   <Phrase id="Read the Joining Guide" />
                 </Link>
               </div>
+              <div className="badge-row" id="heroBadges" role="group" aria-label="Guild badges">
+                {heroBadges.slice(0, 8).map((badge) => (
+                  <span key={badge}>{badge}</span>
+                ))}
+              </div>
+
+              <p className="muted"><Phrase id={heroDescriptor[1]} /></p>
             </section>
 
             <aside className="home-guild-seal" aria-label="Guild seal">

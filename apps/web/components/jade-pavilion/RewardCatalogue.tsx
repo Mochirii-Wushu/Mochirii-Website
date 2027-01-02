@@ -25,6 +25,11 @@ export function cakeCount(amount: number) {
   return amount + (amount === 1 ? " Cake" : " Cakes");
 }
 
+export function notifyReview() {
+  try { localStorage.setItem("mochi-review-change", crypto.randomUUID()); }
+  catch { /* Storage may be unavailable. Never replay a successful change. */ }
+}
+
 // Never retain the previous fictional member on a restored page or a session switch.
 export function useReviewSession(active?: boolean) {
   useEffect(() => {
@@ -263,7 +268,7 @@ export function Catalogue({ account, initial }: { account: JadeAccount | null; i
 
 export function BrowseRewards({ initial, page }: { initial: JadePavilionResult; page: CatalogueIndex }) {
   const account = initial.status === "ok" ? initial.account : null;
-  useReviewSession(account?.reviewMember);
+  useReviewSession(true);
   const motionOff = useMotionOff();
   return (
     <main id="main" className="jade-pavilion" data-view="rewards" data-motion-off={motionOff || undefined}>

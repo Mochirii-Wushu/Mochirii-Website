@@ -84,6 +84,10 @@ export function ListBlock({ title, items }: { title: unknown; items: unknown }) 
   );
 }
 
+export function rankAnchor(role: string) {
+  return "rank-" + role.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll(" ", "-");
+}
+
 export function RankCards({ ranks }: { ranks: unknown }) {
   const items = records(ranks);
 
@@ -94,7 +98,7 @@ export function RankCards({ ranks }: { ranks: unknown }) {
   return (
     <>
       {items.map((rank) => (
-        <div className="glass-card glass-card--soft glass-pad u-card-no-shadow" key={text(rank.name, "Rank")}>
+        <div id={rankAnchor(text(rank.name))} className="glass-card glass-card--soft glass-pad u-card-no-shadow" key={text(rank.name, "Rank")}>
           <h3 className="section-title section-title--sm u-mb-8">
             {text(rank.name, "Rank")}
           </h3>

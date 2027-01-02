@@ -9,11 +9,11 @@ const expected = {
   ogTitle: "Mōchirīī | Where Winds Meet Guild",
   description: "Mōchirīī is an Asia Pacific Where Winds Meet guild for casual players, group runs, events, raffles, guides, and member projects.",
   ogDescription: "Join an Asia Pacific guild for group runs, events, raffles, guides, and member projects.",
-  spotlight: "Each month, members recognize one person for a specific contribution.",
+  spotlight: "Each month, one active website member is selected at random.",
   gatheringTitle: "Monthly Guild Gathering",
   gatheringDescription: "A monthly gathering where every member can discuss anything they'd like with the guild.",
   heroIntro: "Mōchirīī is an Asia Pacific guild for casual Where Winds Meet players. We organize teams, events, raffles, guides & member projects.",
-  heroFollowup: "Discord handles onboarding & event planning. The website keeps guild rules, ranks, leaders, updates, screenshots, social posts & forums in one place.",
+  heroFollowup: "Discord handles onboarding & event planning.",
   join: "There is room in the guild for pretty Wanderers. We gather in Asia Pacific & players farther away are welcome when the ping works for them.",
   displayTimezone: "UTC+8",
   brandSubtitle: "Asia Pacific Guild",
@@ -102,7 +102,7 @@ assertJsonEqual("Home Guild Guide cards", home.tiles?.map(({ label, title, href 
 assert(home.spotlight?.tag === "Current Spotlight", "Home Spotlight tag must match the approved copy.");
 assert(["open", "limited", "paused"].includes(recruitment.meta?.status), "the canonical recruitment state must be open, limited, or paused.");
 const currentRecognition = home.spotlight?.recognitions?.find((item) => item.monthKey === "2026-08-01");
-assert(currentRecognition?.summary === "Recognized for helping members & contributing to guild activities.", "the current Home recognition must bind the approved contribution copy.");
+assert(currentRecognition?.summary === "Celebrating our August 2026 Spotlight member.", "the August entry must retain its month without claiming a contribution.");
 assert(!Object.hasOwn(currentRecognition || {}, "memberName"), "Home recognition data must not persist a member display name.");
 assert(schedule.timezone?.label === "UTC+8", "the Discord-facing schedule label must remain UTC+8.");
 assert(schedule.timezone?.offsetMinutes === 480, "the schedule offset must remain 480 minutes.");

@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ContributionList, type ContributionAction, type ContributionResult } from "./Contributions";
+import { cakePolicy } from "@/lib/jade-pavilion/setup";
+import { AccountSetup } from "./AccountSetup";
 import { PilotRules } from "./PilotRules";
 import { CakesHistory, CakesSummary } from "./CakesSummary";
 import type { CakeProgress, LedgerEntry } from "@/lib/jade-pavilion/types";
-import { useReviewSession } from "./RewardCatalogue";
+import { notifyReview, useReviewSession } from "./RewardCatalogue";
 
 const sources = { guide: "Guide update", mentoring: "Newcomer mentoring", site: "Accessibility improvement", discord: "Event support" };
 const kinds = { guide: "guide", mentoring: "mentoring", site: "accessibility", discord: "event-support" } as const;
@@ -86,7 +88,7 @@ export function ReviewContributions() {
     setQueue(next);
     setNotice(next.alreadyChecked ? "You’ve already received today’s sign-in Cake."
       : input.operation === "status" ? "Contributions checked." : "Account updated.");
-    if (input.operation !== "status") localStorage.setItem("mochi-review-change", crypto.randomUUID());
+    if (input.operation !== "status") notifyReview();
     return true;
   }
 
@@ -104,7 +106,14 @@ export function ReviewContributions() {
       </div>
       <p ref={message} role="status" tabIndex={-1}>{busy ? "Checking your account…" : notice}</p>
       {wallet && <CakesSummary account={wallet} hub />}
-      {queue && <section className="jade-section jade-surface jade-contributions" aria-label="Contributions">
+      {wallet && <AccountSetup account={{ ...wallet, reviewMember: true }} pending={busy}
+        onResult={next => {
+          if (next.status === "ok") {
+            notifyReview();
+            void act({ operation: "status" });
+          } else setQueue(undefined);
+        }} />}
+      {queue && <section id="contributions" className="jade-section jade-surface jade-contributions" aria-label="Contributions">
         <h2>{roles[queue.role]}</h2>
         <p>Fictional accounts only. Participation is optional. Guild activities stay free.</p>
         <PilotRules />
@@ -121,7 +130,9 @@ export function ReviewContributions() {
               {sources[kind]}
             </button>)}</div>
         </>}
-        <ContributionList overview={{ cases, policy: { rate: 5, weekly: 2, monthly: 6 } }} busy={busy}
+        <ContributionList overview={{ cases, policy: {
+          rate: cakePolicy.contribution.rate, weekly: cakePolicy.contribution.week, monthly: cakePolicy.contribution.month,
+        } }} busy={busy}
           run={action => action.operation === "register" ? Promise.resolve(false) : act(action)}
           leader={!member && queue.role !== "newcomer"} newcomer={queue.role === "newcomer"} />
       </section>}

@@ -14,6 +14,7 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
   const [options, setOptions] = useState(initial);
   const [index, setIndex] = useState<ReturnType<typeof indexEntries> | null>(null);
   const [failed, setFailed] = useState(false);
+  const [galleryUnavailable, setGalleryUnavailable] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const { query, section, page } = options;
   const result = useMemo(() => findEntries(index ?? [], query, section, page), [index, query, section, page]);
@@ -27,8 +28,10 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
 
   useEffect(() => {
     let current = true;
-    readGuildIndex().then((rows) => {
-      if (current) setIndex(indexEntries(rows));
+    readGuildIndex().then(({ rows, aliases, galleryUnavailable }) => {
+      if (!current) return;
+      setIndex(indexEntries(rows, aliases));
+      setGalleryUnavailable(galleryUnavailable);
     }).catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
   }, [attempt]);
@@ -40,7 +43,7 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
   }, [draft, query, section]);
 
   useEffect(() => {
-    if (modal.current?.open) history.replaceState(null, "", searchHash(query, section, index ? result.page : page));
+    if (modal.current?.open) history.replaceState(history.state, "", searchHash(query, section, index ? result.page : page));
   }, [index, page, query, result.page, section]);
 
   function dismiss() {
@@ -51,6 +54,14 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
   function reset() {
     setDraft("");
     setOptions({ section: "All", query: "", page: 1 });
+    input.current?.focus();
+  }
+
+  function retry() {
+    setFailed(false);
+    setGalleryUnavailable(false);
+    setIndex(null);
+    setAttempt((n) => n + 1);
     input.current?.focus();
   }
 
@@ -73,6 +84,12 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
       }}>
         <input ref={input} value={draft} type="text" inputMode="search" enterKeyHint="search"
           autoComplete="off" aria-label={t("Search titles and categories")} placeholder={t("Search titles and categories")}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" && first.current && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              first.current.focus();
+            }
+          }}
           onChange={(event) => setDraft(event.target.value)} maxLength={queryLimit} />
         <select aria-label={locale === "en" ? "Search category" : t("Category")} value={section}
           onChange={(event) => setOptions({ section: event.target.value as Section, query: draft, page: 1 })}>
@@ -83,15 +100,14 @@ export default function GuildSearch({ initial, close }: { initial: Options; clos
       </form>
       <p role="status">{failed ? t("Search is unavailable.") : !index ? t("Loading…") : locale !== "en" ? (result.total ? t("Results") + " · " + result.total.toLocaleString(locale) + " · " + result.page + "/" + result.pages : t("No results")) : !result.total ? "No results. Try another title or category." :
         result.total + (result.total === 1 ? " result" : " results") + " · Page " + result.page + " of " + result.pages}</p>
-      {failed && <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>{t("Retry")}</button>}
+      {galleryUnavailable && <p role="status">{t("Gallery images could not be loaded.")}</p>}
+      {(failed || galleryUnavailable) && <button type="button" onClick={retry}>{t("Retry")}</button>}
       <ul>
         {result.rows.map((entry, i) => (
           <li key={entry.href}>
-            <a href={entry.href} ref={i ? undefined : first} onClick={(event) => {
-              if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dismiss();
-            }}>
-              <strong>{entry.title}</strong>
-              <span>{t(entry.section)}{entry.detail && " · " + entry.detail}</span>
+            <a href={entry.href} ref={i ? undefined : first}>
+              <strong>{entry.section === "Pages" ? t(entry.title) : entry.title}</strong>
+              <span>{t(entry.section)}{entry.detail && " · " + (entry.section === "Pages" ? t(entry.detail) : entry.detail)}</span>
             </a>
           </li>
         ))}

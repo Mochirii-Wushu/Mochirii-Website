@@ -15,6 +15,9 @@ const { normalizeSource, parseFlight, selectPolicy, policies } = await import(
   "data:text/javascript;base64," + Buffer.from(privateSource).toString("base64"),
 );
 const data = JSON.parse(readFileSync(new URL("../apps/web/public/data/recruitment.json", import.meta.url)));
+// These fixtures identify the unchanged live release, independently of the review copy.
+data.meta.intro = "A public note on joining Mōchirīī, being nice & helping the guild grow.";
+data.meta.badges[3] = "Discord onboarding";
 const publicPath = (value) => value.replace(/^\.\//, "/");
 const e = (name, properties, key = null) => ["$", name, key, properties];
 const hash = (value) => createHash("sha256").update(value).digest("hex").toUpperCase();

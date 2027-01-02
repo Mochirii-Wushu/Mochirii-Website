@@ -1,17 +1,10 @@
 import { Notices } from "@/components/discovery/Filters";
 import { Phrase } from "@/components/locale/Locale";
 import announcementsData from "@/public/data/announcements.json";
-import guildScheduleData from "@/public/data/guild-schedule.json";
-import { announcementScheduleLines } from "@/lib/announcements/schedule";
+import Link from "next/link";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { BadgeRow, formatDateUTC, MetaRow, PageHero, text } from "../common";
-import { type DataRecord, record, records, strings } from "../page-helpers";
-
-const scheduleDetails = announcementScheduleLines(guildScheduleData);
-
-function announcementDetails(item: DataRecord) {
-  return text(item.id) === "weekly-schedule" && scheduleDetails.length ? scheduleDetails : strings(item.details);
-}
+import { record, records, strings } from "../page-helpers";
 
 export function AnnouncementsPage() {
   const data = record(announcementsData);
@@ -55,16 +48,21 @@ export function AnnouncementsPage() {
                       </p>
                       <h3 className="section-title section-title--sm"><a className="notice-link" href={"#notice-" + text(item.id)}>{text(item.title, "Announcement")}</a></h3>
                       {text(item.summary) ? <p className="lede">{text(item.summary)}</p> : null}
-                      {announcementDetails(item).length ? (
+                      {item.id === "weekly-schedule" ? (
+                        <Link href="/events#weekly-schedule" className="footer-link"><Phrase id="Weekly schedule" /></Link>
+                      ) : strings(item.details).length ? (
                         <details className="notice-details" open={Boolean(item.pinned)}>
                           <summary><Phrase id="Details" /></summary>
                           <ul className="list-stack">
-                            {announcementDetails(item).map((detail) => (
+                            {strings(item.details).map((detail) => (
                               <li key={detail}>{detail}</li>
                             ))}
                           </ul>
                         </details>
                       ) : null}
+                      {item.id === "gallery-submissions" && (
+                        <Link href="/gallery-submit" className="footer-link"><Phrase id="Submit Image" /></Link>
+                      )}
                       <BadgeRow items={strings(item.tags)} label="Tags" />
                     </section>
                   ))}

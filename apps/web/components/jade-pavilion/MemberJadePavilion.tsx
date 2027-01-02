@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { readJadePavilion } from "@/lib/jade-pavilion/actions";
+import { useReviewSession } from "./RewardCatalogue";
+import { Phrase } from "@/components/locale/Locale";
 import type { Session } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
-import { OwnerProfile, SharedProfile, type ProfileRequest } from "./ProfileAccess";
-import Link from "next/link";
+import { SharedProfile, type ProfileRequest } from "./ProfileAccess";
 import { catalogueById } from "@/lib/member-perks/jade-catalogue";
 import { ProfileSample } from "./JadeProfilePreview";
 import { CakesSummary } from "./CakesSummary";
@@ -15,9 +18,16 @@ import type { ContributionAction, ContributionResult } from "./Contributions";
 
 type MemberAction = JadeMutation | { operation: "read" };
 
-export function MemberJadePavilion({ view, shared = false, profiles = false, contributions = false }: {
+type MemberProps = {
   view?: JadePavilionView; shared?: boolean; profiles?: boolean; contributions?: boolean;
-}) {
+};
+
+// Keep a fictional wallet independent of the signed-in account and its authority.
+export function MemberJadePavilion({ sample, ...props }: MemberProps & { sample?: boolean }) {
+  return sample ? <MemberView signedIn request={readJadePavilion} sample /> : <MemberSession {...props} />;
+}
+
+function MemberSession({ view, shared = false, profiles = false, contributions = false }: MemberProps) {
   const [auth, setAuth] = useState<{ session: Session | null; revision: number }>();
   const client = getBrowserSupabaseClient();
 
@@ -55,7 +65,7 @@ export function MemberJadePavilion({ view, shared = false, profiles = false, con
     return data ?? { status: "unavailable" };
   }, [auth, client, contributions]);
 
-  if (shared) return <SharedProfile key={auth?.revision} request={profileRequest} />;
+  if (shared && profiles) return <SharedProfile key={auth?.revision} request={profileRequest} wallet={request} />;
   if (!view && !auth?.session) return null;
   if (!client) return <main id="main" className="jade-pavilion">Collection unavailable.</main>;
   if (!auth) return <main id="main" className="jade-pavilion" role="status">Checking membership…</main>;
@@ -82,7 +92,8 @@ export function MemberJadePavilion({ view, shared = false, profiles = false, con
     contributionRequest={contributions ? contributionRequest : undefined} />;
 }
 
-function MemberView({ view, request, signedIn, profileRequest, contributionRequest }: {
+function MemberView({ view, request, signedIn, profileRequest, contributionRequest, sample }: {
+  sample?: boolean;
   contributionRequest?: (action: ContributionAction) => Promise<ContributionResult>;
   view?: JadePavilionView;
   profileRequest?: ProfileRequest;
@@ -101,28 +112,24 @@ function MemberView({ view, request, signedIn, profileRequest, contributionReque
     return () => { active = false; };
   }, [request, signedIn]);
 
+  useReviewSession(sample);
   if (!view) {
+    if (sample && initial?.status !== "ok") return null;
     if (!initial) return <p role="status">Checking your Mochi Cakes balance…</p>;
     if (initial.status !== "ok") return <p role="status">{initial.status === "session-required"
       ? "Sign in with a verified guild account to see your balance." : "Your balance is unavailable."}</p>;
     const { account } = initial;
-    if (profileRequest) {
-      return <section className="jade-pavilion" id="account-cakes">
-        <CakesSummary account={account} />
-        <OwnerProfile account={account} request={profileRequest} equip={async (slot, rewardId) => {
-          const result = await request({ operation: "equip", slot, rewardId, requestId: crypto.randomUUID() });
-          if (result.status === "ok" || result.status === "session-required") setInitial(result);
-          if (result.status !== "ok") throw new Error("Equipment unavailable");
-        }} />
-      </section>;
-    }
     const rewards = Object.values(account.equipped).map(id => catalogueById.get(id))
       .filter(item => item !== undefined);
     return (
-      <section className="jade-pavilion" id="account-cakes" aria-label="Your Mochi Cakes profile">
+      <section className="jade-pavilion" id="account-cakes" aria-label="Mochi Cakes">
+        {sample && <p>{account.displayName} · {account.persona ? "Sample profile" : "Fictional member"}</p>}
         <CakesSummary account={account} />
-        <ProfileSample tone="compact" name={account.displayName} rewards={rewards} />
-        <Link href="/account/collection" className="jade-link">Manage your collection</Link>
+        {sample && <div className="jade-actions">
+          <Link className="jade-link" href="/account/profile" prefetch={false}><Phrase id="Profile" /></Link>
+          <Link className="jade-link" href="/account/collection" prefetch={false}><Phrase id="Your Collection" /></Link>
+        </div>}
+        {!sample && !profileRequest && <ProfileSample tone="compact" name={account.displayName} rewards={rewards} />}
       </section>
     );
   }

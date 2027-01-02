@@ -29,7 +29,16 @@ const profiles = {
 };
 const chunks = ["/_next/static/chunks/1coumcuouv5-a.js", "/_next/static/chunks/2_e1g0xtmhyam.js", "/_next/static/chunks/1s804miy6ex6j.js"];
 const schedule = JSON.parse(readFileSync(new URL("../apps/web/public/data/guild-schedule.json", import.meta.url)));
-const home = JSON.parse(readFileSync(new URL("../apps/web/public/data/home.json", import.meta.url)));
+// This suite checks the deployed main's exact envelope, independent of review copy.
+const home = {
+  ...JSON.parse(readFileSync(new URL("../apps/web/public/data/home.json", import.meta.url))),
+  copy: { spotlightIntro: "Each month, members recognize one person for a specific contribution." },
+  spotlight: {
+    fallbackIntro: "Each month, one active website member is selected for the guild Spotlight.",
+    summary: "Selected from active website members for this month’s guild Spotlight.",
+    recognitions: [{ summary: "Recognized for helping members & contributing to guild activities." }],
+  },
+};
 const cover = (value) => `${value}?v=${encodeURIComponent(schedule.discordCoverVersion)}`;
 const publicSchedule = {
   timezone: schedule.timezone,

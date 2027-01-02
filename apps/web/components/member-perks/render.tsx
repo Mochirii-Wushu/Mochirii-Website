@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { rewardFontNotice } from "@/lib/member-perks/reward-font-notice";
 import Link from "next/link";
 import { JadePavilionExperience, MemberJadePavilion, ReviewContributions, SharedProfile } from "@/components/jade-pavilion/PavilionViews";
 import { BrowseRewards } from "@/components/jade-pavilion/RewardCatalogue";
@@ -13,10 +12,7 @@ import "@/app/styles/jade-pavilion.css";
 
 export async function renderJadePavilion(route: JadeRoute) {
   const { view: page } = route;
-  const view = page.page === "detail" && ["font-sourceserif4", "set-summer-koi"].includes(page.rewardId)
-    ? { ...page, fontNotice: await readFile(join(process.cwd(),
-      "review-assets/jade-expansion/fonts/SourceSerif4-LICENSE.md"), "utf8") }
-    : page;
+  const view = page.page === "detail" ? { ...page, fontNotice: await rewardFontNotice(page.rewardId) } : page;
   if (view.page === "profile") {
     if (isMemberCollectionConfigured()) {
       if (!isMemberProfileConfigured()) notFound();

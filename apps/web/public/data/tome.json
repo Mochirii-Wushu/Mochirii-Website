@@ -81,7 +81,7 @@
         "title": "Disputes",
         "items": [
           "Move disagreements to private messages before they spread.",
-          "Ask middle leadership about routine concerns. Hall Leaders handle repeated or hall-wide issues.",
+          "Ask Kitoko or the Lotus Warden about routine concerns. Take unresolved issues to the Vice Leader.",
           "State what happened, own your part & agree on the next step."
         ]
       },
@@ -143,6 +143,6 @@
         "description": "Handle setbacks without insults, blame, or public arguments."
       }
     ],
-    "ranksHref": "./join.html"
+    "ranksHref": "./ranks.html"
   }
 }

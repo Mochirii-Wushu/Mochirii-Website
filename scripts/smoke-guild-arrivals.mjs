@@ -11,6 +11,7 @@ const targets = [
   ["social-host", review ? "/social" : SOCIAL_HOST, "Mōchirīī Social"],
   ["forums-host", review ? "/forums" : FORUMS_HOST, "Mōchirīī Forums"],
   ["games/mochi-pets", "/games/mochi-pets", "Mochi Pets"],
+  ["shop", "/shop", "Mochirii Cosmetics"],
 ];
 const browser = await chromium.launch();
 try {
@@ -51,8 +52,9 @@ try {
     await menu.waitFor({ state: "hidden" });
     await page.locator(mobile ? "#menu-btn:focus" : '[aria-controls="nav-menu-guild"]:focus').waitFor();
     for (const [key, href, title] of targets) {
-      await open();
-      const link = menu.locator('a[data-nav="' + key + '"]');
+      const grouped = mobile || key !== "shop";
+      if (grouped) await open();
+      const link = (grouped ? menu : page.locator(".nav")).locator('a[data-nav="' + key + '"]');
       assert.equal(await link.getAttribute("href"), href);
       if (!href.startsWith("/")) {
         await page.keyboard.press("Escape");
@@ -72,6 +74,11 @@ try {
       await page.locator(".guild-arrival").waitFor();
       assert.equal(await page.locator("h1").innerText(), title);
       assert.equal(await page.locator(".guild-arrival__status").textContent(), "Coming Soon");
+      if (key === "shop") {
+        assert.equal(await page.locator("main a").count(), 1);
+        assert.equal(await page.locator("main a").getAttribute("href"), "/");
+        assert.equal(await page.locator(".guild-arrival__description").textContent(), "The Mochirii Cosmetics store is coming soon.");
+      }
       assert.equal(await page.locator("main :is(iframe, form, canvas)").count(), 0);
       assert.equal(await page.locator('header a[aria-current="page"][data-nav="' + key + '"]').count() >= 1, true);
       assert.deepEqual(await footprint(), shell);

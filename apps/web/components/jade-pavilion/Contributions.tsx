@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import "@/app/styles/jade-contributions.css";
+import { useMemberWords } from "./member-words";
 
 const kinds = {
   guide: "Guide update",
@@ -243,6 +244,7 @@ export function Contributions({ request, sample = false, sampleKeys, onChange }:
     error?: string;
   }>();
   const heading = useId();
+  const words = useMemberWords();
   const message = useRef<HTMLParagraphElement>(null);
   const alert = useRef<HTMLParagraphElement>(null);
   const lifetime = useRef<AbortController>(null);
@@ -296,7 +298,7 @@ export function Contributions({ request, sample = false, sampleKeys, onChange }:
   const newcomer = overview?.roles.includes("newcomer");
   return <section className="jade-section jade-surface jade-contributions" aria-labelledby={heading}>
     <div className="jade-actions">
-      <h2 id={heading}>{leader ? "Contribution review" : "Earn Mochi Cakes"}</h2>
+      <h2 id={heading}>{leader ? "Contribution review" : words("Contributions")}</h2>
       <button type="button" className="jade-secondary" disabled={busy}
         onClick={() => void run({ operation: "status" })}>{overview ? "Refresh" : "Try again"}</button>
     </div>

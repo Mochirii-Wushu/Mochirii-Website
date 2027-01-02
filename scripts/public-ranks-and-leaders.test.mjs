@@ -41,11 +41,22 @@ test("council portraits and profile links follow the member and never a vacant r
 
 test("council duties, contact labels and the current escalation path agree", () => {
   const ranks = [...tiers.senior.ranks, ...tiers.middle.ranks];
+  assert.deepEqual(ranks.map(rank => rank.body[0]), [
+    "Sets guild strategy, oversees leadership & makes final decisions.",
+    "Coordinates guild operations, supports the council & deputizes for the Guild Leader.",
+    "Oversees guild resources, records, role coordination & administrative continuity.",
+    "Coordinates hall activities, guides members & escalates unresolved concerns.",
+    "Upholds guild standards, mediates disputes & coordinates resolution.",
+    "Organizes community activities, communicates announcements & encourages participation.",
+    "Welcomes new members, provides guidance & assists with guild integration.",
+    "Assists members with everyday questions, supports events & directs concerns to the appropriate leader.",
+  ]);
   for (const [index, leader] of leaders.entries()) {
     assert.ok(leader.availability.trim(), leader.role);
-    assert.ok(leader.summary.trim(), leader.role);
-    assert.deepEqual(ranks[index].body, [leader.summary], leader.role);
+    assert.equal(ranks[index].name, leader.role);
+    assert.ok(ranks[index].body[0].trim(), leader.role);
+    assert.equal(Object.hasOwn(leader, "summary"), false, leader.role);
   }
-  assert.ok(progression.body.includes(panel.note));
+  assert.ok(!progression.body.includes(panel.note));
   assert.match(panel.note, /Hall Leader role is vacant.*Vice Leader/);
 });

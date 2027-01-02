@@ -101,7 +101,7 @@ const pageMeta: Record<
   recruitment: {
     title: "Mōchirīī Recruitment • Where Winds Meet Guild",
     description:
-      "A Mōchirīī recruitment note about joining through Discord and growing the guild with care.",
+      "Twills explains how guild members can welcome new players and help Mōchirīī grow.",
     path: "/recruitment",
     image: "/assets/img/recruitment/hero.webp",
   },

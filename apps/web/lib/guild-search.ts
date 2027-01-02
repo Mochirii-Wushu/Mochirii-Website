@@ -30,15 +30,37 @@ export function searchHash(query: string, section: Section, page: number) {
 }
 
 function normalized(text: string) {
-  return text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/['’]/g, "");
+  return text.normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .toLowerCase().replace(/đ/g, "d").replace(/['’]/g, "");
 }
 
-export function indexEntries(entries: Entry[]) {
-  return entries.map((entry) => ({
-    ...entry,
-    name: normalized(entry.title),
-    terms: normalized([entry.section, entry.title, entry.detail].join(" ")),
-  }));
+const synonyms = new Map([
+  ["Gallery", "screenshots photos pictures images gambar tangkapan skrin"],
+  ["Events", "schedule calendar jadual"],
+  ["Announcements", "updates notices news berita"],
+  ["Rewards", "perks hadiah"],
+  ["Mochirii Cosmetics", "shop store"],
+  ["Social", "Mōchirīī"],
+  ["Forums", "Mōchirīī"],
+  ["Tome", "rules conduct etiquette peraturan"],
+  ["Join", "joining apply onboarding sertai"],
+  ["Playlists", "music muzik"],
+]);
+
+export function indexEntries(entries: Entry[], aliases = new Map<string, string[]>()) {
+  const byUrl = new Map(entries.map((entry) => [entry.href, entry]));
+  const terms = (label: string) => normalized([label, synonyms.get(label), ...(aliases.get(label) ?? [])].join(" "));
+  const categories = new Map(sections.map((section) => [section, terms(section)]));
+  return Array.from(byUrl.values(), (entry) => {
+    const category = categories.get(entry.section)!;
+    const name = normalized(entry.title);
+    return {
+      ...entry,
+      name,
+      category,
+      terms: [category, terms(entry.title), normalized(entry.detail ?? "")].join(" "),
+    };
+  });
 }
 
 export function findEntries(index: ReturnType<typeof indexEntries>, query: string, section: Section, requested: number) {
@@ -49,8 +71,9 @@ export function findEntries(index: ReturnType<typeof indexEntries>, query: strin
   for (const entry of matches) counts.set(entry.section, (counts.get(entry.section) ?? 0) + 1);
   const results = section === "All" ? matches : matches.filter((entry) => entry.section === section);
   if (phrase) {
-    const score = (name: string) => name === phrase ? 0 : name.startsWith(phrase) ? 1 : name.includes(phrase) ? 2 : 3;
-    results.sort((a, b) => score(a.name) - score(b.name));
+    const score = ({ name, category }: typeof index[number]) =>
+      name === phrase ? 0 : name.startsWith(phrase) ? 1 : name.includes(phrase) ? 2 : category.includes(phrase) ? 3 : 4;
+    results.sort((a, b) => score(a) - score(b));
   }
   const pages = Math.ceil(results.length / pageSize);
   const page = Math.max(1, Math.min(pages, requested));

@@ -1,6 +1,26 @@
 import type { JadeAccount } from "./types.ts";
 
 export type ProfileDraft = { alias: string; bio: string; fields: string[]; sharing: boolean; handle?: string };
+export type PrivateFields = { gameUid: string; region: string; timezone: string; displayName: string; privateBio: string };
+export type PrivateDetails = PrivateFields & { stamp: string; discordHandle?: string | null };
+export type PrivatePatch = Partial<PrivateFields> & { stamp: string };
+
+export function privateChanges(original: PrivateDetails, fields: PrivateFields): PrivatePatch | undefined {
+  const patch: PrivatePatch = { stamp: original.stamp };
+  for (const key of ["gameUid", "region", "timezone", "displayName", "privateBio"] as const) {
+    if (original[key] === fields[key]) continue;
+    let value = fields[key].trim();
+    if (key === "gameUid") {
+      value = value.replace(/[０-９]/g, digit => digit.normalize("NFKC"));
+      if (!/^[0-9]{0,40}$/.test(value)) throw new Error("gameUid");
+    }
+    if (key === "displayName" && value.length < 2 ||
+      value.length > (key === "privateBio" ? 1000 : key === "displayName" ? 40 : 80)) throw new Error(key);
+    if (original[key] !== value) patch[key] = value;
+  }
+  return Object.keys(patch).length > 1 ? patch : undefined;
+}
+
 export type ProfileView = {
   alias: string;
   rank?: string;
@@ -11,7 +31,7 @@ export type ProfileView = {
   achievements?: readonly string[];
 };
 export type ProfileResult =
-  | { status: "ok"; profile: ProfileView; fields: string[]; sharing: boolean; link?: string; revision?: string; handle?: string }
+  | { status: "ok"; profile: ProfileView; fields: string[]; sharing: boolean; link?: string; revision?: string; handle?: string; privateDetails?: PrivateDetails }
   | { status: "invalid" | "unavailable" | "session-required" | "conflict" | "handle-unavailable" };
 
 const fields = ["bio", "links", "equipped", "achievements", "gallery"];

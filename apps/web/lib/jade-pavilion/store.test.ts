@@ -15,8 +15,11 @@ import { previewEquipment, reviewOffers, reviewBundles, rewardSlot } from "../me
 import type { FixtureClaim, JadeMutation, JadePavilionResult, RewardId } from "./types.ts";
 import { replaySample } from "./sample.ts";
 import { recentReceipts, sampleProgress } from "./earnings.ts";
+import { cakePolicy, setupAnswers, setupTasks, validSetup } from "./setup.ts";
 import { nextSample, sampleKeys } from "./contribution-sample.ts";
-import { normalizeHandle, profileAddress, sampleProfile, selectedProfile, validDraft, validHandle } from "./profile.ts";
+import { fileURLToPath } from "node:url";
+import { rewardFontNotice } from "../member-perks/reward-font-notice.ts";
+import { normalizeHandle, privateChanges, profileAddress, sampleProfile, selectedProfile, validDraft, validHandle } from "./profile.ts";
 
 function temporaryPath(t: { after: (cleanup: () => void) => void }) {
   const root = mkdtempSync(join(tmpdir(), "jade-fixture-"));
@@ -35,6 +38,60 @@ function newOwner(db: DatabaseSync) {
   assert.ok(session.token);
   return session.token;
 }
+
+test("setup rules in sample and display agree with the private server contract", () => {
+  const migration = new URL("../../../../supabase/migrations/20270102193000_mochi_account_setup.sql", import.meta.url);
+  const sql = readFileSync(migration, "utf8");
+  const contracts = [...sql.matchAll(/select '(\{[^']+\})'::jsonb/gu)].map(match => JSON.parse(match[1]));
+  assert.deepEqual(contracts, [cakePolicy, setupAnswers]);
+  assert.deepEqual(Object.keys(setupAnswers), setupTasks);
+  assert.equal(setupTasks.length * cakePolicy.setup.rate, cakePolicy.setup.limit);
+  for (const unsupported of ["discord", "apple", "google", "twitch", "__proto__", null]) {
+    assert.equal(validSetup(unsupported, "unique-password"), false);
+  }
+});
+
+test("one review per sample slot survives replay, switching actors and spending", () => {
+  const db = openFixtureStore(":memory:");
+  try {
+    const owner = newOwner(db);
+    const other = createFixtureSession(db, "willow-cloud").token!;
+    let transcript = "river-lantern";
+    let count = 0;
+    for (const task of setupTasks) {
+      const claim = { operation: "setup", task, answer: setupAnswers[task], persona: "river-lantern", requestId: randomUUID() } as const;
+      assert.equal(mutateFixture(db, other, claim).status, "conflict");
+      assert.equal(replaySample("willow-cloud", claim).status, "conflict");
+      assert.equal(mutateFixture(db, owner, { ...claim, answer: "wrong" }).status, "invalid");
+      assert.equal(replaySample(transcript, { ...claim, answer: "wrong" }).status, "invalid");
+      const response = replaySample(transcript, claim);
+      assert.equal(response.status, "ok");
+      transcript = response.transcript;
+      count++;
+      const account = wallet(mutateFixture(db, owner, claim));
+      assert.equal(account.balance, 25 + count * 2);
+      assert.equal(wallet(mutateFixture(db, owner, claim)).ledger.length, count + 1);
+      assert.equal(wallet(replaySample(transcript, claim)).balance, account.balance);
+      assert.equal(wallet(replaySample(transcript)).ledger[0].setupTask, task);
+      const progress = sampleProgress(account.ledger);
+      assert.equal(progress.gross, 2 * count);
+      assert.equal(progress.setup?.available, 8 - 2 * count);
+      const duplicate = { ...claim, requestId: randomUUID() };
+      assert.equal(replaySample(transcript, duplicate).status, "conflict");
+      assert.equal(mutateFixture(db, owner, duplicate).status, "conflict");
+    }
+    const spend = { operation: "redeem", rewardId: "rice-stamp", requestId: randomUUID() } as const;
+    const final = wallet(mutateFixture(db, owner, spend));
+    assert.equal(final.balance, 23);
+    assert.equal(wallet(replaySample(transcript, spend)).balance, 23);
+    assert.equal(sampleProgress(final.ledger).setup?.available, 0);
+    assert.equal(wallet(readFixtureSession(db, other)).balance, 25);
+    closeFixtureSession(db, owner);
+    assert.equal(mutateFixture(db, owner, spend).status, "session-required");
+  } finally {
+    db.close();
+  }
+});
 
 test("receipts work backwards from the current balance even for truncated history", () => {
   const ledger = [-5, 5, 0, -10].map((cakes, id) => ({
@@ -630,4 +687,46 @@ test("locked and within-balance filters are disjoint across the catalogue at eac
       assert.equal(available(offer), offer.cost <= balance, offer.id);
     }
   }
+});
+
+test("the single profile editor submits only changed private fields and never copies identity", () => {
+  const details = {
+    stamp: "snapshot", gameUid: "old-format", region: "APAC", timezone: "",
+    displayName: "Member", privateBio: "", discordHandle: "private",
+  };
+  assert.equal(privateChanges(details, details), undefined);
+  assert.deepEqual(privateChanges(details, { ...details, region: " SEA " }), { stamp: "snapshot", region: "SEA" });
+  assert.deepEqual(privateChanges(details, { ...details, gameUid: " ０００１２３４５６ " }),
+    { stamp: "snapshot", gameUid: "000123456" });
+  assert.deepEqual(privateChanges(details, { ...details, gameUid: "" }), { stamp: "snapshot", gameUid: "" });
+  for (const gameUid of ["-1", "1.2", "1e2", "1 2", "1".repeat(41)]) {
+    assert.throws(() => privateChanges(details, { ...details, gameUid }), /gameUid/);
+  }
+  const link = randomUUID();
+  const shared = selectedProfile({ status: "ok", sharing: true, link, fields: [], profile: { alias: "Jade" },
+    privateDetails: details }, link);
+  assert.deepEqual(shared, { alias: "Jade" });
+});
+
+test("all 446 detail pages resolve a full license only for fonts and sets containing one", async t => {
+  t.mock.method(process, "cwd", () => fileURLToPath(new URL("../../", import.meta.url)));
+  const notices = new Map<string, string>();
+  for (const reward of reviewOffers) {
+    const notice = await rewardFontNotice(reward.id);
+    assert.equal(Boolean(notice), reward.slot === "font", reward.id);
+    if (!notice) continue;
+    assert.match(notice, /Copyright/);
+    assert.match(notice, /SIL OPEN FONT LICENSE Version 1\.1/);
+    assert.match(notice, /PERMISSION & CONDITIONS/);
+    assert.match(notice, /DISCLAIMER/);
+    assert.doesNotMatch(notice, /Contact GitHub/);
+    notices.set(reward.id, notice);
+  }
+  assert.equal(notices.size, 80);
+  for (const bundle of reviewBundles) {
+    const fonts = bundle.members.filter(item => item.slot === "font");
+    assert.ok(fonts.length <= 1);
+    assert.equal(await rewardFontNotice(bundle.id), notices.get(fonts[0]?.id), bundle.id);
+  }
+  assert.equal(await rewardFontNotice("../../private"), undefined);
 });

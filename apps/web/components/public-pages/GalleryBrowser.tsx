@@ -10,12 +10,14 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { LightboxImage } from "@/components/LightboxImage";
+import { useLanguage } from "@/components/locale/Locale";
 import { ResponsiveGalleryMedia } from "@/components/ResponsiveGalleryMedia";
 import { useBodyPortalRoot, useBodyScrollLock } from "@/components/useLightboxOverlay";
 import {
   listApprovedGallerySubmissions,
   type ApprovedGallerySubmission,
 } from "@/lib/gallery/approved-feed";
+import { publishedImages } from "@/lib/gallery/published";
 
 type Category = {
   slug?: string;
@@ -212,7 +214,7 @@ async function copyText(value: string) {
 function approvedSubmissionCaption(submission: ApprovedGallerySubmission) {
   const title = text(submission.title);
   const caption = text(submission.caption);
-  const uploader = text(submission.uploader_display_name || submission.uploader_discord_name);
+  const uploader = text(submission.uploader_display_name);
 
   return [title, caption, uploader ? `Shared by ${uploader}` : ""].filter(Boolean).join(" - ");
 }
@@ -233,7 +235,7 @@ function approvedSubmissionToGalleryItem(submission: ApprovedGallerySubmission):
   const title = text(submission.title, "Member gallery submission");
 
   return {
-    id: `approved-${text(submission.id, fullSignedUrl)}`,
+    id: text(submission.id),
     src: thumbnailSignedUrl,
     full: fullSignedUrl,
     thumb: thumbnailSignedUrl,
@@ -252,11 +254,15 @@ export function GalleryBrowser({
   categories: Category[];
   items: GalleryItem[];
 }) {
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState(allCategory);
   const [activeSort, setActiveSort] = useState<SortMode>(defaultSort);
   const [activeMonth, setActiveMonth] = useState("");
   const [featuredImage, setFeaturedImage] = useState("");
   const [approvedItems, setApprovedItems] = useState<GalleryItem[] | null>(null);
+  const [feedFailed, setFeedFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [imageStatus, setImageStatus] = useState<"" | "Loading…" | "This image is unavailable.">("");
   const [renderWindow, setRenderWindow] = useState({ key: "", limit: galleryRenderBatchSize });
   const [shareStatus, setShareStatus] = useState("");
   const [openItemKey, setOpenItemKey] = useState<string | null>(null);
@@ -298,20 +304,27 @@ export function GalleryBrowser({
     const controller = new AbortController();
 
     listApprovedGallerySubmissions(controller.signal)
-      .then((result) => {
+      .then(async (result) => {
         if (canceled) return;
-        const submissions = result.ok && Array.isArray(result.data?.submissions) ? result.data.submissions : [];
+        if (!result.ok || !result.data) {
+          setFeedFailed(true);
+          return;
+        }
+        const submissions = result.origin && result.data.submissions.length
+          ? await publishedImages(items, result.data.submissions, result.origin)
+          : [];
+        if (canceled) return;
         setApprovedItems(submissions.map(approvedSubmissionToGalleryItem).filter((item): item is GalleryItem => Boolean(item)));
       })
       .catch(() => {
-        if (!canceled) setApprovedItems([]);
+        if (!canceled) setFeedFailed(true);
       });
 
     return () => {
       canceled = true;
       controller.abort();
     };
-  }, []);
+  }, [items, attempt]);
 
   const months = useMemo(() => {
     const byMonth = new Map<string, string>();
@@ -379,9 +392,9 @@ export function GalleryBrowser({
       ordered = [...filtered].sort((a, b) => compareGalleryItems(a, b, sortMode));
     }
 
-    // Search links lift one static thumbnail. Originals still require viewer activation.
+    // A search link keeps its thumbnail reachable when the viewer closes.
     if (featuredImage) {
-      const index = ordered.findIndex((item) => item.originalIndex < items.length && item.id === featuredImage);
+      const index = ordered.findIndex((item) => item.id === featuredImage);
       if (index > 0) ordered.unshift(...ordered.splice(index, 1));
     }
     return ordered;
@@ -399,9 +412,15 @@ export function GalleryBrowser({
       : `Showing ${renderedItems.length} of ${visibleItems.length} ${visibleItems.length === 1 ? "image" : "images"} in ${activeLabel}.`;
 
   const closeModal = useCallback(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("image")) {
+      url.searchParams.delete("image");
+      window.history.replaceState(window.history.state, "", url);
+    }
     setOpenItemKey(null);
     window.setTimeout(() => {
-      lastFocusRef.current?.focus({ preventScroll: true });
+      if (lastFocusRef.current?.isConnected) lastFocusRef.current.focus({ preventScroll: true });
+      else gridRef.current?.querySelector<HTMLButtonElement>(".gallery-thumb[data-featured]")?.focus();
       lastFocusRef.current = null;
     }, 0);
   }, []);
@@ -416,20 +435,24 @@ export function GalleryBrowser({
       const sort = normalizeSort(params.get("sort"));
       const month = params.get("month") || "";
       const image = params.get("image") || "";
-      const validCategory = filterCategories.some((item) => item.slug === category) && category !== allCategory;
-      const validMonth = months.some(([key]) => month === key);
-      const validImage = image && items.some((item) => item.id === image);
+      const match = image ? usableItems.find((item) => item.id === image) : undefined;
+      const validCategory = filterCategories.some((item) => item.slug === category) && category !== allCategory
+        && (!match || match.categories.includes(category));
+      const validMonth = months.some(([key]) => month === key) && (!match || match.month === month);
 
-      if (!validCategory && (category !== memberSubmissionsCategory || approvedItems)) params.delete("category");
-      if (!validMonth && approvedItems) params.delete("month");
+      if (!validCategory && (match || category !== memberSubmissionsCategory || approvedItems)) params.delete("category");
+      if (!validMonth && (match || approvedItems)) params.delete("month");
       if (sort === defaultSort) params.delete("sort");
-      if (!validImage) params.delete("image");
+      // A pending or interrupted feed cannot prove that a submission was withdrawn.
+      if (!match && approvedItems) params.delete("image");
       if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
 
       setActiveCategory(category && validCategory ? category : allCategory);
       setActiveSort(sort);
       setActiveMonth(validMonth ? month : "");
-      setFeaturedImage(validImage ? image : "");
+      setFeaturedImage(match ? image : "");
+      setImageStatus(!image || match || feedFailed ? "" : approvedItems ? "This image is unavailable." : "Loading…");
+      if (match && !url.hash.startsWith("#search")) setOpenItemKey(match.stableKey);
     };
 
     const restore = () => {
@@ -440,10 +463,10 @@ export function GalleryBrowser({
     readState();
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [approvedItems, filterCategories, items, months]);
+  }, [approvedItems, feedFailed, filterCategories, usableItems, months]);
 
   useEffect(() => {
-    if (!openItem) return undefined;
+    if (!openItem || !portalRoot) return undefined;
 
     const timer = window.setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 0);
 
@@ -457,13 +480,14 @@ export function GalleryBrowser({
       window.clearTimeout(timer);
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [closeModal, openItem]);
+  }, [closeModal, openItem, portalRoot]);
 
   const chooseFilters = (category: string, sort: SortMode, month: string) => {
     setActiveCategory(category);
     setActiveSort(sort);
     setActiveMonth(month);
     setFeaturedImage("");
+    setImageStatus("");
     setShareStatus("");
     const url = new URL(window.location.href);
     url.searchParams.delete("image");
@@ -627,6 +651,18 @@ export function GalleryBrowser({
         <p id="galleryCount" className="gallery-count muted" role="status" aria-live="polite">
           {countText}
         </p>
+        {(imageStatus || feedFailed) && (
+          <p role="status">
+            {feedFailed ? t("Gallery images could not be loaded.") : t(imageStatus)}
+            {feedFailed && (
+              <button type="button" className="gallery-copy-link" onClick={() => {
+                setFeedFailed(false);
+                setAttempt((n) => n + 1);
+                gridRef.current?.querySelector<HTMLButtonElement>(".gallery-thumb")?.focus();
+              }}>{t("Retry")}</button>
+            )}
+          </p>
+        )}
       </div>
 
       <p id="galleryEmpty" className="gallery-empty" role="status" hidden={visibleItems.length > 0}>

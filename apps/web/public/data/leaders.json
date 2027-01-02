@@ -7,7 +7,7 @@
       "The council coordinates guild activities, welcomes members & helps resolve concerns."
     ],
     "pills": [
-      "Start with a middle leader",
+      "Kitoko & Lotus Warden",
       "Fair resolution",
       "Escalation path"
     ]
@@ -35,7 +35,6 @@
       "availability": "Guild strategy",
       "image": "./assets/img/leaders/leader.webp",
       "alt": "Guild Leader portrait",
-      "summary": "Sets guild strategy, oversees leadership & makes final decisions.",
       "profileHref": "./twills.html",
       "memberProfileSlug": "twills",
       "profileLabel": "Open profile"
@@ -46,7 +45,6 @@
       "availability": "Guild operations",
       "image": "./assets/img/leaders/petal_keeper.webp",
       "alt": "Vice Leader portrait",
-      "summary": "Coordinates guild operations, supports the council & deputizes for the Guild Leader.",
       "memberProfileSlug": "meenari",
       "profileLabel": "Open profile"
     },
@@ -56,7 +54,6 @@
       "availability": "Resources & records",
       "image": "./assets/img/leaders/dharmapala.webp",
       "alt": "Steward portrait",
-      "summary": "Oversees guild resources, records, role coordination & administrative continuity.",
       "memberProfileSlug": "isawisima",
       "profileLabel": "Open profile"
     },
@@ -65,24 +62,21 @@
       "name": "Vacant",
       "availability": "Hall activities",
       "image": "./assets/img/leaders/leader-silhouette.webp",
-      "alt": "Hall Leader portrait",
-      "summary": "Coordinates hall activities, guides members & escalates unresolved concerns."
+      "alt": "Hall Leader portrait"
     },
     {
       "role": "Dharmapāla",
       "name": "Vacant",
       "availability": "Dispute resolution",
       "image": "./assets/img/leaders/leader-silhouette.webp",
-      "alt": "Dharmapāla portrait",
-      "summary": "Upholds guild standards, mediates disputes & coordinates resolution."
+      "alt": "Dharmapāla portrait"
     },
     {
       "role": "Petal Keeper",
       "name": "Vacant",
       "availability": "Events & announcements",
       "image": "./assets/img/leaders/leader-silhouette.webp",
-      "alt": "Petal Keeper portrait",
-      "summary": "Organizes community activities, communicates announcements & encourages participation."
+      "alt": "Petal Keeper portrait"
     },
     {
       "role": "Lotus Warden",
@@ -90,7 +84,6 @@
       "availability": "New member guidance",
       "image": "./assets/img/leaders/lotus_warden.webp",
       "alt": "Lotus Warden portrait",
-      "summary": "Welcomes new members, provides guidance & assists with guild integration.",
       "memberProfileSlug": "sinbell",
       "profileLabel": "Open profile"
     },
@@ -99,8 +92,7 @@
       "name": "MrsSya",
       "availability": "Questions & event support",
       "image": "./assets/img/leaders/leader-silhouette.webp",
-      "alt": "Kitoko portrait",
-      "summary": "Assists members with everyday questions, supports events & directs concerns to the appropriate leader."
+      "alt": "Kitoko portrait"
     }
   ],
 

@@ -9,6 +9,7 @@ import {
   type ModerationStatus,
 } from "@/lib/supabase/types";
 import Link from "next/link";
+import { useMemberWords } from "@/components/jade-pavilion/member-words";
 import { formatPublicDateTime } from "@/lib/public-date";
 import ranks from "../../public/data/ranks.json";
 import council from "../../public/data/leaders.json";
@@ -74,12 +75,14 @@ const leaderTasks = [
   ["Raffle spinner", "#spinnerLaunchPanel"],
   ["Events", "/events"],
   ["Leaders", "/leaders"],
-  ["Mochi Cakes", "/perks/how-it-works"],
 ] as const;
 
-export function LeaderTasks() {
+export function LeaderTasks({ cakes }: { cakes: boolean }) {
+  const words = useMemberWords();
   const [task, setTask] = useState("");
-  const tasks = leaderTasks.filter(([label]) => searchKey(label).includes(searchKey(task)));
+  const links = cakes ? [...leaderTasks, ["Mochi Cakes · " + words("Contributions"), "/perks/how-it-works#contributions"]] : leaderTasks;
+  const needle = searchKey(task);
+  const tasks = links.filter(([label]) => searchKey(label).includes(needle));
   return (
     <section className="glass-card glass-pad auth-panel" aria-labelledby="tasksTitle">
       <h2 className="section-title" id="tasksTitle">Leader tasks</h2>
@@ -92,7 +95,7 @@ export function LeaderTasks() {
           ? <a key={href} href={href}>{label}</a>
           : <Link key={href} href={href} prefetch={false}>{label}</Link>)}
       </nav>
-      {task && <p role="status">{tasks.length ? `${tasks.length} of ${leaderTasks.length} tasks` : "No tasks found. Try another name."}</p>}
+      {task && <p role="status">{tasks.length ? `${tasks.length} of ${links.length} tasks` : "No tasks found. Try another name."}</p>}
       <RankReference />
     </section>
   );

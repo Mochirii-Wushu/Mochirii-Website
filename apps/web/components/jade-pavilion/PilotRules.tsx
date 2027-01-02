@@ -1,11 +1,14 @@
+import { cakePolicy } from "@/lib/jade-pavilion/setup";
+
 export function PilotRules() {
+  const { signIn, contribution, month } = cakePolicy;
   return <section aria-labelledby="pilot-rules" className="jade-section">
     <h2 id="pilot-rules">30-day earning pilot</h2>
     <p>Joining is optional. Start at zero. Only verified members can earn Cakes.</p>
     <ul>
-      <li>Sign in for 1 Cake a day, up to 3 per week and 10 per month.</li>
-      <li>Earn 5 Cakes for each approved contribution, up to 2 per week and 6 per month across the website and guild chat.</li>
-      <li>The combined limit is 40 Cakes per calendar month. Singapore time applies. Weeks start on Monday.</li>
+      <li>Sign in for {signIn.rate} Cake a day, up to {signIn.week} per week and {signIn.month} per month.</li>
+      <li>Earn {contribution.rate} Cakes for each approved contribution, up to {contribution.week} per week and {contribution.month} per month across the website and guild chat.</li>
+      <li>The combined limit is {month} Cakes per calendar month. Singapore time applies. Weeks start on Monday.</li>
     </ul>
     <details className="jade-composer">
       <summary>What counts, appeals and privacy</summary>

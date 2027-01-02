@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { oauthConsentLoginHref, oauthConsentPath } from "./consent-login-url.ts";
+import { approvedLoginReturn, oauthConsentLoginHref, oauthConsentPath } from "./consent-login-url.ts";
+
+test("sign-in and identity linking accept only the established local return paths", () => {
+  for (const path of ["/account", "/social", "/forums/connect", "/games/mochi-pets", oauthConsentPath("request-23")]) {
+    assert.equal(approvedLoginReturn(path), path);
+  }
+  for (const path of ["", "https://example.invalid", "//example.invalid", "/\\example.invalid",
+    "/\n/example.invalid", "/unknown", "/social?next=/", "/oauth/consent?authorization_id=",
+    oauthConsentPath("test") + "&authorization_id=second", oauthConsentPath("a".repeat(1024))]) {
+    assert.equal(approvedLoginReturn(path), "/account");
+  }
+});
 
 test("the browser sign-in round trip preserves the exact OAuth authorization id", () => {
   const authorizationId = "oauth-request_01HZYQ6R6D6M4M3Z9V5W8W3K7R";

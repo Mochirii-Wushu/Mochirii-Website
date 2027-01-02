@@ -56,7 +56,7 @@ import "./leader-dashboard-review.css";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type GalleryThumbnailState = "all" | "missing" | "ready";
 
-export function LeaderDashboard() {
+export function LeaderDashboard({ cakes = false }: { cakes?: boolean } = {}) {
   const [busy, setBusy] = useState(true);
   const [panel, setPanel] = useState<"signed-out" | "denied" | "review">("signed-out");
   const [activeStatus, setActiveStatus] = useState<ModerationStatus>("pending");
@@ -608,7 +608,7 @@ export function LeaderDashboard() {
 
   return (
     <>
-    <LeaderTasks />
+    <LeaderTasks cakes={cakes} />
     <QueueSummary queue={queue} social={instagramQueue?.summary} />
     <section className="glass-card glass-card--primary glass-pad auth-panel" id="spinnerLaunchPanel" aria-busy={spinnerLaunchBusy}>
       <div className="auth-panel__head">

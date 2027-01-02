@@ -1,6 +1,7 @@
 // Server-side stage adapter. Never attach role selectors to a public request handler.
 // Membership, authority, proof and pricing are checked transactionally by mochi_member_v1.
 import { randomUUID } from "node:crypto";
+import { validSetup } from "../../apps/web/lib/jade-pavilion/setup.ts";
 
 export const roles = [
   "member",
@@ -16,6 +17,7 @@ const operations = [
   "status",
   "opt-in",
   "login",
+  "setup",
   "reauth",
   "register",
   "submit",
@@ -54,7 +56,15 @@ export function parse(body) {
       /--|[0-9]{6}/.test(body.handle)) return;
     opts.handle = body.handle;
   }
-  if (caseOps.includes(action)) {
+  if (action === "setup") {
+    if (
+      !validSetup(body.task, body.answer) ||
+      typeof requestId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+        .test(requestId)
+    ) return;
+    Object.assign(opts, { task: body.task, answer: body.answer, requestId });
+  } else if (caseOps.includes(action)) {
     if (
       typeof id !== "string" ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/

@@ -31,7 +31,11 @@ export function GuildTrail({ pathname }: { pathname: string }) {
     };
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
   }, []);
 
   const reward = pathname.startsWith("/perks/rewards/");
@@ -41,7 +45,8 @@ export function GuildTrail({ pathname }: { pathname: string }) {
   if (!label) return null;
 
   function close() {
-    history.replaceState(null, "", location.pathname + location.search + original.current);
+    if (history.state?.guildSearch) history.back();
+    else history.replaceState(history.state, "", location.pathname + location.search + original.current);
     setSearch(null);
     // Native dialog dismissal already restores the invoking guide link.
     if (!document.activeElement?.matches('a[href^="#search"]')) {
@@ -69,8 +74,11 @@ export function GuildTrail({ pathname }: { pathname: string }) {
         </nav>
       )}
       <button ref={trigger} type="button" aria-haspopup="dialog" className="guild-find"
-        onClick={() => setSearch(searchLocation("#search"))}>{t("Search")}</button>
-      {search && <Search initial={search} close={close} />}
+        onClick={() => {
+          history.pushState({ guildSearch: true }, "", "#search");
+          setSearch(searchLocation("#search"));
+        }}>{t("Search")}</button>
+      {search && <Search key={JSON.stringify(search)} initial={search} close={close} />}
     </div>
   );
 }

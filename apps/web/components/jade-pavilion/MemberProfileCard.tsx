@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { Phrase } from "@/components/locale/Locale";
+import { useMemberWords } from "./member-words";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { EquipmentSlot } from "@/lib/jade-pavilion/types";
-import { normalizeHandle, profileAddress, validDraft, validHandle, type ProfileView, type ProfileDraft } from "@/lib/jade-pavilion/profile";
+import { normalizeHandle, privateChanges, profileAddress, validDraft, validHandle,
+  type ProfileView, type ProfileDraft, type PrivatePatch, type PrivateDetails, type PrivateFields } from "@/lib/jade-pavilion/profile";
 import { catalogueById, jadeCatalogue } from "@/lib/member-perks/jade-catalogue";
 import { fitsSlot, previewEquipment } from "@/lib/member-perks/jade-expansion";
 import { normalizeMemberSocialLinkUrl } from "@/lib/member-social-links/profile-links-core";
@@ -17,7 +20,8 @@ type ProfileOwner = {
   fields: readonly string[];
   link?: string;
   handle?: string;
-  save: (draft: ProfileDraft) => Promise<void>;
+  save: (draft: ProfileDraft, patch?: PrivatePatch) => Promise<void>;
+  privateDetails?: PrivateDetails;
   equip?: (slot: EquipmentSlot, rewardId: string | null) => Promise<void>;
   owned?: readonly string[];
   sample?: boolean;
@@ -162,7 +166,11 @@ function EquipmentControls({ profile, owner, pending, setPending }: ProfileContr
 }
 
 function ProfileEditor({ profile, owner, pending, setPending, onClose }: ProfileControls & { onClose: () => void }) {
+  const words = useMemberWords();
   const [alias, setAlias] = useState(profile.alias);
+  const [details, setDetails] = useState<PrivateFields | undefined>(owner.privateDetails);
+  const privateDirty = details && owner.privateDetails &&
+    Object.keys(details).some(key => details[key as keyof PrivateFields] !== owner.privateDetails?.[key as keyof PrivateFields]);
   const [bio, setBio] = useState(profile.bio ?? "");
   const [fields, setFields] = useState<readonly string[]>(owner.fields);
   const [sharing, setSharing] = useState(owner.sharing);
@@ -178,7 +186,7 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
     else firstField.current?.focus();
   }, [discard]);
   const id = useId();
-  const dirty = alias !== profile.alias || bio !== (profile.bio ?? "") || sharing !== owner.sharing ||
+  const dirty = privateDirty || alias !== profile.alias || bio !== (profile.bio ?? "") || sharing !== owner.sharing ||
     discovery !== Boolean(owner.handle) || handle !== (owner.handle ?? "") ||
     JSON.stringify(fields) !== JSON.stringify(owner.fields);
   useEffect(() => {
@@ -220,14 +228,26 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
       handleInput.current?.focus();
       return;
     }
-    if (!validDraft(draft)) {
+    let patch: PrivatePatch | undefined;
+    try {
+      if (owner.privateDetails && details) patch = privateChanges(owner.privateDetails, details);
+    } catch (error) {
+      const uid = error instanceof Error && error.message === "gameUid";
+      setError(uid ? words("Use digits only") : words("Check account details"));
+      const input = document.getElementById(id + (uid ? "-uid" : "-name"));
+      const group = input?.closest("details");
+      if (group) group.open = true;
+      input?.focus();
+      return;
+    }
+    if (!(patch && !profile.alias && !draft.alias && !draft.bio && !draft.sharing) && !validDraft(draft)) {
       setError("Use 2 to 40 characters for your alias. Keep your bio to 1,000 characters without links or contact details.");
       return;
     }
     setPending(true);
     setError("");
     try {
-      await owner.save(draft);
+      await owner.save(draft, patch);
       onClose();
     } catch (error) {
       if (error instanceof Error && error.message === "Handle unavailable") {
@@ -250,7 +270,7 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
     }}>
       <h3>Edit profile</h3>
       <label>Display alias
-        <input ref={firstField} type="text" autoComplete="off" required minLength={2} maxLength={40}
+        <input ref={firstField} type="text" autoComplete="off" required={Boolean(profile.alias || bio || sharing || !privateDirty)} minLength={2} maxLength={40}
           aria-describedby={id + "-help"} value={alias}
           onChange={event => setAlias(event.target.value)} disabled={pending || owner.busy} />
       </label>
@@ -261,6 +281,37 @@ function ProfileEditor({ profile, owner, pending, setPending, onClose }: Profile
       </label>
       <p id={id + "-length"}>{bio.length} / 1,000</p>
       <p id={id + "-help"}>Use a guild alias. Leave personal contact details and account identifiers out of your bio.</p>
+      {details && <fieldset disabled={pending || owner.busy}>
+        <legend>{words("Private account details")}</legend>
+        {owner.sample && <p>{words("Fictional details only. These fields reset when you leave.")}</p>}
+        {owner.privateDetails?.discordHandle && <label>Discord
+          <input type="text" readOnly value={owner.privateDetails.discordHandle} />
+        </label>}
+        <label><Phrase id="WWM UID (optional)" />
+          <input type="text" id={id + "-uid"} inputMode="numeric" autoComplete="off" maxLength={40}
+            value={details.gameUid} aria-describedby={id + "-uid-hint"}
+            onChange={event => setDetails({ ...details, gameUid: event.target.value })} />
+        </label>
+        <small id={id + "-uid-hint"}><Phrase id="Private and self-reported. Enter digits only. This does not verify your game account." /></small>
+        <div className="jade-fields">
+          {(["region", "timezone"] as const).map(key => <label key={key}>
+            <Phrase id={key === "region" ? "Region" : "Timezone"} />
+            <input type="text" maxLength={80} autoComplete="off" value={details[key]}
+              onChange={event => setDetails({ ...details, [key]: event.target.value })} />
+          </label>)}
+        </div>
+        <details className="jade-composer">
+          <summary>{words("Private name and bio")}</summary>
+          <label><Phrase id="Display name" />
+            <input type="text" id={id + "-name"} minLength={2} maxLength={40} autoComplete="off"
+              value={details.displayName} onChange={event => setDetails({ ...details, displayName: event.target.value })} />
+          </label>
+          {owner.privateDetails?.privateBio && <label>{words("Private bio")}
+            <textarea maxLength={1000} rows={3} value={details.privateBio}
+              onChange={event => setDetails({ ...details, privateBio: event.target.value })} />
+          </label>}
+        </details>
+      </fieldset>}
       <fieldset disabled={pending || owner.busy}>
         <legend>Sharing</legend>
         <label className="jade-check">
@@ -379,7 +430,11 @@ export function MemberProfileCard({ profile, owner, sample }: { profile: Profile
             }}>Edit profile</button>
           {owner.sharing && <button type="button" className="jade-secondary" disabled={pending || owner.busy}
             onClick={() => void withdraw()}>Stop sharing</button>}
-          {owner.sharing && href && <Link className="jade-link" href={href} prefetch={false}>
+          {owner.sharing && href && <Link className="jade-link" href={href} prefetch={false}
+            onNavigate={event => {
+              event.preventDefault();
+              window.location.hash = href.slice(href.indexOf("#"));
+            }}>
             {owner.sample ? "Open the shared preview in this browser" : "View shared profile"}
           </Link>}
           {owner.sharing && href && !owner.sample && <button type="button" className="jade-secondary"
@@ -391,7 +446,8 @@ export function MemberProfileCard({ profile, owner, sample }: { profile: Profile
                 setNotice("Open the shared profile and copy the link from your browser.");
               }
             }}>Copy profile link</button>}
-          <Link href="/account/profile" className="jade-link" prefetch={false}>Find a profile</Link>
+          <button type="button" className="jade-secondary"
+            onClick={() => document.querySelector<HTMLInputElement>("#profile-lookup input")?.focus()}>Find a profile</button>
           <Link href="/account/collection" className="jade-link" prefetch={false}>Manage your collection</Link>
         </div>
         <p role="status">{notice}</p>

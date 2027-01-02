@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { personas, sessionLifetime } from "./fixture-config.ts";
+import { cakePolicy, setupTasks, validSetup } from "./setup.ts";
 import { fitsSlot, missingOffers, reviewById } from "../member-perks/jade-expansion.ts";
 import type { EquipmentSlot, FixtureClaim, FixturePersona, JadeAccount, JadeMutation, JadePavilionResult, LedgerEntry, RewardId } from "./types.ts";
 
@@ -95,6 +96,10 @@ function readAccount(db: DatabaseSync, owner: string): JadeAccount {
   `).all(owner);
   const ledger = rows.map((row): LedgerEntry => {
     const reward = reviewById.get(String(row.reward));
+    const setupTask = setupTasks.find(task => row.reason === "setup:" + task);
+    if (setupTask) return {
+      id: Number(row.id), label: "Account setup", cakes: Number(row.delta), time: String(row.time), rewardId: null, setupTask,
+    };
     const label = row.reason === "guide"
       ? "Guide contribution"
       : row.reason === "correction"
@@ -144,6 +149,7 @@ export function closeFixtureSession(db: DatabaseSync, token: string) {
 
 function payloadFor(mutation: JadeMutation | FixtureClaim) {
   switch (mutation.operation) {
+    case "setup": return JSON.stringify(["setup", mutation.task]);
     case "claim-guide":
     case "correct-guide": return JSON.stringify([mutation.operation]);
     case "redeem": return JSON.stringify(["redeem", mutation.rewardId]);
@@ -156,7 +162,14 @@ function changeFixture(
   db: DatabaseSync,
   owner: string,
   mutation: JadeMutation | FixtureClaim,
-): "ok" | "invalid" | "insufficient" | "not-owned" {
+): "ok" | "invalid" | "insufficient" | "not-owned" | "conflict" {
+  if (mutation.operation === "setup") {
+    const key = "setup:" + mutation.task;
+    const row = db.prepare(`INSERT INTO ledger (owner, reason, request_id, delta, time)
+      VALUES (?, ?, ?, ?, ?) ON CONFLICT(owner, request_id) DO NOTHING`)
+      .run(owner, key, key, cakePolicy.setup.rate, new Date().toISOString());
+    return row.changes ? "ok" : "conflict";
+  }
   if (mutation.operation === "claim-guide") {
     // One pre-approved contribution per fictional owner, independent of request retries.
     db.prepare(`INSERT INTO ledger (owner, reason, request_id, delta, time)
@@ -222,6 +235,12 @@ export function mutateFixture(db: DatabaseSync, token: string, mutation: JadeMut
   return transaction(db, () => {
     const owner = findOwner(db, token);
     if (!owner) return { status: "session-required" };
+    if (mutation.operation === "setup") {
+      if (!validSetup(mutation.task, mutation.answer)) return { status: "invalid" };
+      if (mutation.persona !== db.prepare("SELECT persona FROM owners WHERE id = ?").get(owner)?.persona) {
+        return { status: "conflict" };
+      }
+    }
     const payload = payloadFor(mutation);
     const prior = db.prepare("SELECT payload, status FROM mutations WHERE owner = ? AND request_id = ?")
       .get(owner, mutation.requestId);

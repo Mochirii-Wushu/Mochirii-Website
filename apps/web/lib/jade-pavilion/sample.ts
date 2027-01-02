@@ -1,6 +1,7 @@
 import { bundleById, fitsSlot, missingOffers, previewEquipment, reviewById, reviewSlots, stickerSlots } from "../member-perks/jade-expansion.ts";
 import type { EquipmentSlot, FixtureClaim, FixturePersona, JadeAccount, JadeMutation, JadePavilionResult } from "./types.ts";
 import { personas } from "./fixture-config.ts";
+import { cakePolicy, setupAnswers, setupTasks, validSetup, type SetupTask } from "./setup.ts";
 
 type Action = JadeMutation | FixtureClaim;
 const slots = [...reviewSlots, ...stickerSlots];
@@ -13,6 +14,7 @@ const maxLength = 3500;
 function encode(action: Action) {
   const key = action.requestId.replaceAll("-", "");
   switch (action.operation) {
+    case "setup": return key + "a" + setupTasks.indexOf(action.task);
     case "claim-guide": return key + "g";
     case "correct-guide": return key + "c";
     case "consent": return key + (action.enabled ? "y" : "n");
@@ -22,10 +24,14 @@ function encode(action: Action) {
 }
 
 function decode(value: string): Action | null {
-  const match = /^([a-f0-9]{32})(g|c|y|n|r\d{1,3}|e\d{1,2}-\d{0,3})$/i.exec(value);
+  const match = /^([a-f0-9]{32})(g|c|y|n|a[0-3]|r\d{1,3}|e\d{1,2}-\d{0,3})$/i.exec(value);
   if (!match) return null;
   const requestId = match[1].replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-$3-$4-$5");
   const code = match[2];
+  if (code.startsWith("a")) {
+    const task = setupTasks[Number(code[1])];
+    return { operation: "setup", task, answer: setupAnswers[task], requestId };
+  }
   if (code === "g") return { operation: "claim-guide", requestId };
   if (code === "c") return { operation: "correct-guide", requestId };
   if (code === "y" || code === "n") return { operation: "consent", requestId, enabled: code === "y" };
@@ -69,23 +75,28 @@ export function replaySample(value: string | undefined, action?: Action, start?:
   };
   const seen = new Map<string, { code: string; stamp: number }>();
   let stamp = first.seconds;
-  function record(label: string, cakes: number, rewardId: string | null = null) {
+  function record(label: string, cakes: number, rewardId: string | null = null, setupTask?: SetupTask) {
     const time = new Date(stamp * 1000).toISOString();
     account.balance += cakes;
-    account.ledger.unshift({ id: account.ledger.length + 1, label, cakes, time, rewardId });
+    account.ledger.unshift({ id: account.ledger.length + 1, label, cakes, time, rewardId, ...(setupTask && { setupTask }) });
   }
   record("Starting balance", personas[profile].openingCakes);
   let guideEntry = 0;
   let corrected = false;
   function apply(change: Action): JadePavilionResult["status"] {
+    if (change.operation === "setup" && !validSetup(change.task, change.answer)) return "invalid";
     const encoded = encode(change);
     const prior = seen.get(change.requestId);
     if (prior) return prior.code === encoded ? "ok" : "conflict";
     seen.set(change.requestId, { code: encoded, stamp });
     switch (change.operation) {
+      case "setup":
+        if (account.ledger.some(row => row.setupTask === change.task)) return "conflict";
+        record("Account setup", cakePolicy.setup.rate, null, change.task);
+        break;
       case "claim-guide":
         if (!guideEntry) {
-          record("Guide contribution", 5);
+          record("Guide contribution", cakePolicy.contribution.rate);
           guideEntry = account.ledger.length;
         }
         break;
@@ -130,6 +141,7 @@ export function replaySample(value: string | undefined, action?: Action, start?:
     if (!previous || apply(previous) !== "ok") return { status: "session-required" as const };
   }
   if (action) {
+    if (action.operation === "setup" && action.persona !== profile) return { status: "conflict" as const };
     stamp = now;
     const status = apply(action);
     if (status !== "ok") return { status };

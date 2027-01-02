@@ -1,3 +1,4 @@
+import { Phrase } from "@/components/locale/Locale";
 import { GuideIndex } from "@/components/discovery/GuideIndex";
 import tomeData from "@/public/data/tome.json";
 import { BodyPageMarker } from "../BodyPageMarker";
@@ -166,8 +167,8 @@ export function TomePage() {
                     ))}
                   </div>
                   <div className="u-mt-16">
-                    <a id="recLink" href={cleanRoute(recognition.ranksHref, "/join")} className="footer-link">
-                      Join Mōchirīī
+                    <a id="recLink" href={cleanRoute(recognition.ranksHref, "/ranks")} className="footer-link">
+                      <Phrase id="View Ranks" />
                     </a>
                   </div>
                 </section>

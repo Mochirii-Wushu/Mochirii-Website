@@ -14,19 +14,19 @@
     "indexedMetadataRoutes": 17,
     "nonindexedMetadataRoutes": 13,
     "publicFiles": 250,
-    "publicBytes": 50246513,
+    "publicBytes": 50245019,
     "sourceFiles": 45
   },
   "sourceCatalog": [
     {
       "path": "apps/web/app/[...not-found]/page.tsx",
-      "bytes": 1166,
-      "sha256": "75C4618ECED1D79D545685825789F81FBDB159510A74F9AC8CFA068633582DE3"
+      "bytes": 1813,
+      "sha256": "F9D4D066DB5447F94401CD92F899313F2B7A8995AD2132A230C7949C64E0A685"
     },
     {
       "path": "apps/web/app/account/page.tsx",
-      "bytes": 2972,
-      "sha256": "470A5F2D2A36B444D6F47F724F96F42E9CD8A0E8ACFCB931C666FA72D2A967DE"
+      "bytes": 3195,
+      "sha256": "EA9EDEFE057B91FE99058F4C1A904D448BC39BD8BC44093DFD999B4EFBFCB037"
     },
     {
       "path": "apps/web/app/announcements/page.tsx",
@@ -85,8 +85,8 @@
     },
     {
       "path": "apps/web/app/leader-dashboard/page.tsx",
-      "bytes": 2191,
-      "sha256": "3622890780C5142787CAFE3F7EFF3B4E57DC85B593D43D4ABBFA24EE4401A95F"
+      "bytes": 2309,
+      "sha256": "A1E6A5F96904A1EE7F92F01E283978CA7AAB319F304409518E8DB36FF6126ECC"
     },
     {
       "path": "apps/web/app/leaders/page.tsx",
@@ -110,8 +110,8 @@
     },
     {
       "path": "apps/web/app/page.tsx",
-      "bytes": 24345,
-      "sha256": "4D50C96E8E5B0DE553EA1280240A7DE326E8A5A65FB754C0CACBDCA7C336BF40"
+      "bytes": 24589,
+      "sha256": "1E6F6780B92B261C1C25A96A91A82C63AF7A06841C29D05EDC52921E1478CBBE"
     },
     {
       "path": "apps/web/app/privacy/page.tsx",
@@ -145,13 +145,13 @@
     },
     {
       "path": "apps/web/app/shop/page.tsx",
-      "bytes": 991,
-      "sha256": "9EF419971BF24B5144D2F0FE867F8C0330D2C28033ED634C331373F178AD7253"
+      "bytes": 850,
+      "sha256": "9513ADB95B0B41EFB9C45E37E18DAB339F7BE409EBB9DE9F1FD158A470EC9994"
     },
     {
       "path": "apps/web/app/social/page.tsx",
-      "bytes": 1858,
-      "sha256": "13E11FD7167D896318535E0C799214A5B7ED6CCCE04D47FCDF8E3B94D9B4E1ED"
+      "bytes": 1948,
+      "sha256": "A58CB4CDFFEC1BB0FA60C0A4F2828F63960C5071C30F7556A0AF3BB0A988430A"
     },
     {
       "path": "apps/web/app/spinner/[...not-found]/page.tsx",
@@ -190,13 +190,13 @@
     },
     {
       "path": "apps/web/components/public-pages/metadata.ts",
-      "bytes": 5340,
-      "sha256": "D0E32CA05DC738A70B99B50DB25E56CA36AE6F4ED2B1811663BD717F3A9FEC35"
+      "bytes": 5331,
+      "sha256": "3FF8006B3BEEAB664D0E55E9CD697AB332E1CB064F933DE63B99FEC1BBF1B9F6"
     },
     {
       "path": "apps/web/config/app-route-evidence.v1.json",
       "bytes": 71490,
-      "sha256": "66C62EB0F0DF04A636D9F087AD035508465DC2A4E5A5F05FB085586D0743277F"
+      "sha256": "AF4EE4657E75A12CB34F1B486E10191A67F6C7FE6FBE18C340B84D653A175985"
     },
     {
       "path": "apps/web/config/app-route-matrix.v1.json",
@@ -216,7 +216,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 12999,
-      "sha256": "039ABF3A4136A995F8C62122F488C7F5D1B8BE8676C103292BAC10DAA69D942A"
+      "sha256": "9F45CA92BD7B492AA6DBA9A162E25FFBE2BCBB5C5E7F5C21907ECF71FAAA1656"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -241,7 +241,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133283,
-      "sha256": "DCA79E0611524BA8E4D17E1CDC3B53D1BCEFDCB76BA206012DE720EA650B1E2D"
+      "sha256": "77824CD3319EB0748F909BAD0CCE069DC397A95332F61DE41289DBDFADD2226B"
     }
   ],
   "metadataRoutes": [
@@ -2504,8 +2504,8 @@
     {
       "url": "/data/announcements.json",
       "source": "apps/web/public/data/announcements.json",
-      "bytes": 2602,
-      "sha256": "108D1A78A6410E1201C95CC25CD4B7A704FED254DBCCFB3B122821FB75EF5C0E",
+      "bytes": 2534,
+      "sha256": "1E1D010A3095B65882D868EECC1184F3517BB0478CB9EB70BB352F2F41BE2CE6",
       "category": "public_data",
       "format": "json"
     },
@@ -2536,24 +2536,24 @@
     {
       "url": "/data/home.json",
       "source": "apps/web/public/data/home.json",
-      "bytes": 4593,
-      "sha256": "CE649BAD5A70901178757D7712418C433EB474919D5B77CEBE89AE1146E27122",
+      "bytes": 4406,
+      "sha256": "5F360CF26C6030D73FEDA58D19B27DF74C365C48E1AD10EE6FAAF68D4E7D0712",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/join.json",
       "source": "apps/web/public/data/join.json",
-      "bytes": 4312,
-      "sha256": "A8E61184B9C2A4D5F6FD6A5436569E658EDEE8676EB4288634179B0DF5EA9A91",
+      "bytes": 4010,
+      "sha256": "E2171397EB33F698A5997A9AEF967068023B5EA1EB4090535BEC98473B244CDF",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/leaders.json",
       "source": "apps/web/public/data/leaders.json",
-      "bytes": 4662,
-      "sha256": "6503B72CF5E8C485065AED0361D1028A3CAE5EA7AB212F840D52E870AD2EF9BC",
+      "bytes": 3854,
+      "sha256": "BF79368B9340FEF6727CA3D461AACE42DC274A589712C39417D83F690E7D17AB",
       "category": "public_data",
       "format": "json"
     },
@@ -2568,16 +2568,16 @@
     {
       "url": "/data/ranks.json",
       "source": "apps/web/public/data/ranks.json",
-      "bytes": 3598,
-      "sha256": "A749B82AE217E4D78C877EF6DF7AAF5757461CD82F7551C07FFA69433B8D524C",
+      "bytes": 3468,
+      "sha256": "703B2A5FE147D6034E7B9C48DABBBB52B4FE70FF4C5E4C9C8FAC47F957637257",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/recruitment.json",
       "source": "apps/web/public/data/recruitment.json",
-      "bytes": 3717,
-      "sha256": "DAC72FCB4E5384AB2FFECF22F1A2781BAE55DB1521C1126473D8F0775E396474",
+      "bytes": 3715,
+      "sha256": "4FEA19E44C99C403B9E63C370BB033C012FE2C90B6660A79A1899E57082F3535",
       "category": "public_data",
       "format": "json"
     },
@@ -2600,8 +2600,8 @@
     {
       "url": "/data/tome.json",
       "source": "apps/web/public/data/tome.json",
-      "bytes": 5156,
-      "sha256": "B4C8D2548391B0CF21F3A5F2516F709A75DD40A4C26A7B982D37A8AB9C7831FA",
+      "bytes": 5159,
+      "sha256": "B31E2FD363E6716D3C6C52A69DE5DBB6C2CAA960BCBDE28573D3F063FE3FDA27",
       "category": "public_data",
       "format": "json"
     },

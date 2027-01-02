@@ -98,8 +98,7 @@ const accountPage = readFileSync(accountPath, "utf8");
 const gate = "isMemberCollectionConfigured() && await isMemberPerksPreviewEnabled()";
 assert.ok(accountPage.includes(gate));
 writeFileSync(accountPath, accountPage.replace(gate, "true")
-  .replace('import { isMemberCollectionConfigured, isMemberPerksPreviewEnabled, isMemberProfileConfigured } from "@/lib/member-perks/preview";', "")
-  .replace("profiles={isMemberProfileConfigured()}", "profiles"));
+  .replaceAll("isMemberProfileConfigured()", "true"));
 const nextPath = path.join(web, "next.config.ts");
 const nextConfig = readFileSync(nextPath, "utf8");
 const connect = "connect-src 'self' https://*.supabase.co";
