@@ -1,5 +1,6 @@
 "use client";
 
+import { Phrase } from "@/components/locale/Locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type SpotifyItem = {
@@ -62,13 +63,18 @@ function SpotifyEmbed({
   height: number;
 }) {
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const [activated, setActivated] = useState(false);
   const [shouldLoad, setShouldLoad] = useState(false);
   const [fits, setFits] = useState(false);
   const review = process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1";
   useEffect(() => {
     const shell = shellRef.current;
     if (review || !shell || !("ResizeObserver" in window)) return;
-    const size = new ResizeObserver(([entry]) => setFits(entry.contentRect.width >= 280));
+    const size = new ResizeObserver(([entry]) => {
+      const wideEnough = entry.contentRect.width >= 280;
+      setFits(wideEnough);
+      if (!wideEnough) setActivated(false);
+    });
     size.observe(shell);
     return () => size.disconnect();
   }, [review]);
@@ -102,12 +108,17 @@ function SpotifyEmbed({
       className={`spotify-embed ${heightClass} u-mt-12`}
       ref={shellRef}
       data-deferred-spotify-embed="true"
-      data-link-only={review}
+      data-link-only={review || !activated}
     >
-      {review || !fits ? (
-        <a className="spotify-open" href={src.split("?")[0].replace("/embed/", "/")}
-          rel="noopener noreferrer" target="_blank" aria-label={`Open ${title} in a new tab`}>Open {title} ↗</a>
-      ) : shouldLoad ? (
+      <a className="spotify-open" href={src.split("?")[0].replace("/embed/", "/")}
+        rel="noopener noreferrer" target="_blank" aria-label={`Open ${title} in a new tab`}>Open {title} ↗</a>
+      {!review && fits && (
+        <button type="button" className="spotify-open" aria-expanded={activated}
+          onClick={() => setActivated(active => !active)}>
+          <Phrase id={activated ? "Close" : "Load player"} /> · {title}
+        </button>
+      )}
+      {!review && fits && activated && shouldLoad && (
         <iframe
           src={src}
           width="100%"
@@ -116,8 +127,6 @@ function SpotifyEmbed({
           loading="lazy"
           title={`Spotify embed: ${title}`}
         />
-      ) : (
-        <div className="spotify-embed__placeholder" aria-hidden="true" />
       )}
     </div>
   );

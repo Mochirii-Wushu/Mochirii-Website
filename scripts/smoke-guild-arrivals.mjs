@@ -88,6 +88,48 @@ try {
       await page.locator(".guild-arrival__home").click();
       await page.waitForURL(base + "/");
     }
+    // Follow the actual cross-page links. A valid fragment alone can leave its heading under the sticky header.
+    await page.goto("/leaders");
+    for (const href of ["/ranks#rank-lotus-warden", "/leaders#leadersPanelNote", "/ranks#rank-kitoko"]) {
+      const anchor = page.locator('main a[href="' + href + '"]').first();
+      if (mobile) await anchor.tap();
+      else await anchor.press("Enter");
+      await page.waitForURL(base + href);
+      const fragment = new URL(page.url()).hash;
+      await page.locator(fragment).waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForFunction(id => {
+        const target = document.querySelector(id + " h3") || document.querySelector(id);
+        const box = target.getBoundingClientRect();
+        return box.top >= document.querySelector(".site-header").getBoundingClientRect().bottom && box.bottom <= innerHeight;
+      }, fragment, { timeout: 3000 });
+    }
+
+    let frames = 0;
+    await page.route("https://open.spotify.com/embed/**", route => {
+      frames++;
+      return route.fulfill({ contentType: "text/html", body: "<p>Offline fixture</p>" });
+    });
+    await page.goto("/spotify");
+    const card = page.locator(".spotify-embed").first();
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForLoadState("networkidle");
+    assert.match(await card.locator("a").getAttribute("href"), /^https:\/\/open\.spotify\.com\/\w+\/\w+$/);
+    assert.equal(frames, 0);
+    assert.equal(await page.locator(".spotify-embed iframe").count(), 0);
+    const button = card.getByRole("button");
+    if (review || await card.evaluate(el => el.clientWidth < 280)) {
+      assert.equal(await button.count(), 0);
+    } else {
+      const frame = page.waitForResponse("https://open.spotify.com/embed/**");
+      await button.press("Enter");
+      await card.locator("iframe").waitFor();
+      assert.equal((await frame).status(), 200);
+      assert.equal(await button.getAttribute("aria-expanded"), "true");
+      await button.press("Space");
+      assert.equal(await card.locator("iframe").count(), 0);
+      assert.equal(frames, 1);
+    }
     if (!review) {
       assert.equal((await page.goto("/forums")).status(), 404);
       await page.goto("/social");

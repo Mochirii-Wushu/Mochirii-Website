@@ -281,7 +281,7 @@ Current supported fields:
 
 Current rendering:
 
-- Spotify content renders as iframe embeds.
+- Spotify content uses canonical links. The ordinary site also offers a player when there is room.
 - Cards do not render external links.
 - Search filters title, subtitle, description, tags, and type.
 - Tag filters render as buttons with `aria-pressed`.
@@ -297,8 +297,8 @@ Valid Spotify URL expectations:
 
 Current iframe behavior:
 
-- Spotify iframe embeds are deferred by a player shell and mount only when the card nears the viewport.
-- The deferred shell uses `IntersectionObserver`; when that browser API is unavailable, the player loads safely instead of leaving an empty card.
+- Spotify iframe embeds are deferred until a visitor activates the player on a card at least 280 CSS pixels wide. Protected review always uses links only.
+- `IntersectionObserver` checks proximity to the viewport. Without that API, activation is still required. Closing a player or shrinking below the minimum width unloads the iframe.
 - Iframes use `width="100%"`.
 - Height comes from `items[].height` when positive, otherwise the default is `352`.
 - Iframes include `loading="lazy"`.
@@ -472,7 +472,7 @@ Use `npm run smoke:gallery` as a general regression check if shared behavior cou
 - Mobile nav works.
 - Links resolve.
 - Images render if present.
-- Spotify embeds render if present.
+- Confirm no iframe loads by scrolling. Use Enter to load a supported player and Space to close it. In protected review, verify the direct link with no player request.
 - Spotify embeds do not overflow.
 - Raffle cards fill the usable width without collapse at `320px`, `360px`, `390px`, `430px`, and `768px`, including at 200% text sizing.
 - Above `980px`, raffle `8/4` and `7/5` card pairs retain their intended proportions.

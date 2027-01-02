@@ -1,6 +1,7 @@
 // Local first-party text only. Column order is explicit and checked for every row.
 export const locales = ["zh-Hans","zh-Hant","ja","ko","vi","th","ms","de","es","fr","pt-BR","ru"];
 const rows = [
+  ["Load player","加载播放器","載入播放器","プレーヤーを読み込む","플레이어 불러오기","Tải trình phát","โหลดเครื่องเล่น","Muatkan pemain media","Player laden","Cargar reproductor","Charger le lecteur","Carregar reprodutor","Загрузить плеер"],
   ["View Ranks","查看职级","查看職級","役職を見る","직급 보기","Xem cấp bậc","ดูตำแหน่ง","Lihat pangkat","Ränge ansehen","Ver rangos","Voir les rangs","Ver cargos","Смотреть ранги"],
   ["Who to contact","联系谁","聯絡對象","問い合わせ先","문의 대상","Người liên hệ","ติดต่อใคร","Siapa yang boleh dihubungi","Ansprechpersonen","A quién contactar","Qui contacter","Com quem falar","К кому обратиться"],
   ["Rank duties","职级职责","職級職責","役職の務め","직급별 역할","Nhiệm vụ theo cấp bậc","หน้าที่ตามตำแหน่ง","Tugas mengikut pangkat","Aufgaben des Rangs","Funciones del rango","Responsabilités du rang","Funções do cargo","Обязанности по рангу"],

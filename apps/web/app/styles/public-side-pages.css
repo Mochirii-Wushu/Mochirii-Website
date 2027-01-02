@@ -731,15 +731,16 @@ body[data-page="spotify"] .spotify-embed[data-link-only="true"]{min-height:0}
   text-underline-offset:4px;
 }
 .spotify-open:focus-visible{outline:3px solid var(--guild-camel);outline-offset:-4px}
-body[data-page="spotify"] .spotify-embed__placeholder{
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  background:
-    radial-gradient(circle at 18% 10%, rgba(220,235,255,.12), transparent 34%),
-    linear-gradient(135deg, rgba(134,185,210,.10), rgba(210,147,188,.08)),
-    rgba(0,0,0,.18);
+button.spotify-open{
+  width:100%;
+  border:0;
+  background:var(--guild-ink);
+  color:var(--guild-accent);
+  font:inherit;
+  cursor:pointer;
+  overflow-wrap:anywhere;
 }
+button.spotify-open:is(:hover,:focus-visible){text-decoration:underline;}
 
 body[data-page="spotify"] .spotify-embed iframe{
   position:relative;

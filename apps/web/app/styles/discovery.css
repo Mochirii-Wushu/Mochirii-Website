@@ -135,8 +135,8 @@ body:has(.guild-search[open]){overflow:hidden}
 }
 .news-strip time{font-size:.8125rem;color:var(--guild-amber)}
 .guide-contents a{color:var(--guild-copy)}
-.page-main :is(h2[id],h3[id],section[id],#spotlightCard,#galleryGrid){scroll-margin-top:7rem}
-.page-main :is(h2[id],h3[id],section[id]):target{outline:2px solid var(--guild-accent);outline-offset:4px}
+main#main,.page-main :is(h2[id],h3[id],section[id],[id^="rank-"],#leadersPanelNote,#spotlightCard,#galleryGrid){scroll-margin-top:7rem}
+.page-main :is(h2[id],h3[id],section[id],[id^="rank-"],#leadersPanelNote):target{outline:2px solid var(--guild-accent);outline-offset:4px}
 .page-main .events-list__item[id]{scroll-margin-top:6px}
 .page-main :is(.prose-stack,.list-stack) > :is(p,li){max-inline-size:76ch}
 @media(max-width:820px){

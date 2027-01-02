@@ -521,6 +521,8 @@ if (/next\/image|<img|<Image|<svg/.test(siteFooter)) failures.push("Compact foot
   "function SpotifyEmbed",
   "IntersectionObserver",
   'data-deferred-spotify-embed="true"',
+  "!review && fits && activated && shouldLoad",
+  "aria-expanded={activated}",
   'rootMargin: "640px 0px"',
   'loading="lazy"',
   "title={`Spotify embed: ${title}`}",

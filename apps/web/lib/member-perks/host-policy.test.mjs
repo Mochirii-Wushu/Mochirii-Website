@@ -135,7 +135,10 @@ test("telemetry and public embedded services retain their ordinary behavior but 
   assert.match(discord, /href=\{DISCORD_INVITE_URL\}/);
   assert.match(spotify, /const review = process\.env\.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1";/);
   assert.match(spotify, /if \(review \|\| !fits \|\| shouldLoad\) return;/);
-  assert.match(spotify, /\{review \|\| !fits \? \(\s*<a className="spotify-open"[^]*?<\/a>\s*\) : shouldLoad \? \(\s*<iframe/);
+  assert.match(spotify, /const \[activated, setActivated\] = useState\(false\)/);
+  assert.match(spotify, /<a className="spotify-open"[^]*?<\/a>\s*\{!review && fits && \(\s*<button/);
+  assert.match(spotify, /\{!review && fits && activated && shouldLoad && \(\s*<iframe/);
+  assert.equal(spotify.match(/<iframe\b/g)?.length, 1);
 });
 test("the explicit inert key sentinel never enables browser authentication", async () => {
   const { readFile } = await import("node:fs/promises");
