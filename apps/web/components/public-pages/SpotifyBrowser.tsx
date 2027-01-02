@@ -33,14 +33,14 @@ function toSpotifyEmbedSrc(value: unknown) {
 
   try {
     const url = new URL(raw);
-    if (url.hostname !== "open.spotify.com") return "";
+    if (url.hostname !== "open.spotify.com" || url.protocol !== "https:" || url.username || url.password || url.port) return "";
 
     const parts = url.pathname.split("/").filter(Boolean);
     const embedIndex = parts[0] === "embed" ? 1 : 0;
     const kind = parts[embedIndex];
     const id = parts[embedIndex + 1];
 
-    if (!kind || !id || !allowedKinds.has(kind)) return "";
+    if (!kind || !id || !allowedKinds.has(kind) || !/^[A-Za-z0-9]{22}$/.test(id) || parts.length !== embedIndex + 2) return "";
     return `https://open.spotify.com/embed/${kind}/${id}?utm_source=generator`;
   } catch {
     return "";
@@ -63,10 +63,19 @@ function SpotifyEmbed({
 }) {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
+  const [fits, setFits] = useState(false);
+  const review = process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1";
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (review || !shell || !("ResizeObserver" in window)) return;
+    const size = new ResizeObserver(([entry]) => setFits(entry.contentRect.width >= 280));
+    size.observe(shell);
+    return () => size.disconnect();
+  }, [review]);
   const heightClass = height === compactEmbedHeight ? "spotify-embed--compact" : "spotify-embed--standard";
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1" || shouldLoad) return;
+    if (review || !fits || shouldLoad) return;
 
     const shell = shellRef.current;
     if (!shell || typeof window === "undefined" || !("IntersectionObserver" in window)) {
@@ -86,16 +95,19 @@ function SpotifyEmbed({
 
     observer.observe(shell);
     return () => observer.disconnect();
-  }, [shouldLoad]);
+  }, [fits, review, shouldLoad]);
 
   return (
     <div
       className={`spotify-embed ${heightClass} u-mt-12`}
       ref={shellRef}
       data-deferred-spotify-embed="true"
-      aria-label={`Spotify player shell: ${title}`}
+      data-link-only={review}
     >
-      {process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW !== "1" && shouldLoad ? (
+      {review || !fits ? (
+        <a className="spotify-open" href={src.split("?")[0].replace("/embed/", "/")}
+          rel="noopener noreferrer" target="_blank" aria-label={`Open ${title} in a new tab`}>Open {title} ↗</a>
+      ) : shouldLoad ? (
         <iframe
           src={src}
           width="100%"
@@ -157,7 +169,7 @@ export function SpotifyBrowser({
         {intro || "Browse and play from the embedded shelf."}
       </p>
 
-      <div className="spotify-toolbar" aria-label="Playlist tools">
+      <div className="spotify-toolbar" role="group" aria-label="Playlist tools">
         <div className="spotify-search">
           <label className="muted u-block u-mb-6" htmlFor="spotifySearch">
             Search
@@ -172,7 +184,7 @@ export function SpotifyBrowser({
           />
         </div>
 
-        <div className="spotify-chips" id="spotifyChips" aria-label="Tag filters">
+        <div className="spotify-chips" id="spotifyChips" role="group" aria-label="Tag filters">
           {tags.map((itemTag) => (
             <button
               type="button"
@@ -188,7 +200,7 @@ export function SpotifyBrowser({
         </div>
       </div>
 
-      <div className="spotify-grid" id="spotifyGrid" aria-label="Playlist embeds">
+      <div className="spotify-grid" id="spotifyGrid" role="group" aria-label="Playlist embeds">
         {filtered.map((item) => (
           <article className="spotify-card glass-card glass-card--primary glass-pad" aria-label={item.title} key={item.src}>
             <div className="spotify-card__head">

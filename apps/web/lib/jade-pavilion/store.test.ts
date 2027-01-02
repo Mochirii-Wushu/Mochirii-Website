@@ -11,7 +11,7 @@ import {
 } from "./store.ts";
 import { initialFilters, rewardCost, rewardFilter, rewardState } from "../member-perks/reward-filter.ts";
 import { jadeOffers } from "../member-perks/jade-offers.ts";
-import { previewEquipment, reviewOffers, reviewBundles } from "../member-perks/jade-expansion.ts";
+import { previewEquipment, reviewOffers, reviewBundles, rewardSlot } from "../member-perks/jade-expansion.ts";
 import type { FixtureClaim, JadeMutation, JadePavilionResult, RewardId } from "./types.ts";
 import { replaySample } from "./sample.ts";
 import { nextSample, sampleKeys } from "./contribution-sample.ts";
@@ -435,6 +435,21 @@ test("try-on preserves saved equipment and previews replacement before an explic
   assert.deepEqual(previewEquipment(saved, "frame", ""), { sticker: "tea-toast", "sticker-2": "plum-wink" });
 });
 
+test("featured sticker try-on targets the worn slot before looking for an empty one", () => {
+  const plum = reviewOffers.find(offer => offer.id === "plum-wink")!;
+  const pack = reviewOffers.find(offer => offer.id === "lotus-hello")!;
+  for (const slot of ["sticker-2", "sticker-3"] as const) {
+    const equipped = Object.freeze({ sticker: "tea-toast", [slot]: plum.id });
+    const current = rewardSlot(equipped, plum);
+    assert.equal(current, slot);
+    assert.equal(rewardSlot({ [slot]: plum.id }, plum), slot);
+    assert.deepEqual(previewEquipment(equipped, current, ""), { sticker: "tea-toast" });
+    assert.equal(rewardSlot(equipped, pack), "sticker");
+  }
+  assert.equal(rewardSlot({ sticker: "tea-toast" }, plum), "sticker-2");
+  assert.equal(rewardSlot({ sticker: "tea-toast", "sticker-2": "jade-fan" }, plum), "sticker-3");
+});
+
 test("hosted sample replay does not load SQLite, including on first redemption", () => {
   const sample = new URL("./sample.ts", import.meta.url).href;
   const result = spawnSync(process.execPath, ["--experimental-default-type=module", "--experimental-strip-types",
@@ -507,16 +522,20 @@ test("wardrobe filters combine theme, tier, price, and partial bundle ownership"
   assert.ok(!match({ series: "set-court-bamboo" }));
   assert.ok(!match({ rarity: "Common" }));
   assert.ok(!match({ ownership: "available" }));
+  assert.ok(match({ ownership: "locked" }));
   assert.ok(!match({ price: "25" }));
   const [first, ...rest] = set.members;
   member.owned = rest.map(piece => piece.id);
   assert.equal(rewardCost(set, member), first.cost);
   assert.ok(match({ price: "25", query: first.name, ownership: "available" }));
+  assert.ok(!match({ ownership: "locked" }));
   assert.ok(match({ ownership: "unowned" }));
   assert.ok(!match({ price: "10" }));
   assert.equal(rewardState(member, set), undefined);
   member.owned.push(first.id);
   assert.equal(rewardCost(set, member), 0);
+  assert.ok(!match({ price: "free" }));
+  assert.ok(!match({ ownership: "locked" }));
   assert.ok(match({ ownership: "owned" }));
   assert.ok(!match({ ownership: "equipped" }));
   assert.ok(!match({ ownership: "unowned" }));
@@ -527,12 +546,31 @@ test("inventory never shows unowned pieces and includes worn items in Owned", ()
   const frame = { ...reviewOffers.find(offer => offer.id === "bamboo-guard")!, description: "", art: [] };
   const match = (criteria: Partial<typeof initialFilters>) => rewardFilter({ ...initialFilters, ...criteria }, member, true)(frame);
   assert.equal(match({}), false);
+  assert.equal(rewardFilter(initialFilters, null, true)(frame), false);
+  assert.equal(rewardFilter({ ...initialFilters, ownership: "owned" }, null, false)(frame), false);
+  assert.equal(rewardState({ ...member, equipped: { frame: frame.id } }, frame), undefined);
   member.owned = [frame.id];
+  assert.ok(match({ ownership: "unequipped" }));
   assert.ok(match({ category: "frame", query: "Bamboo" }));
   assert.ok(!match({ category: "badge" }));
   assert.ok(!match({ ownership: "equipped" }));
   member.equipped.frame = frame.id;
+  assert.ok(!match({ ownership: "unequipped" }));
   assert.ok(match({ ownership: "equipped" }) && match({ ownership: "owned" }));
   assert.equal(rewardState(member, frame), "Equipped");
   assert.equal(rewardCost(frame, null), 25);
+});
+
+test("locked and within-balance filters are disjoint across the catalogue at each cost boundary", () => {
+  const member = wallet(replaySample("river-lantern"));
+  const items = [...reviewOffers.map(offer => ({ ...offer, description: "", art: [] })), ...reviewBundles];
+  for (const balance of [0, 1, 5, 10, 15, 20, 25, 40, 100]) {
+    member.balance = balance;
+    const locked = rewardFilter({ ...initialFilters, ownership: "locked" }, member, false);
+    const available = rewardFilter({ ...initialFilters, ownership: "available" }, member, false);
+    for (const offer of items) {
+      assert.equal(locked(offer), offer.cost > balance, offer.id);
+      assert.equal(available(offer), offer.cost <= balance, offer.id);
+    }
+  }
 });

@@ -582,15 +582,21 @@ try {
         if (pathname !== "/") {
           await until(async () => await page.evaluate(() => document.body.dataset.page) === pathname.slice(1), `client route marker did not mount on ${pathname}`);
         }
-        // Home streams its markup before the header necessarily has handlers.
-        // Require an observable client update before pressing the key once.
-        await until(async () => {
-          await page.evaluate(() => window.scrollTo({ top: 96, behavior: "instant" }));
-          return await page.locator("#site-header").getAttribute("data-state") === "scrolled";
-        }, "header scroll handler did not hydrate on " + pathname);
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-        await until(async () => await page.locator("#site-header").getAttribute("data-state") === "top", "header did not return to top");
+        // The compact header stays sticky without a scroll-state attribute.
+        for (const top of [96, 0]) {
+          await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), top);
+          await until(async () => page.locator("#site-header").evaluate((header, top) =>
+            window.scrollY === top && Math.abs(header.getBoundingClientRect().top) < 1, top),
+          "header lost its sticky position on " + pathname);
+        }
         const guild = page.locator("#site-header").getByRole("button", { name: "Guild", exact: true });
+        await until(async () => {
+          await page.mouse.move(1, 1);
+          await guild.hover();
+          return await guild.getAttribute("aria-expanded") === "true";
+        }, "hover disclosure did not hydrate on " + pathname);
+        await page.keyboard.press("Escape");
+        await until(async () => await guild.getAttribute("aria-expanded") === "false", "hover disclosure did not close");
         await guild.focus();
         await page.keyboard.press("Enter");
         await until(async () => await guild.getAttribute("aria-expanded") === "true", `navigation shell did not hydrate on ${pathname}`);

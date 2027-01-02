@@ -41,6 +41,13 @@ export function JoinPage() {
 
       <main className="page-main" id="main">
         <div className="container">
+          <nav aria-label="Joining guide contents" className="guide-contents">
+            <a href="#joinStepsTitle">{joinData.steps.title}</a>
+            <a href="#joinQuickTitle">{joinData.quickStart.title}</a>
+            <a href="#joinChecklistTitle">{joinData.checklist.title}</a>
+            <a href="#joinCultureTitle">{joinData.culture.title}</a>
+            <a href="#joinFaqTitle">{joinData.notes.title}</a>
+          </nav>
           <div className="grid-12 grid-gap">
             <section className="col-8">
               <div className="glass-card glass-card--primary glass-pad">

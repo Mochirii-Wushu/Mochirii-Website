@@ -35,6 +35,14 @@ export function PrivacyPage() {
 
       <main className="page-main legal-page" id="main">
         <div className="container">
+          <nav className="guide-contents" aria-label="Privacy contents">
+            <a href="#privacyScopeTitle">Website scope</a>
+            <a href="#privacyContactTitle">Questions and requests</a>
+            <a href="#privacySpotlightTitle">Monthly member Spotlight</a>
+            <a href="#privacyChoicesTitle">Gallery choices and public copies</a>
+            {streamEnabled && <a href="#privacyStreamTitle">Watching a live stream</a>}
+            <a href="#privacyLimitsTitle">Current limits</a>
+          </nav>
           <div className="grid-12 grid-gap">
             <section className="col-8 glass-card glass-card--primary glass-pad" aria-labelledby="privacyScopeTitle">
               <p className="kicker">

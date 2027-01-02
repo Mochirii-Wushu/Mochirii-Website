@@ -80,7 +80,9 @@ export function LeaderDashboard() {
   const [instagramAltTexts, setInstagramAltTexts] = useState<Record<string, string>>({});
   const [galleryFilter, setGalleryFilter] = useState(initialPageFilter);
   const [socialFilter, setSocialFilter] = useState(initialPageFilter);
+  const galleryRequest = useRef(0);
   const socialRequest = useRef(0);
+  const pendingActions = useRef(new Set<string>());
   const [memberVerificationUserId, setMemberVerificationUserId] = useState("");
   const [memberVerificationMethod, setMemberVerificationMethod] = useState("manual_review");
   const [memberVerificationReason, setMemberVerificationReason] = useState("");
@@ -97,6 +99,11 @@ export function LeaderDashboard() {
   const leaderLoadGenerationRef = useRef(0);
 
   const clearModeratorState = useCallback(() => {
+    pendingActions.current = new Set();
+    setActiveStatus("pending");
+    setQueuePage(1);
+    setQueueThumbnailState("all");
+    setInstagramActiveStatus("queued");
     setQueue(null);
     setReviewStatus("");
     setReviewError("");
@@ -126,6 +133,28 @@ export function LeaderDashboard() {
     setSpinnerLaunchMessage("");
   }, []);
 
+  // A lost role on either queue must also remove the other queue and any drafts.
+  const accessExpired = useCallback((status: number) => {
+    if (status !== 401 && status !== 403) return false;
+    invalidateAuthLoadGeneration(leaderLoadGenerationRef);
+    clearModeratorState();
+    void clearPrivateSpinnerSession();
+    setPanel(status === 401 ? "signed-out" : "denied");
+    setBusy(false);
+    return true;
+  }, [clearModeratorState]);
+
+  async function runAction(scope: "gallery" | "verification", action: () => Promise<void>) {
+    const pending = pendingActions.current;
+    if (pending.has(scope)) return;
+    pending.add(scope);
+    try {
+      await action();
+    } finally {
+      pending.delete(scope);
+    }
+  }
+
   const loadQueue = useCallback(async ({
     status = "pending",
     page = 1,
@@ -142,6 +171,7 @@ export function LeaderDashboard() {
     const requestGeneration = loadGeneration ?? leaderLoadGenerationRef.current;
     if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
     const nextStatus = normalizeStatus(status);
+    const request = ++galleryRequest.current;
     const nextPage = Math.max(1, Math.trunc(page));
     const nextThumbnailState = nextStatus === "approved" ? thumbnailState : "all";
     const config = statusConfig(nextStatus);
@@ -160,7 +190,7 @@ export function LeaderDashboard() {
       pageSize: 25,
       thumbnailState: nextThumbnailState,
     });
-    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration) || accessExpired(result.status) || request !== galleryRequest.current) return;
     if (!result.ok) {
       setQueue(null);
       setReviewError(result.message || "Gallery moderation submissions could not be loaded.");
@@ -178,7 +208,7 @@ export function LeaderDashboard() {
           : config.empty),
     );
     setBusy(false);
-  }, []);
+  }, [accessExpired]);
 
   const loadInstagramQueue = useCallback(async ({
     status = "queued",
@@ -201,7 +231,7 @@ export function LeaderDashboard() {
     setInstagramStatus(`Loading ${config.label.toLowerCase()} Instagram jobs.`);
 
     const result = await listInstagramPublishQueue({ status: nextStatus, page });
-    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration) || request !== socialRequest.current) return;
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration) || accessExpired(result.status) || request !== socialRequest.current) return;
     if (!result.ok) {
       setInstagramQueue(null);
       setInstagramError(result.message || "Instagram publishing queue could not be loaded.");
@@ -214,7 +244,7 @@ export function LeaderDashboard() {
     setInstagramQueue(data);
     setInstagramStatus(data.jobs?.length ? `${data.jobs.length} Instagram records loaded.` : config.empty);
     setInstagramBusy(false);
-  }, []);
+  }, [accessExpired]);
 
   const loadInstagramApiStatus = useCallback(async () => {
     if (window.location.origin !== "https://mochirii.com") return;
@@ -223,6 +253,7 @@ export function LeaderDashboard() {
     setInstagramApiBusy(true);
     const result = await checkInstagramApiStatus();
     if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
+    if (accessExpired(result.status)) return;
     if (!result.ok) {
       setInstagramApiStatus(null);
       setInstagramError(result.message || "Meta API status could not be checked.");
@@ -235,7 +266,7 @@ export function LeaderDashboard() {
     setInstagramError("");
     setInstagramStatus("Account check completed. Publishing remains on hold.");
     setInstagramApiBusy(false);
-  }, []);
+  }, [accessExpired]);
 
   const checkAccess = useCallback(async () => {
     const loadGeneration = beginAuthLoadGeneration(leaderLoadGenerationRef);
@@ -335,7 +366,7 @@ export function LeaderDashboard() {
     setReviewStatus("Deferring review.");
     setReviewError("");
     const result = await deferSocialReview(item.id, platform, reason);
-    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
     if (!result.ok) {
       setReviewError(result.message || "Review changed. Refresh before continuing.");
       setReviewStatus("");
@@ -346,7 +377,9 @@ export function LeaderDashboard() {
   }
 
   async function moderate(item: GalleryReviewSubmission, action: "approved" | "rejected" | "thumbnail") {
+    if (busy || activeStatus !== (action === "thumbnail" ? "approved" : "pending") || item.status !== activeStatus) return;
     const loadGeneration = leaderLoadGenerationRef.current;
+    const previousSocialRequest = socialRequest.current;
     if (action === "approved" && item.mediaReady === false) {
       setReviewError("Wait for the display image before approving this submission.");
       return;
@@ -394,7 +427,7 @@ export function LeaderDashboard() {
     }
 
     const result = await moderateGallerySubmission(submissionId, action, reason, thumbnail);
-    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
     if (!result.ok) {
       setReviewError(result.message || "The submission could not be moderated.");
       setReviewStatus("");
@@ -403,13 +436,14 @@ export function LeaderDashboard() {
     }
 
     await loadQueue({
+      loadGeneration,
       status: activeStatus,
       page: queuePage,
       thumbnailState: queueThumbnailState,
       successMessage: result.message || "Submission moderated.",
     });
-    if (action === "approved") {
-      await loadInstagramQueue({ status: instagramActiveStatus, loadGeneration });
+    if (action === "approved" && previousSocialRequest === socialRequest.current) {
+      void loadInstagramQueue({ status: instagramActiveStatus, loadGeneration });
     }
   }
 
@@ -433,6 +467,7 @@ export function LeaderDashboard() {
   }
 
   async function cleanupRejectedSubmission(item: GalleryReviewSubmission) {
+    if (busy || activeStatus !== "rejected" || item.status !== "rejected") return;
     const loadGeneration = leaderLoadGenerationRef.current;
     const submissionId = text(item.id);
     if (!submissionId) {
@@ -451,7 +486,7 @@ export function LeaderDashboard() {
     setReviewStatus("Deleting rejected submission and its Storage object.");
 
     const result = await deleteRejectedGallerySubmission(submissionId, true);
-    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
     if (!result.ok) {
       setReviewError(result.message || "Rejected submission cleanup failed.");
       setReviewStatus("");
@@ -463,6 +498,7 @@ export function LeaderDashboard() {
     setCleanupConfirmations((current) => ({ ...current, [submissionId]: undefined }));
     setCleanupBusyId("");
     await loadQueue({
+      loadGeneration,
       status: activeStatus,
       page: queuePage,
       thumbnailState: queueThumbnailState,
@@ -471,6 +507,7 @@ export function LeaderDashboard() {
   }
 
   async function reviewVerification(action: "approve" | "reject" | "revoke") {
+    if (memberVerificationBusy) return;
     const loadGeneration = leaderLoadGenerationRef.current;
     const userId = memberVerificationUserId.trim();
     const reason = memberVerificationReason.trim();
@@ -503,7 +540,7 @@ export function LeaderDashboard() {
       expiresAt: memberVerificationExpiresAt ? memberVerificationExpiresAt + "+08:00" : "",
     });
 
-    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
     if (!result.ok) {
       setMemberVerificationError(result.message || "Member verification review could not be saved.");
       setMemberVerificationStatus("");
@@ -653,11 +690,11 @@ export function LeaderDashboard() {
                 cleanupArmed={Boolean(cleanupConfirmations[id])}
                 key={id}
                 onReasonChange={(value) => setReasons((current) => ({ ...current, [id]: value.slice(0, 500) }))}
-                onModerate={moderate}
-                onDefer={diagnosticsAvailable ? (platform, reason) => defer(item, platform, reason) : undefined}
+                onModerate={(submission, action) => runAction("gallery", () => moderate(submission, action))}
+                onDefer={diagnosticsAvailable ? (platform, reason) => runAction("gallery", () => defer(item, platform, reason)) : undefined}
                 onArmCleanup={armRejectedCleanup}
                 onCancelCleanup={cancelRejectedCleanup}
-                onDeleteRejected={cleanupRejectedSubmission}
+                onDeleteRejected={(submission) => runAction("gallery", () => cleanupRejectedSubmission(submission))}
               />
             );
           })
@@ -705,7 +742,16 @@ export function LeaderDashboard() {
           <span>Member user ID</span>
           <input
             value={memberVerificationUserId}
-            onChange={(event) => setMemberVerificationUserId(event.target.value)}
+            autoComplete="off"
+            onChange={(event) => {
+              setMemberVerificationUserId(event.target.value);
+              setMemberVerificationLast(null);
+              setMemberVerificationReason("");
+              setMemberVerificationExpiresAt("");
+              setMemberVerificationMethod("manual_review");
+              setMemberVerificationStatus("");
+              setMemberVerificationError("");
+            }}
             placeholder="00000000-0000-0000-0000-000000000000"
             disabled={memberVerificationBusy}
           />
@@ -743,13 +789,13 @@ export function LeaderDashboard() {
           />
         </label>
         <div className="auth-actions">
-          <button className="hero-cta hero-cta--primary" type="button" onClick={() => reviewVerification("approve")} disabled={memberVerificationBusy}>
+          <button className="hero-cta hero-cta--primary" type="button" onClick={() => runAction("verification", () => reviewVerification("approve"))} disabled={memberVerificationBusy}>
             Approve access
           </button>
-          <button className="hero-cta" type="button" onClick={() => reviewVerification("reject")} disabled={memberVerificationBusy}>
+          <button className="hero-cta" type="button" onClick={() => runAction("verification", () => reviewVerification("reject"))} disabled={memberVerificationBusy}>
             Reject
           </button>
-          <button className="hero-cta" type="button" onClick={() => reviewVerification("revoke")} disabled={memberVerificationBusy}>
+          <button className="hero-cta" type="button" onClick={() => runAction("verification", () => reviewVerification("revoke"))} disabled={memberVerificationBusy}>
             Revoke
           </button>
         </div>

@@ -6,6 +6,7 @@ export const appCssFiles = [
   "apps/web/app/styles/tokens-base.css",
   "apps/web/app/styles/font-fallbacks.css",
   "apps/web/app/styles/shared-ui.css",
+  "apps/web/app/styles/discovery.css",
   "apps/web/app/styles/public-join.css",
   "apps/web/app/styles/public-events.css",
   "apps/web/app/styles/public-side-pages.css",

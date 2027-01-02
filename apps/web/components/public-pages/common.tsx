@@ -86,7 +86,7 @@ export function BadgeRow({
   if (!cleaned.length) return null;
 
   return (
-    <div id={id} className={className} aria-label={label}>
+    <div id={id} className={className} role={label ? "group" : undefined} aria-label={label}>
       {cleaned.map((item) => (
         <span key={`${item.label}-${item.href || "text"}`}>
           {item.href ? (
@@ -117,7 +117,7 @@ export function MetaRow({
   if (!cleaned.length) return null;
 
   return (
-    <div className="meta-row" aria-label={label}>
+    <div className="meta-row" role={label ? "group" : undefined} aria-label={label}>
       {cleaned.map((item, index) => (
         <Fragment key={item}>
           {index > 0 ? (

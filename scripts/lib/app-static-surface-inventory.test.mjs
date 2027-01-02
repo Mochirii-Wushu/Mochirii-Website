@@ -25,15 +25,15 @@ const libraryUrl = pathToFileURL(libraryPath).href;
 const appRouterLibraryPath = path.join(root, "scripts", "lib", "app-router-inventory.mjs");
 const productionCheckerPath = path.join(root, "scripts", "check-production.mjs");
 const configPath = path.join(root, "apps", "web", "config", "app-static-surface-inventory.v1.json");
-const expectedSuccess = "App static surface inventory OK (29 metadata routes, 250 public files, 50246626 bytes).\n";
+const expectedSuccess = "App static surface inventory OK (29 metadata routes, 250 public files, 50246513 bytes).\n";
 const expectedCheckerBytes = 12_999;
-const expectedCheckerSha256 = "6AA610AF871524CDFED8B0459A1FF5035DAE8058575FFE9D73F4E8241F0FA3EC";
+const expectedCheckerSha256 = "F2B3A7A7476B9D8DF0BB8C862B9C4F75E7B6EBFF8304C7E8AC2F503B2CBA5105";
 const expectedLibraryBytes = 25170;
 const expectedLibrarySha256 = "5C924F24FDD94CC150EFDE318822D7F82AA58EFF73357D63FC82FAB8FAE0468B";
 const expectedAppRouterLibraryBytes = 59_510;
 const expectedAppRouterLibrarySha256 = "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008";
-const expectedProductionCheckerBytes = 192_365;
-const expectedProductionCheckerSha256 = "4BDEA5CC98F40EAA3A351AA4DAB39FA419906C6B93811C0F5EF91370655E883A";
+const expectedProductionCheckerBytes = 195_378;
+const expectedProductionCheckerSha256 = "1D1C0DF4CD2807ACC99D272629C318ED59A03D53822868FF4338839CEB00E371";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest("hex").toUpperCase();
@@ -257,7 +257,7 @@ test("current source builds the complete source-only inventory", () => {
     indexedMetadataRoutes: 17,
     nonindexedMetadataRoutes: 12,
     publicFiles: 250,
-    publicBytes: 50_246_626,
+    publicBytes: 50_246_513,
     sourceFiles: 44,
   });
   assert.deepEqual(inventory.coverage, {
@@ -323,7 +323,7 @@ test("public inventory covers every ordinary file with exact aggregate categorie
       .map((category) => [category, rows.filter((row) => row.category === category).length]),
   );
   assert.equal(rows.length, 250);
-  assert.equal(rows.reduce((sum, row) => sum + row.bytes, 0), 50_246_626);
+  assert.equal(rows.reduce((sum, row) => sum + row.bytes, 0), 50_246_513);
   assert.deepEqual(categoryCounts, {
     asset: 232,
     discovery: 3,

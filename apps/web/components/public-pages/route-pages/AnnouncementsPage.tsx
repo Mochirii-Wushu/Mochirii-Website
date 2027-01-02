@@ -45,7 +45,7 @@ export function AnnouncementsPage() {
             <div id="announcementsList" className="prose-stack" aria-live="polite">
               {items.length ? (
                 items.map((item) => (
-                  <section className="glass-card glass-card--soft glass-pad" data-announcement={text(item.id)} key={text(item.id, text(item.title))}>
+                  <section className="glass-card glass-card--soft glass-pad" id={"notice-" + text(item.id)} data-announcement={text(item.id)} key={text(item.id, text(item.title))}>
                     <p className="kicker">
                       {item.pinned ? "Pinned" : "Notice"}
                       {text(item.date) ? ` • ${formatDateUTC(item.date)}` : ""}
@@ -53,11 +53,14 @@ export function AnnouncementsPage() {
                     <h3 className="section-title section-title--sm">{text(item.title, "Announcement")}</h3>
                     {text(item.summary) ? <p className="lede">{text(item.summary)}</p> : null}
                     {announcementDetails(item).length ? (
-                      <ul className="list-stack">
-                        {announcementDetails(item).map((detail) => (
-                          <li key={detail}>{detail}</li>
-                        ))}
-                      </ul>
+                      <details className="notice-details" open={Boolean(item.pinned)}>
+                        <summary>Details</summary>
+                        <ul className="list-stack">
+                          {announcementDetails(item).map((detail) => (
+                            <li key={detail}>{detail}</li>
+                          ))}
+                        </ul>
+                      </details>
                     ) : null}
                     <BadgeRow items={strings(item.tags)} label="Tags" />
                   </section>

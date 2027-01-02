@@ -15,13 +15,12 @@ import {
 } from "@/lib/jade-pavilion/actions";
 import type { JadeAccount, JadeMutation, JadePavilionResult } from "@/lib/jade-pavilion/types";
 import { catalogueById, jadeCakesMark, jadeCatalogue } from "@/lib/member-perks/jade-catalogue";
-import { bundleById, collectionSets, missingOffers, reviewBundles, stickerSlots } from "@/lib/member-perks/jade-expansion";
-import type { EquipmentSlot } from "@/lib/jade-pavilion/types";
+import { bundleById, collectionSets, missingOffers, reviewBundles, rewardSlot } from "@/lib/member-perks/jade-expansion";
 import { ProfileSample, ProfileTryOn } from "./JadeProfilePreview";
 import { Artwork, RewardPreview } from "./RewardArtwork";
 import { rewardState } from "@/lib/member-perks/reward-filter";
 import { fullIndex } from "@/lib/member-perks/catalogue-index";
-import { artworkUrl, cakeCount, Catalogue, useReviewSession, OfferCard, pages, Price, useRewardFilters } from "./RewardCatalogue";
+import { artworkUrl, cakeCount, Catalogue, useReviewSession, OfferCard, pages, Price, RewardMeta, useRewardFilters } from "./RewardCatalogue";
 import { useMotionOff, setMotion } from "./motion";
 import type { ProfileRequest } from "./ProfileAccess";
 import type { ContributionAction, ContributionResult } from "./Contributions";
@@ -39,14 +38,6 @@ type Bundle = (typeof reviewBundles)[number];
 type Offer = Reward | Bundle;
 function itemsIn(offer: Offer) {
   return "members" in offer ? offer.members.map((item) => catalogueById.get(item.id)!) : [offer];
-}
-function rewardSlot(account: JadeAccount, reward: Reward): EquipmentSlot {
-  const current = (Object.keys(account.equipped) as EquipmentSlot[]).find(key => account.equipped[key] === reward.id);
-  if (current) return current;
-  if (reward.slot === "sticker" && reward.id !== "lotus-hello") {
-    return stickerSlots.find(key => !account.equipped[key]) ?? "sticker";
-  }
-  return reward.slot;
 }
 
 const failureCopy = {
@@ -74,7 +65,7 @@ function RewardDetail({ reward, account, readOnly, pending, run, member }: {
   const owned = missing.length === 0;
   const needed = account ? cost - account.balance : 0;
   const equipped = rewardState(account, reward) === "Equipped";
-  const slot = !bundle && account ? rewardSlot(account, reward) : undefined;
+  const slot = !bundle && account ? rewardSlot(account.equipped, reward) : undefined;
   const canRedeem = !readOnly && account && !owned && needed <= 0;
   const dismiss = () => {
     setConfirmation(null);
@@ -85,6 +76,7 @@ function RewardDetail({ reward, account, readOnly, pending, run, member }: {
       <div className="jade-detail-top">
         <section className="jade-surface" aria-labelledby="jade-includes">
           <h2 id="jade-includes">{bundle ? "Included rewards" : "Reward preview"}</h2>
+          <RewardMeta reward={reward} account={account} />
           <ul className="jade-art-list">{items.map((item) => {
             const wide = item.slot === "banner" || item.slot === "row" || item.slot === "plate" || (item.slot === "nameplate" && Boolean(item.set));
             return (
@@ -106,10 +98,13 @@ function RewardDetail({ reward, account, readOnly, pending, run, member }: {
           <p>{equipped ? "Equipped on your profile." : owned ? "You own this reward."
             : readOnly ? "Redemption is unavailable. You can still preview this reward."
             : account ? `Your balance is ${cakeCount(account.balance)}.` : member ? <><Link href="/auth">Sign in</Link> with a verified guild account to redeem rewards.</> : "Open a sample profile to redeem this reward."}</p>
-          {account && !owned && needed > 0 && <p>You need {needed} more {needed === 1 ? "Cake" : "Cakes"} to redeem this reward.</p>}
+          {account && !owned && needed > 0 && <p className="jade-locked">Locked · You need {needed} more {needed === 1 ? "Cake" : "Cakes"} to redeem this reward.</p>}
           {canRedeem && <button type="button" ref={review} disabled={pending} aria-expanded={Boolean(confirmation)}
             aria-controls={confirmation ? "jade-confirmation" : undefined}
-            onClick={() => setConfirmation(crypto.randomUUID())}>Review redemption</button>}
+            onClick={() => {
+              if (confirmation) dismiss();
+              else setConfirmation(crypto.randomUUID());
+            }}>Review redemption</button>}
           {confirmation && canRedeem && (
             <div id="jade-confirmation" className="jade-confirmation" role="group" aria-label="Review redemption"
               onKeyDown={(event) => { if (event.key === "Escape" && !pending) dismiss(); }}>
@@ -181,11 +176,11 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
   const [consent, setConsent] = useState(account.publicDisplay);
   const owned = jadeCatalogue.filter((reward) => account.owned.includes(reward.id));
   const equipped = owned.filter((reward) => Object.values(account.equipped).includes(reward.id));
-  const filters = useRewardFilters(account, fullIndex, true);
+  const { visible: offers, controls, list, total, showMore } = useRewardFilters(account, fullIndex, true);
   const earned = account.ledger.reduce((sum, entry) => sum + Math.max(0, entry.cakes), 0);
   const spent = account.ledger.reduce((sum, entry) => sum + (entry.rewardId ? -entry.cakes : 0), 0);
   const corrected = account.ledger.reduce((sum, entry) => sum + (!entry.rewardId && entry.cakes < 0 ? -entry.cakes : 0), 0);
-  const visible = filters.visible.filter((reward): reward is Reward => "slot" in reward);
+  const visible = offers.filter((reward): reward is Reward => "slot" in reward);
   const stickerCount = equipped.reduce((total, item) => total + (item.slot === "sticker" ? item.art.length : 0), 0);
   return (
     <>
@@ -209,19 +204,20 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
         {equipped.length > 0 && <ProfileSample tone="dark" name={account.displayName} rewards={equipped} heading="Wearing now" />}
         {owned.length > 0 && <p>Remove an equipped reward to restore that slot’s default appearance.</p>}
         {owned.length > 0 && <>
-          {filters.controls}
-          <p role="status">{visible.length} of {owned.length} owned · {stickerCount}/3 stickers</p>
+          {controls}
+          <p role="status">{visible.length} of {owned.length} owned · {stickerCount}/3 stickers{visible.length < total && ` · ${total} matching rewards`}</p>
         </>}
         {visible.length ? (
-          <ul className="jade-equipped-list">
+          <ul ref={list} className="jade-equipped-list">
             {visible.map((reward) => {
               const wearing = equipped.includes(reward);
-              const slot = rewardSlot(account, reward);
-              return <li key={reward.id} className="jade-surface">
+              const slot = rewardSlot(account.equipped, reward);
+              return <li key={reward.id} className="jade-surface" data-equipped={wearing || undefined}>
                 <div className="jade-mini-art" data-slot={reward.slot}><RewardPreview reward={reward} decorative showcase /></div>
                 <div>
                   <Link href={artworkUrl(reward)} prefetch={false}>{reward.name}</Link>
-                  <p>{wearing ? "Equipped" : "Owned"} · {reward.rarity}</p>
+                  <RewardMeta reward={reward} account={account} />
+                  <p className="jade-owned">{wearing ? "Equipped" : "Owned"}</p>
                   {reward.slot === "sticker" && !wearing && stickerCount > 0 && (reward.id === "lotus-hello" || stickerCount === 3) &&
                     <p>Replaces {reward.id === "lotus-hello" ? "the current stickers" : account.equipped.sticker === "lotus-hello" ? "Lotus Hello" : "the first sticker"}.</p>}
                 </div>
@@ -233,6 +229,7 @@ function OwnerCollection({ account, pending, run, profileRequest }: {
             })}
           </ul>
         ) : owned.length ? <p>No rewards match. Try another name or clear the filters.</p> : <p>Your collection is empty. Start with <Link href="/perks/rewards/tea-toast" prefetch={false}>Tea Toast</Link>, a free sticker.</p>}
+        {showMore}
       </section>
       <div id="wardrobe-profile">
       {account.persona || profileRequest ? <OwnerProfile account={account} request={profileRequest} /> :
@@ -332,7 +329,8 @@ export function JadePavilionExperience({ view, initial, memberRequest, profileRe
     <main id="main" className="jade-pavilion" data-view={view.page} data-motion-off={motionOff || undefined}>
       <div className="jade-wrap">
         <nav className="jade-nav" aria-label="Jade Pavilion">
-          {pages.map(([href, label, page]) => <Link key={href} href={href} prefetch={false} aria-current={view.page === page ? "page" : undefined}>{label}</Link>)}
+          {pages.map(([href, label, page]) => <Link key={href} href={href} prefetch={false}
+            aria-current={view.page === page ? "page" : detail && page === "rewards" ? "location" : undefined}>{label}</Link>)}
           {account?.reviewMember && <Link href="/pilot" target="_top" prefetch={false}>Earning and privacy</Link>}
         </nav>
         <header className="jade-heading">

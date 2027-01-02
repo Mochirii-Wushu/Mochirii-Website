@@ -43,7 +43,7 @@ export function GalleryPage() {
         title={text(meta.title, "Guild Album")}
         intro={
           <p className="lede" id="galleryDesc">
-            {text(meta.description, "Shared runs, quiet roads, and little guild moments worth keeping.")}
+            {text(meta.description, "Shared runs, roads, and little guild moments worth keeping.")}
           </p>
         }
         badges={<BadgeRow items={["Tip: click any image to view it full size."]} label="Gallery tips" />}

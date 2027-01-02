@@ -41,6 +41,7 @@ type NormalizedGalleryItem = Omit<GalleryItem, "alt" | "caption" | "categories" 
   categories: string[];
   full: string;
   originalIndex: number;
+  month: string;
   sortTimestamp: number;
   stableKey: string;
   stableSequence: number;
@@ -52,6 +53,8 @@ const defaultSort: SortMode = "random";
 const memberSubmissionsCategory = "member-submissions";
 const galleryRenderBatchSize = 24;
 const sortModes = new Set<SortMode>([defaultSort, "newest", "oldest"]);
+const galleryMonth = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Singapore", year: "numeric", month: "2-digit" });
+const monthName = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Singapore", year: "numeric", month: "short" });
 const focusableSelector = [
   "a[href]",
   "button:not([disabled])",
@@ -99,6 +102,12 @@ function normalizeSort(value: unknown): SortMode {
 function getSortTimestamp(item: GalleryItem) {
   const time = Date.parse(text(item.galleryAddedAt));
   return Number.isFinite(time) ? time : 0;
+}
+
+function monthKey(timestamp: number) {
+  if (!timestamp) return "";
+  const parts = galleryMonth.formatToParts(timestamp);
+  return `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}`;
 }
 
 function extractNumericSequence(value: unknown) {
@@ -245,15 +254,18 @@ export function GalleryBrowser({
 }) {
   const [activeCategory, setActiveCategory] = useState(allCategory);
   const [activeSort, setActiveSort] = useState<SortMode>(defaultSort);
-  const [approvedItems, setApprovedItems] = useState<GalleryItem[]>([]);
+  const [activeMonth, setActiveMonth] = useState("");
+  const [featuredImage, setFeaturedImage] = useState("");
+  const [approvedItems, setApprovedItems] = useState<GalleryItem[] | null>(null);
   const [renderWindow, setRenderWindow] = useState({ key: "", limit: galleryRenderBatchSize });
   const [shareStatus, setShareStatus] = useState("");
   const [openItemKey, setOpenItemKey] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocusRef = useRef<HTMLElement | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const portalRoot = useBodyPortalRoot();
-  const galleryItems = useMemo(() => [...items, ...approvedItems], [approvedItems, items]);
+  const galleryItems = useMemo(() => approvedItems ? [...items, ...approvedItems] : items, [approvedItems, items]);
 
   const usableItems = useMemo(
     () =>
@@ -261,6 +273,7 @@ export function GalleryBrowser({
         .map((item, originalIndex): NormalizedGalleryItem => {
           const full = publicPath(item.full || item.src);
           const thumb = publicPath(item.thumb || item.src || item.full);
+          const sortTimestamp = getSortTimestamp(item);
 
           return {
             ...item,
@@ -270,7 +283,8 @@ export function GalleryBrowser({
             caption: text(item.caption),
             categories: itemCategories(item),
             originalIndex,
-            sortTimestamp: getSortTimestamp(item),
+            sortTimestamp,
+            month: monthKey(sortTimestamp),
             stableKey: text(item.id || full || thumb, `gallery-${originalIndex}`),
             stableSequence: getStableSequence({ ...item, full, thumb }, originalIndex),
           };
@@ -299,11 +313,23 @@ export function GalleryBrowser({
     };
   }, []);
 
+  const months = useMemo(() => {
+    const byMonth = new Map<string, string>();
+    for (const item of usableItems) {
+      if (item.month && !byMonth.has(item.month)) byMonth.set(item.month, monthName.format(item.sortTimestamp));
+    }
+    return [...byMonth].sort(([a], [b]) => b.localeCompare(a));
+  }, [usableItems]);
+  const datedItems = useMemo(() => activeMonth ? usableItems.filter((item) => item.month === activeMonth) : usableItems,
+    [activeMonth, usableItems]);
+
   const filterCategories = useMemo(() => {
-    const counts = new Map([[allCategory, usableItems.length]]);
-    usableItems.forEach((item) => {
-      itemCategories(item).forEach((slug) => counts.set(slug, (counts.get(slug) || 0) + 1));
-    });
+    const counts = new Map([[allCategory, datedItems.length]]);
+    for (const item of usableItems) {
+      for (const slug of item.categories) {
+        counts.set(slug, (counts.get(slug) || 0) + Number(!activeMonth || item.month === activeMonth));
+      }
+    }
 
     const declared = categories
       .map((category) => {
@@ -320,7 +346,7 @@ export function GalleryBrowser({
       .map((slug) => ({ slug, label: toTitle(slug), count: counts.get(slug) || 0 }));
 
     return [{ slug: allCategory, label: "All", count: counts.get(allCategory) || 0 }, ...declared, ...inferred];
-  }, [categories, usableItems]);
+  }, [activeMonth, categories, datedItems, usableItems]);
 
   const randomSeed = useMemo(
     () =>
@@ -333,32 +359,35 @@ export function GalleryBrowser({
   );
 
   const visibleItems = useMemo(() => {
+    const filtered = activeCategory === allCategory
+      ? datedItems
+      : datedItems.filter((item) => item.categories.includes(activeCategory));
+    let ordered: NormalizedGalleryItem[];
     if (activeSort === defaultSort) {
-      const randomized = [
+      ordered = [
         ...stableMixOrder(
-          usableItems.filter((item) => item.originalIndex < items.length),
+          filtered.filter((item) => item.originalIndex < items.length),
           randomSeed,
         ),
         ...stableMixOrder(
-          usableItems.filter((item) => item.originalIndex >= items.length),
+          filtered.filter((item) => item.originalIndex >= items.length),
           randomSeed,
         ),
       ];
-      return activeCategory === allCategory
-        ? randomized
-        : randomized.filter((item) => item.categories.includes(activeCategory));
+    } else {
+      const sortMode = activeSort === "oldest" ? "oldest" : "newest";
+      ordered = [...filtered].sort((a, b) => compareGalleryItems(a, b, sortMode));
     }
 
-    const filtered =
-      activeCategory === allCategory
-        ? usableItems
-        : usableItems.filter((item) => item.categories.includes(activeCategory));
+    // Search links lift one static thumbnail. Originals still require viewer activation.
+    if (featuredImage) {
+      const index = ordered.findIndex((item) => item.originalIndex < items.length && item.id === featuredImage);
+      if (index > 0) ordered.unshift(...ordered.splice(index, 1));
+    }
+    return ordered;
+  }, [activeCategory, activeSort, datedItems, featuredImage, items.length, randomSeed]);
 
-    const sortMode = activeSort === "oldest" ? "oldest" : "newest";
-    return [...filtered].sort((a, b) => compareGalleryItems(a, b, sortMode));
-  }, [activeCategory, activeSort, items.length, randomSeed, usableItems]);
-
-  const renderWindowKey = `${activeCategory}:${activeSort}:${randomSeed}:${usableItems.length}`;
+  const renderWindowKey = `${activeCategory}:${activeSort}:${activeMonth}:${featuredImage}:${randomSeed}`;
   const effectiveRenderLimit = renderWindow.key === renderWindowKey ? renderWindow.limit : galleryRenderBatchSize;
   const renderedItems = useMemo(() => visibleItems.slice(0, effectiveRenderLimit), [effectiveRenderLimit, visibleItems]);
   const hasMoreItems = renderedItems.length < visibleItems.length;
@@ -366,7 +395,7 @@ export function GalleryBrowser({
   const activeLabel = filterCategories.find((category) => category.slug === activeCategory)?.label || "All";
   const countText =
     activeLabel === "All"
-      ? `Showing ${renderedItems.length} of ${usableItems.length} ${usableItems.length === 1 ? "image" : "images"}.`
+      ? `Showing ${renderedItems.length} of ${visibleItems.length} ${visibleItems.length === 1 ? "image" : "images"}.`
       : `Showing ${renderedItems.length} of ${visibleItems.length} ${visibleItems.length === 1 ? "image" : "images"} in ${activeLabel}.`;
 
   const closeModal = useCallback(() => {
@@ -381,24 +410,42 @@ export function GalleryBrowser({
 
   useEffect(() => {
     const readState = () => {
-      const params = new URLSearchParams(window.location.search);
+      const url = new URL(window.location.href);
+      const params = url.searchParams;
       const category = normalizeSlug(params.get("category"));
       const sort = normalizeSort(params.get("sort"));
-      const validCategory = filterCategories.some((item) => item.slug === category);
+      const month = params.get("month") || "";
+      const image = params.get("image") || "";
+      const validCategory = filterCategories.some((item) => item.slug === category) && category !== allCategory;
+      const validMonth = months.some(([key]) => month === key);
+      const validImage = image && items.some((item) => item.id === image);
+
+      if (!validCategory && (category !== memberSubmissionsCategory || approvedItems)) params.delete("category");
+      if (!validMonth && approvedItems) params.delete("month");
+      if (sort === defaultSort) params.delete("sort");
+      if (!validImage) params.delete("image");
+      if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
 
       setActiveCategory(category && validCategory ? category : allCategory);
       setActiveSort(sort);
+      setActiveMonth(validMonth ? month : "");
+      setFeaturedImage(validImage ? image : "");
     };
 
+    const restore = () => {
+      setOpenItemKey(null);
+      setShareStatus("");
+      readState();
+    };
     readState();
-    window.addEventListener("popstate", readState);
-    return () => window.removeEventListener("popstate", readState);
-  }, [filterCategories]);
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [approvedItems, filterCategories, items, months]);
 
   useEffect(() => {
     if (!openItem) return undefined;
 
-    window.setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 0);
+    const timer = window.setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 0);
 
     const closeOnEscape = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") closeModal();
@@ -407,12 +454,21 @@ export function GalleryBrowser({
     window.addEventListener("keydown", closeOnEscape);
 
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [closeModal, openItem]);
 
-  const updateUrl = (category: string, sort: string) => {
+  const chooseFilters = (category: string, sort: SortMode, month: string) => {
+    setActiveCategory(category);
+    setActiveSort(sort);
+    setActiveMonth(month);
+    setFeaturedImage("");
+    setShareStatus("");
     const url = new URL(window.location.href);
+    url.searchParams.delete("image");
+    if (month) url.searchParams.set("month", month);
+    else url.searchParams.delete("month");
     if (category === allCategory) url.searchParams.delete("category");
     else url.searchParams.set("category", category);
 
@@ -424,23 +480,14 @@ export function GalleryBrowser({
     if (next !== current) window.history.pushState({ galleryCategory: category }, "", next);
   };
 
-  const chooseCategory = (category: string) => {
-    setActiveCategory(category);
-    setShareStatus("");
-    updateUrl(category, activeSort);
-  };
-
-  const chooseSort = (sort: string) => {
-    const nextSort = normalizeSort(sort);
-    setActiveSort(nextSort);
-    setShareStatus("");
-    updateUrl(activeCategory, nextSort);
-  };
-
   const showMoreImages = () => {
+    const nextIndex = renderedItems.length;
     setRenderWindow({
       key: renderWindowKey,
       limit: Math.min(effectiveRenderLimit + galleryRenderBatchSize, visibleItems.length),
+    });
+    window.requestAnimationFrame(() => {
+      gridRef.current?.querySelectorAll<HTMLButtonElement>(".gallery-thumb")[nextIndex]?.focus();
     });
   };
 
@@ -524,9 +571,9 @@ export function GalleryBrowser({
 
   return (
     <>
-      <div className="gallery-toolbar" aria-label="Gallery browsing">
+      <div className="gallery-toolbar" role="group" aria-label="Gallery browsing">
         <div className="gallery-controls">
-          <div id="galleryFilters" className="gallery-filters" aria-label="Gallery categories">
+          <div id="galleryFilters" className="gallery-filters" role="group" aria-label="Gallery categories">
             {filterCategories.map((category) => (
               <button
                 className="gallery-filter"
@@ -534,13 +581,25 @@ export function GalleryBrowser({
                 data-category={category.slug}
                 aria-pressed={category.slug === activeCategory}
                 key={category.slug}
-                onClick={() => chooseCategory(category.slug)}
+                onClick={() => chooseFilters(category.slug, activeSort, activeMonth)}
               >
                 {category.label} · {category.count}
                 <span className="sr-only"> {category.count === 1 ? "image" : "images"}</span>
               </button>
             ))}
           </div>
+          <label className="gallery-order" htmlFor="galleryMonth">
+            <span className="gallery-order__label">Month added (SGT)</span>
+            <select
+              id="galleryMonth"
+              className="gallery-order__select"
+              value={activeMonth}
+              onChange={(event) => chooseFilters(activeCategory, activeSort, event.target.value)}
+            >
+              <option value="">All months</option>
+              {months.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
           <label className="gallery-order" htmlFor="gallerySort">
             <span className="gallery-order__label">Gallery order</span>
             <select
@@ -548,7 +607,7 @@ export function GalleryBrowser({
               className="gallery-order__select"
               aria-label="Gallery order"
               value={activeSort}
-              onChange={(event) => chooseSort(event.target.value)}
+              onChange={(event) => chooseFilters(activeCategory, normalizeSort(event.target.value), activeMonth)}
             >
               <option value="random">Random mix</option>
               <option value="newest">Newest first</option>
@@ -557,6 +616,9 @@ export function GalleryBrowser({
           </label>
           <button id="galleryCopyLink" className="gallery-copy-link" type="button" onClick={copyCurrentLink}>
             Copy link
+          </button>
+          <button className="gallery-copy-link" type="button" onClick={() => chooseFilters(allCategory, defaultSort, "")}>
+            Clear filters
           </button>
         </div>
         <p id="galleryShareStatus" className="gallery-share-status muted" role="status" aria-live="polite" aria-atomic="true">
@@ -568,14 +630,16 @@ export function GalleryBrowser({
       </div>
 
       <p id="galleryEmpty" className="gallery-empty" role="status" hidden={visibleItems.length > 0}>
-        No images in this category yet.
+        {activeMonth ? "No images for these filters." : "No images in this category yet."}
       </p>
 
-      <div id="galleryGrid" className="gallery-grid" aria-live="polite" hidden={visibleItems.length === 0}>
+      <div id="galleryGrid" className="gallery-grid" ref={gridRef} hidden={visibleItems.length === 0}>
         {renderedItems.map((item) => (
           <button
             className="gallery-thumb responsive-gallery-frame"
             type="button"
+            aria-haspopup="dialog"
+            data-featured={featuredImage && item.id === featuredImage ? "true" : undefined}
             data-full={item.full}
             data-caption={item.caption}
             data-category={itemCategories(item)[0] || undefined}
@@ -589,7 +653,7 @@ export function GalleryBrowser({
 
       {hasMoreItems ? (
         <div className="gallery-load-more-row">
-          <button id="galleryLoadMore" className="gallery-load-more" type="button" onClick={showMoreImages}>
+          <button id="galleryLoadMore" className="gallery-load-more" type="button" aria-controls="galleryGrid" onClick={showMoreImages}>
             Show more images
           </button>
         </div>

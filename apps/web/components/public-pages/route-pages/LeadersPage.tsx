@@ -55,7 +55,7 @@ export function LeadersPage() {
                 {text(council.description)}
               </p>
             </div>
-            <div id="leadersGrid" className="grid-12 grid-gap u-mt-14" aria-label="Leadership roster">
+            <div id="leadersGrid" className="grid-12 grid-gap u-mt-14" role="group" aria-label="Leadership roster">
               {records(data.leaders).slice(0, 12).map((leader) => (
                 <div className="col-4" key={`${text(leader.role)}-${text(leader.name)}`}>
                   <OverlayCard image={leader.image || "./assets/img/leaders/leader-silhouette.webp"} alt={leader.alt || `${text(leader.role, "Leader")} portrait`} aspectRatio="3 / 4">
@@ -86,7 +86,7 @@ export function LeadersPage() {
               <p className="muted" id="respDesc">
                 {text(responsibilities.description)}
               </p>
-              <div id="respGrid" className="grid-12 grid-gap u-mt-14" aria-label="Leadership responsibilities">
+              <div id="respGrid" className="grid-12 grid-gap u-mt-14" role="group" aria-label="Leadership responsibilities">
                 {records(responsibilities.items).slice(0, 6).map((item) => (
                   <div className="col-4" key={text(item.title, "Responsibility")}>
                     <OverlayCard image={item.image} alt={item.alt || "Responsibilities visual panel"} aspectRatio="16 / 10">

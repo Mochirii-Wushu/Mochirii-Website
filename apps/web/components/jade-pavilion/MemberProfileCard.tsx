@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { EquipmentSlot } from "@/lib/jade-pavilion/types";
 import { profileLink, validDraft, type ProfileView, type ProfileDraft } from "@/lib/jade-pavilion/profile";
 import { catalogueById, jadeCatalogue } from "@/lib/member-perks/jade-catalogue";
@@ -21,6 +21,13 @@ type ProfileOwner = {
   owned?: readonly string[];
   sample?: boolean;
   busy?: boolean;
+};
+
+type ProfileControls = {
+  profile: ProfileView;
+  owner: ProfileOwner;
+  pending: boolean;
+  setPending: (pending: boolean) => void;
 };
 
 const optionalFields = [
@@ -46,15 +53,26 @@ function ProfileDisplay({ profile, heading, sample }: { profile: ProfileView; he
   const links = safeLinks(profile.links);
   const rewards = Object.values(profile.equipped ?? {}).map(id => catalogueById.get(id))
     .filter(item => item !== undefined);
+  const badge = rewards.find(item => item.slot === "badge");
   return (
     <div className="jade-member-display">
       <ProfileSample tone="dark" name={profile.alias} rewards={rewards} heading={heading} />
       <div className="jade-member-info">
         <p className="jade-member-status">
           <span>{sample ? "Sample member" : "Verified guild member"}</span>
-          {profile.rank && <span>{profile.rank}</span>}
+          {profile.rank && <span className="jade-rank">{profile.rank}</span>}
+          {badge && <span className="jade-earned">{badge.name}</span>}
         </p>
         {profile.bio && <p className="jade-member-bio">{profile.bio}</p>}
+        {rewards.length > 0 && <details className="jade-composer">
+          <summary>Equipped artwork ({rewards.length})</summary>
+          <dl className="jade-wardrobe">
+            {rewards.map(item => <div key={item.id}>
+              <dt>{equipmentSlots.find(option => option.slot === item.slot)?.label}</dt>
+              <dd>{item.name}</dd>
+            </div>)}
+          </dl>
+        </details>}
         {profile.gallery && <section>
           <h3>Gallery spotlight</h3>
           <p>{profile.gallery}</p>
@@ -62,7 +80,7 @@ function ProfileDisplay({ profile, heading, sample }: { profile: ProfileView; he
         </section>}
         {!!profile.achievements?.length && <section>
           <h3>Achievements</h3>
-          <ul>{profile.achievements.map(achievement => <li key={achievement}>{achievement}</li>)}</ul>
+          <ul className="jade-achievements">{profile.achievements.map(achievement => <li key={achievement}>{achievement}</li>)}</ul>
         </section>}
         {links.length > 0 && <section>
           <h3>Profile links</h3>
@@ -75,8 +93,8 @@ function ProfileDisplay({ profile, heading, sample }: { profile: ProfileView; he
   );
 }
 
-function EquipmentControls({ profile, owner }: { profile: ProfileView; owner: ProfileOwner }) {
-  const [pending, setPending] = useState(false);
+function EquipmentControls({ profile, owner, pending, setPending }: ProfileControls) {
+  const source = useRef<HTMLSelectElement>(null);
   const [notice, setNotice] = useState("");
   const [choice, setChoice] = useState<{ slot: EquipmentSlot; value: string } | null>(null);
   const slots = [...equipmentSlots, { slot: "sticker-2", label: "Sticker 2" }, { slot: "sticker-3", label: "Sticker 3" }] as const;
@@ -85,13 +103,18 @@ function EquipmentControls({ profile, owner }: { profile: ProfileView; owner: Pr
 
   const preview = choice ? previewEquipment(profile.equipped ?? {}, choice.slot, choice.value) : null;
 
+  function clearPreview() {
+    setChoice(null);
+    requestAnimationFrame(() => source.current?.focus());
+  }
+
   async function change(slot: EquipmentSlot, value: string) {
     if (!owner.equip || pending || owner.busy) return;
     setPending(true);
     setNotice("");
     try {
       await owner.equip(slot, value || null);
-      setChoice(null);
+      clearPreview();
       setNotice(value ? "Reward equipped." : "Reward removed.");
     } catch {
       setNotice("Your equipment could not be changed. Try again.");
@@ -109,9 +132,10 @@ function EquipmentControls({ profile, owner }: { profile: ProfileView; owner: Pr
           const options = choices.filter(item => fitsSlot(slot, item));
           if (!options.length) return null;
           return <label key={slot}>{label}
-            <select disabled={pending || owner.busy} value={choice?.slot === slot ? choice.value : profile.equipped?.[slot] ?? ""}
+            <select disabled={pending || owner.busy} value={preview ? preview[slot] ?? "" : profile.equipped?.[slot] ?? ""}
               onChange={event => {
                 const value = event.target.value;
+                source.current = event.currentTarget;
                 setNotice("");
                 setChoice(value === (profile.equipped?.[slot] ?? "") ? null : { slot, value });
               }}>
@@ -128,7 +152,7 @@ function EquipmentControls({ profile, owner }: { profile: ProfileView; owner: Pr
           <button type="button" disabled={pending || owner.busy} onClick={() => void change(choice.slot, choice.value)}>
             {choice.value ? "Equip " + catalogueById.get(choice.value)?.name : "Confirm removal"}
           </button>
-          <button className="jade-secondary" type="button" disabled={pending} onClick={() => setChoice(null)}>Cancel</button>
+          <button className="jade-secondary" type="button" disabled={pending} onClick={clearPreview}>Cancel</button>
         </div>
       </>}
       <p role="status">{notice}</p>
@@ -136,14 +160,19 @@ function EquipmentControls({ profile, owner }: { profile: ProfileView; owner: Pr
   );
 }
 
-function ProfileEditor({ profile, owner, onClose }: { profile: ProfileView; owner: ProfileOwner; onClose: () => void }) {
+function ProfileEditor({ profile, owner, pending, setPending, onClose }: ProfileControls & { onClose: () => void }) {
   const [alias, setAlias] = useState(profile.alias);
   const [bio, setBio] = useState(profile.bio ?? "");
   const [fields, setFields] = useState<readonly string[]>(owner.fields);
   const [sharing, setSharing] = useState(owner.sharing);
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [discard, setDiscard] = useState(false);
+  const firstField = useRef<HTMLInputElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (discard) keep.current?.focus();
+    else firstField.current?.focus();
+  }, [discard]);
   const id = useId();
   const available = {
     bio: Boolean(bio.trim()),
@@ -163,9 +192,16 @@ function ProfileEditor({ profile, owner, onClose }: { profile: ProfileView; owne
     achievements: selected.includes("achievements") ? profile.achievements : undefined,
   };
 
+  function cancel() {
+    if (pending || owner.busy) return;
+    if (alias === profile.alias && bio === (profile.bio ?? "") && sharing === owner.sharing &&
+      JSON.stringify(fields) === JSON.stringify(owner.fields)) onClose();
+    else setDiscard(!discard);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || owner.busy) return;
+    if (pending || owner.busy || discard) return;
     if (!validDraft(draft)) {
       setError("Use 2 to 40 characters for your alias. Keep your bio to 1,000 characters without links or contact details.");
       return;
@@ -185,21 +221,32 @@ function ProfileEditor({ profile, owner, onClose }: { profile: ProfileView; owne
   }
 
   return (
-    <form className="jade-member-form" onSubmit={submit}>
+    <form className="jade-member-form" onSubmit={submit} onKeyDown={event => {
+      if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+        event.preventDefault();
+        cancel();
+      }
+    }}>
       <h3>Edit profile</h3>
       <label>Display alias
-        <input type="text" autoComplete="off" required minLength={2} maxLength={40} value={alias}
+        <input ref={firstField} type="text" autoComplete="off" required minLength={2} maxLength={40}
+          aria-describedby={id + "-help"} value={alias}
           onChange={event => setAlias(event.target.value)} disabled={pending || owner.busy} />
       </label>
       <label>Bio
         <textarea rows={4} maxLength={1000} value={bio} disabled={pending || owner.busy}
+          aria-describedby={id + "-help " + id + "-length"}
           onChange={event => setBio(event.target.value)} />
       </label>
-      <p>Use a guild alias. Leave personal contact details and account identifiers out of your bio.</p>
+      <p id={id + "-length"}>{bio.length} / 1,000</p>
+      <p id={id + "-help"}>Use a guild alias. Leave personal contact details and account identifiers out of your bio.</p>
       <fieldset disabled={pending || owner.busy}>
         <legend>Sharing</legend>
         <label className="jade-check">
-          <input type="checkbox" checked={sharing} onChange={event => setSharing(event.target.checked)}
+          <input type="checkbox" checked={sharing} onChange={event => {
+            setSharing(event.target.checked);
+            if (!event.target.checked) setFields([]);
+          }}
             aria-describedby={id} />
           {owner.sample ? "Show a shared preview in this browser" : "Share with verified guild members"}
         </label>
@@ -221,16 +268,12 @@ function ProfileEditor({ profile, owner, onClose }: { profile: ProfileView; owne
         heading={sharing ? "Shared preview" : "Private preview"} />
       {error && <p role="alert">{error}</p>}
       <div className="jade-actions">
-        <button type="submit" disabled={pending || owner.busy}>{sharing ? "Save and share" : "Save privately"}</button>
-        <button type="button" className="jade-secondary" disabled={pending || owner.busy} onClick={() => {
-          if (alias === profile.alias && bio === (profile.bio ?? "") && sharing === owner.sharing &&
-            JSON.stringify(fields) === JSON.stringify(owner.fields)) onClose();
-          else setDiscard(true);
-        }}>Cancel</button>
+        <button type="submit" disabled={pending || owner.busy || discard}>{sharing ? "Save and share" : "Save privately"}</button>
+        <button type="button" className="jade-secondary" disabled={pending || owner.busy || discard} onClick={cancel}>Cancel</button>
         {discard && <div role="group" aria-label="Unsaved profile">
           <p>Discard your unsaved changes?</p>
-          <button type="button" onClick={() => setDiscard(false)}>Keep editing</button>
-          <button type="button" onClick={onClose}>Discard changes</button>
+          <button type="button" disabled={pending || owner.busy} ref={keep} onClick={() => setDiscard(false)}>Keep editing</button>
+          <button type="button" disabled={pending || owner.busy} onClick={onClose}>Discard changes</button>
         </div>}
       </div>
     </form>
@@ -242,6 +285,7 @@ export function MemberProfileCard({ profile, owner, sample }: { profile: Profile
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
   const edit = useRef<HTMLButtonElement>(null);
+  const editorId = useId();
   const [motion, setMotion] = useState(false);
   const linkId = owner?.link?.split("#").pop();
   const href = linkId && profileLink.test(linkId) ? "/account/profile#" + linkId : undefined;
@@ -279,7 +323,12 @@ export function MemberProfileCard({ profile, owner, sample }: { profile: Profile
         <p>{owner.sharing ? owner.sample ? "Shared preview available in this browser." : "Shared with verified guild members who have your link." : "Private · Only you can see this profile."}</p>
         <div className="jade-actions">
           <button type="button" ref={edit} disabled={pending || owner.busy} aria-expanded={editing}
-            onClick={() => { setNotice(""); setEditing(true); }}>Edit profile</button>
+            aria-controls={editing ? editorId : undefined}
+            onClick={() => {
+              setNotice("");
+              if (editing) document.getElementById(editorId)?.querySelector("input")?.focus();
+              else setEditing(true);
+            }}>Edit profile</button>
           {owner.sharing && <button type="button" className="jade-secondary" disabled={pending || owner.busy}
             onClick={() => void withdraw()}>Stop sharing</button>}
           {owner.sharing && href && <Link className="jade-link" href={href} prefetch={false}>
@@ -297,8 +346,11 @@ export function MemberProfileCard({ profile, owner, sample }: { profile: Profile
           <Link href="/account/collection" className="jade-link" prefetch={false}>Manage your collection</Link>
         </div>
         <p role="status">{notice}</p>
-        {editing && <ProfileEditor profile={profile} owner={owner} onClose={closeEditor} />}
-        {owner.equip && !!owner.owned?.length && <EquipmentControls profile={profile} owner={owner} />}
+        {editing && <div id={editorId}>
+          <ProfileEditor profile={profile} owner={owner} pending={pending} setPending={setPending} onClose={closeEditor} />
+        </div>}
+        {owner.equip && !!owner.owned?.length && <EquipmentControls profile={profile} owner={owner}
+          pending={pending} setPending={setPending} />}
       </>}
     </section>
   );

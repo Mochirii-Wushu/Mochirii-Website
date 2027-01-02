@@ -7,6 +7,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteFooter } from "@/components/SiteFooter";
 import { HomeDocumentBoundary } from "@/components/HomeDocumentBoundary";
+import { GuildTrail } from "@/components/discovery/GuildTrail";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useHeaderAuthState } from "@/components/site-header/use-header-auth-state";
 
@@ -45,6 +46,7 @@ function OrdinarySiteShell({ children, reviewCakes, year }: ShellProps) {
           fetchPriority="low"
         />
       </div>
+      <GuildTrail key={pathname} pathname={pathname} />
       {children}
       <SiteFooter authState={auth.authState} launchSpinnerViewer={auth.launchSpinnerViewer} reviewCakes={reviewCakes} year={year} />
       {process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW !== "1" && pathname && pathname !== "/shop" && (

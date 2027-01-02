@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { JadeAccount, JadePavilionResult } from "@/lib/jade-pavilion/types";
 import type { CatalogueIndex } from "@/lib/member-perks/catalogue-index";
 import { cataloguePageSize } from "@/lib/member-perks/catalogue-page";
@@ -51,7 +51,21 @@ export function Price({ amount, mark }: { amount: number; mark: CatalogueIndex["
   return <span className="jade-price"><Artwork art={mark} decorative sizes="1.25rem" />{amount === 0 ? "Free" : cakeCount(amount)}</span>;
 }
 
+export function RewardMeta({ reward, account, id }: { reward: Offer; account: JadeAccount | null; id?: string }) {
+  const parts = "members" in reward ? reward.members : null;
+  const owned = account && parts?.filter(item => account.owned.includes(item.id)).length;
+  const label = "slot" in reward ? equipmentSlots.find(item => item.slot === reward.slot)?.label
+    : owned ? `${owned}/${reward.members.length} owned` : reward.members.length + " pieces";
+  return (
+    <div className="jade-offer-meta" id={id}>
+      <span>{label}</span>
+      <span className="jade-rarity" data-tier={reward.rarity}>{reward.rarity}</span>
+    </div>
+  );
+}
+
 export function OfferCard({ reward, account, index }: { reward: Offer; account: JadeAccount | null; index: CatalogueIndex }) {
+  const id = useId();
   const bundle = "members" in reward;
   const state = rewardState(account, reward);
   const cost = rewardCost(reward, account);
@@ -59,7 +73,6 @@ export function OfferCard({ reward, account, index }: { reward: Offer; account: 
   const item = bundle ? index.rewards.find(piece => piece.id === reward.members[0].id)! : reward;
   const font = bundle ? reward.members.find(piece => piece.slot === "font") : undefined;
   const ink = bundle ? reward.members.find(piece => piece.slot === "color") : undefined;
-  const label = bundle ? reward.members.length + " pieces" : equipmentSlots.find(({ slot }) => slot === item.slot)?.label;
   return (
     <li className="jade-surface jade-reward" data-slot={item.slot}>
       <div className="jade-thumbnail">
@@ -70,15 +83,12 @@ export function OfferCard({ reward, account, index }: { reward: Offer; account: 
         </span>}
       </div>
       <div className="jade-offer-info">
-        <div className="jade-offer-meta">
-          <span>{label}</span>
-          <span className="jade-rarity" data-tier={reward.rarity}>{reward.rarity}</span>
-        </div>
-        <h3><Link href={artworkUrl(reward)} prefetch={false}>{reward.name}</Link></h3>
-        <div className="jade-offer-cost">
+        <RewardMeta reward={reward} account={account} id={id} />
+        <h3><Link href={artworkUrl(reward)} prefetch={false} aria-describedby={id + " " + id + "-cost"}>{reward.name}</Link></h3>
+        <div className="jade-offer-cost" id={id + "-cost"}>
           {!state && <Price amount={cost} mark={index.mark} />}
           {state && <span className="jade-owned">{state}</span>}
-          {shortfall > 0 && !state && <span>Need {shortfall} more</span>}
+          {shortfall > 0 && !state && <span className="jade-locked">Locked · Need {shortfall} more</span>}
           {bundle && !state && cost !== reward.cost && <span>For remaining pieces</span>}
         </div>
       </div>
@@ -107,7 +117,10 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
   const offers: Offer[] = !collection && category === "bundle" ? index.bundles : index.rewards;
   const visible = offers.filter(rewardFilter(filters, account, collection));
   if (sort === "name") visible.sort((a, b) => a.name.localeCompare(b.name, "en"));
-  if (sort === "price") visible.sort((a, b) => rewardCost(a, account) - rewardCost(b, account));
+  if (sort === "price" || sort === "highest") {
+    const order = sort === "price" ? 1 : -1;
+    visible.sort((a, b) => order * (rewardCost(a, account) - rewardCost(b, account)));
+  }
   if (sort === "rarity") visible.sort((a, b) => tiers.indexOf(b.rarity) - tiers.indexOf(a.rarity));
 
   function update(changes: Partial<typeof filters>) {
@@ -120,7 +133,12 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
   const [expanded, setExpanded] = useState(false);
   const selected = [series, rarity, ownership, price].filter(value => value !== "all").length;
   const controls = (
-    <div id="reward-filters">
+    <div id="reward-filters" onKeyDown={event => {
+      if (expanded && event.key === "Escape" && !event.defaultPrevented && !(event.target instanceof HTMLInputElement)) {
+        setExpanded(false);
+        disclosure.current?.focus();
+      }
+    }}>
       <div className="jade-fields jade-catalogue-filters">
         <label>{collection ? "Search collection" : "Search rewards"}
           <input type="search" autoComplete="off" maxLength={80} value={query} onChange={(event) => update({ query: event.target.value })} />
@@ -137,6 +155,7 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
             <option value="featured">{collection ? "Catalogue" : "Featured"}</option>
             <option value="name">Name A–Z</option>
             {!collection && <option value="price">Lowest cost</option>}
+            {!collection && <option value="highest">Highest cost</option>}
             <option value="rarity">Highest rarity</option>
           </select>
         </label>
@@ -144,12 +163,7 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
           onClick={() => setExpanded(!expanded)}>Filters{selected > 0 && " (" + selected + ")"}</button>
         <button type="button" className="jade-secondary" onClick={() => update(initialFilters)}>Clear filters</button>
       </div>
-      <div id="jade-facets" hidden={!expanded} onKeyDown={event => {
-        if (event.key === "Escape" && !event.defaultPrevented) {
-          setExpanded(false);
-          disclosure.current?.focus();
-        }
-      }}>
+      <div id="jade-facets" hidden={!expanded}>
         <div className="jade-fields jade-catalogue-filters">
           <label>Collection theme
             <select value={series} onChange={(event) => update({ series: event.target.value })}>
@@ -168,8 +182,10 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
               <option value="all">{collection ? "All owned" : "All rewards"}</option>
               {!collection && <option value="owned">Owned</option>}
               <option value="equipped">Equipped</option>
+              {collection && <option value="unequipped">Unequipped</option>}
               {!collection && <option value="unowned">Unowned</option>}
               {!collection && <option value="available">Within balance</option>}
+              {!collection && <option value="locked">Locked</option>}
             </select>
           </label>}
           {!collection && <label>Price
@@ -193,12 +209,29 @@ export function useRewardFilters(account: JadeAccount | null, initial: Catalogue
       </div>
     </div>
   );
-  return { index, complete, expand, loading, visible, controls, limit, setLimit, filters };
+  const total = complete ? visible.length : index.total;
+  const list = useRef<HTMLUListElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  // On keyboard activation, continue at the first new item after a lazy load.
+  useEffect(() => {
+    if (loading === "idle" && limit > cataloguePageSize && document.activeElement === more.current) {
+      list.current?.children[limit - cataloguePageSize]?.querySelector("a")?.focus();
+    }
+  }, [limit, loading]);
+  const showMore = total > cataloguePageSize && (
+    <button type="button" className="jade-secondary jade-show-more" ref={more}
+      aria-disabled={limit >= total || loading !== "idle"}
+      onClick={() => {
+        if (limit >= total || loading !== "idle") return;
+        expand();
+        setLimit(current => current + cataloguePageSize);
+      }}>{limit >= total ? "All rewards shown" : "Show more rewards"}</button>
+  );
+  return { index, expand, loading, visible: visible.slice(0, limit), controls, total, filters, list, showMore };
 }
 
 export function Catalogue({ account, initial }: { account: JadeAccount | null; initial: CatalogueIndex }) {
-  const { index, complete, expand, loading, visible, controls, limit, setLimit, filters } = useRewardFilters(account, initial);
-  const total = complete ? visible.length : index.total;
+  const { index, expand, loading, visible, controls, total, filters, list, showMore } = useRewardFilters(account, initial);
   const [compact, setCompact] = useState(false);
   return (
     <section aria-labelledby="jade-filters">
@@ -215,18 +248,13 @@ export function Catalogue({ account, initial }: { account: JadeAccount | null; i
         prefetch={false} href={"/perks/rewards/" + filters.series}>Try the complete set</Link>}
       <p role="status">{loading === "pending" ? "Loading rewards…" : loading === "failed"
         ? "We couldn’t load all rewards." : total
-        ? `Showing ${Math.min(limit, visible.length)} of ${total} ${filters.category === "bundle" ? "bundle" : "reward"}${total === 1 ? "" : "s"}`
+        ? `Showing ${visible.length} of ${total} ${filters.category === "bundle" ? "bundle" : "reward"}${total === 1 ? "" : "s"}`
         : "No rewards match. Try a different name or clear the filters."}</p>
       {loading === "failed" && <button className="jade-secondary" type="button" onClick={expand}>Try again</button>}
-      {visible.length > 0 && <ul className={compact ? "jade-grid jade-list" : "jade-grid"}>
-        {visible.slice(0, limit).map((reward) => <OfferCard key={reward.id} reward={reward} account={account} index={index} />)}
+      {visible.length > 0 && <ul ref={list} className={compact ? "jade-grid jade-list" : "jade-grid"}>
+        {visible.map((reward) => <OfferCard key={reward.id} reward={reward} account={account} index={index} />)}
       </ul>}
-      {total > cataloguePageSize && <button type="button" className="jade-secondary jade-show-more"
-        aria-disabled={limit >= total}
-        onClick={() => {
-          expand();
-          if (limit < total && loading !== "pending") setLimit((current) => current + cataloguePageSize);
-        }}>{limit >= total ? "All rewards shown" : "Show more rewards"}</button>}
+      {showMore}
     </section>
   );
 }

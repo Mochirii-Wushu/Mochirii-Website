@@ -160,6 +160,13 @@ export function fitsSlot(slot: string, offer: ReviewOffer) {
   return offer.slot === slot || (offer.slot === "sticker" && offer.id !== "lotus-hello" && (slot === "sticker-2" || slot === "sticker-3"));
 }
 
+// A sticker already in slot 2 or 3 must be removed there, even if slot 1 is empty.
+export function rewardSlot(equipped: JadeAccount["equipped"], reward: ReviewOffer): EquipmentSlot {
+  if (reward.slot !== "sticker" || reward.id === "lotus-hello") return reward.slot;
+  return stickerSlots.find(slot => equipped[slot] === reward.id)
+    ?? stickerSlots.find(slot => !equipped[slot]) ?? "sticker";
+}
+
 // A preview never writes equipment or changes sharing. Mirror the three-slot
 // rule here so a preview also shows which stickers would be displaced.
 export function previewEquipment(current: JadeAccount["equipped"], slot: EquipmentSlot, id: string) {

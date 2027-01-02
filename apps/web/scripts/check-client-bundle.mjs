@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { assertHostPolicy } from "../lib/member-perks/host-policy.mjs";
 import { readClientReferences as parseManifest } from "./client-reference-manifest.mjs";
 import path from "node:path";
 import { brotliCompressSync, constants as zlibConstants } from "node:zlib";
@@ -11,6 +12,7 @@ const homeIncrementalLimit = 5 * 1024;
 const publicRouteLimit = 225 * 1024;
 const forbiddenRuntimeMarkers = ["GoTrueClient", "PostgrestError", "RealtimeClient"];
 const forbiddenSecretMarkers = ["MOCHIRII_FORUMS_DISCOURSE_CONNECT_SECRET"];
+const protectedReview = assertHostPolicy(process.env) === "review";
 const galleryMarker = "Approved gallery feed could not be loaded.";
 const publicRoutes = [
   "/",
@@ -157,6 +159,11 @@ function chunksContaining(marker) {
   const encoded = Buffer.from(marker);
   return staticChunks.filter((chunk) => chunk.buffer.includes(encoded)).map((chunk) => chunk.file);
 }
+// In the approved review build Next eliminates the live feed at compile time.
+// Reject both its request path and fallback, even in an otherwise lazy chunk.
+if (protectedReview && [galleryMarker, "list-approved-gallery-submissions"].some(marker => chunksContaining(marker).length)) {
+  failures.push("Protected review contains live Gallery feed code");
+}
 for (const marker of forbiddenSecretMarkers) {
   const offenders = chunksContaining(marker);
   if (offenders.length) failures.push(`client chunks contain server-only marker ${marker}: ${offenders.join(", ")}`);
@@ -201,7 +208,7 @@ for (const route of publicRoutes) {
 
     const galleryOffenders = bundle.chunks.filter((chunk) => chunk.buffer.includes(Buffer.from(galleryMarker))).map((chunk) => chunk.file);
     const galleryClientModules = bundle.clientModules.filter((modulePath) => /[\\/]components[\\/]public-pages[\\/]GalleryBrowser\.tsx/.test(modulePath));
-    if (route === "/gallery" && galleryOffenders.length === 0) failures.push("Gallery entry is missing its approved-feed marker");
+    if (route === "/gallery" && !protectedReview && galleryOffenders.length === 0) failures.push("Gallery entry is missing its approved-feed marker");
     if (route === "/gallery" && galleryClientModules.length === 0) failures.push("Gallery entry is missing its GalleryBrowser client module");
     if (route !== "/gallery" && galleryOffenders.length) {
       failures.push(`${route} entry contains Gallery-only code: ${galleryOffenders.join(", ")}`);

@@ -1,21 +1,9 @@
 import Image from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { scriptFallback } from "@/review-assets/language/fallback";
-import type { EquipmentSlot } from "@/lib/jade-pavilion/types";
 import type { JadeArt, CatalogueItem } from "@/lib/member-perks/jade-catalogue";
 
-export const equipmentSlots = [
-  { slot: "sticker", label: "Sticker", category: "Stickers" },
-  { slot: "badge", label: "Badge", category: "Badges" },
-  { slot: "frame", label: "Avatar frame", category: "Avatar frames" },
-  { slot: "banner", label: "Profile banner", category: "Profile banners" },
-  { slot: "nameplate", label: "Nameplate", category: "Nameplates" },
-  { slot: "row", label: "Profile row", category: "Profile rows" },
-  { slot: "plate", label: "Name background", category: "Name backgrounds" },
-  { slot: "color", label: "Name colour", category: "Name colours" },
-  { slot: "font", label: "Name font", category: "Name fonts" },
-  { slot: "effect", label: "Name effect", category: "Name effects" },
-] as const satisfies readonly { slot: EquipmentSlot; label: string; category: string }[];
+export { equipmentSlots } from "@/lib/member-perks/equipment-slots";
 
 export function Artwork({ art, decorative = false, width = 96, sizes, cover = false }: {
   art: JadeArt; decorative?: boolean; width?: number; sizes?: string; cover?: boolean;

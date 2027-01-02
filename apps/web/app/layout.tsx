@@ -15,6 +15,7 @@ import {
 import "./styles/font-fallbacks.css";
 import "./styles/tokens-base.css";
 import "./styles/shared-ui.css";
+import "./styles/discovery.css";
 import "./styles/shell-header-nav.css";
 import "./styles/shell-mobile-menu.css";
 import "./styles/shell-footer.css";

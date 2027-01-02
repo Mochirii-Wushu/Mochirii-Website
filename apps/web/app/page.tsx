@@ -19,6 +19,7 @@ import { HomeNextEvent } from "@/components/public-pages/HomeNextEvent";
 import { SpotlightWinnerTitle } from "@/components/public-pages/SpotlightWinnerTitle";
 import { spotlightWinnerName } from "@/components/public-pages/spotlight-content";
 import { StaticImage } from "@/components/public-pages/common";
+import notices from "@/public/data/announcements.json";
 import { formatPublicDate } from "@/lib/public-date";
 import { publicGuildSchedule } from "@/lib/events/public-schedule";
 import { DISCORD_INVITE_URL, SITE_ORIGIN, SOCIAL_HOST } from "@/lib/public-urls";
@@ -339,7 +340,7 @@ function SealVerse({ lines }: { lines: string[] }) {
 
 function BulletinList({ items }: { items: Bulletin[] }) {
   return (
-    <div id="bulletinList" className="home-bulletins" aria-label="More bulletins">
+    <div id="bulletinList" className="home-bulletins" role="group" aria-label="More bulletins">
       {items.slice(0, 5).map((item) => {
         const date = item.date;
         const presentation = bulletinPresentation(item, date);
@@ -378,7 +379,7 @@ function BulletinList({ items }: { items: Bulletin[] }) {
 
 function DoorGrid({ tiles }: { tiles: DoorTile[] }) {
   return (
-    <div id="doorsGrid" className="home-doors" aria-label="Guild guide links">
+    <div id="doorsGrid" className="home-doors" role="group" aria-label="Guild guide links">
       {tiles.slice(0, 4).map((tile) => (
         <a
           className="home-door"
@@ -482,13 +483,13 @@ export default async function Home() {
                 <Descriptor lines={heroDescriptor} />
               </div>
 
-              <div className="badge-row" id="heroBadges" aria-label="Guild badges">
+              <div className="badge-row" id="heroBadges" role="group" aria-label="Guild badges">
                 {heroBadges.slice(0, 8).map((badge) => (
                   <span key={badge}>{badge}</span>
                 ))}
               </div>
 
-              <div className="hero-cta-row" aria-label="Primary actions">
+              <div className="hero-cta-row" role="group" aria-label="Primary actions">
                 {recruitment.paused ? (
                   <Link className="hero-cta hero-cta--primary" href="/recruitment" prefetch={false}>
                     View Recruitment Status
@@ -532,8 +533,20 @@ export default async function Home() {
       <main className="page-main" id="main">
         <div className="container">
           <OptionalTwitchLive />
+          {notices.items.length > 0 && (
+            <section className="news-strip" id="whats-new" aria-labelledby="whats-new-heading">
+              <h2 id="whats-new-heading">What&apos;s New</h2>
+              {[...notices.items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((item) => (
+                <a key={item.id} href={"/announcements#notice-" + item.id}>
+                  <time dateTime={item.date}>{formatPublicDate(new Date(item.date))}</time>
+                  {item.title}
+                </a>
+              ))}
+            </section>
+          )}
           <section
             className="glass-card glass-card--primary glass-pad"
+            id="bulletin"
             aria-label="Guild bulletin"
           >
             <h2 className="section-title">Guild Bulletin</h2>
@@ -628,6 +641,7 @@ export default async function Home() {
 
           <section
             className="glass-card glass-card--primary glass-pad u-mt-24"
+            id="home-gallery"
             aria-label="Guild gallery"
           >
             <h2 className="section-title">Guild Gallery</h2>

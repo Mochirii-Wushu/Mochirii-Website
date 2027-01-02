@@ -14,13 +14,13 @@
       "title": "Guild Album - Evening Drift",
       "subtitle": "Album",
       "type": "album",
-      "tags": ["Ambient", "Evening", "Calm"],
+      "tags": ["Ambient", "Evening"],
       "embed": "https://open.spotify.com/embed/album/70G9dgVWkyBweJ3kJYJm0Y?utm_source=generator",
       "height": 352,
       "description": "An album set for winding down & guild hours."
     },
     {
-      "title": "Guild Album - Quiet Current",
+      "title": "Guild Album - Current",
       "subtitle": "Album",
       "type": "album",
       "tags": ["Ambient", "Night", "Flow"],
@@ -38,16 +38,16 @@
       "description": "An artist profile for wandering through ambient sounds."
     },
     {
-      "title": "Guild Artist - Quiet Explorations",
+      "title": "Guild Artist - Explorations",
       "subtitle": "Artist",
       "type": "artist",
       "tags": ["Ambient", "Artist", "Minimal"],
       "embed": "https://open.spotify.com/embed/artist/3Qixo9YdP8BDSOID2uHeyl?utm_source=generator",
       "height": 352,
-      "description": "An artist catalog for slow listening & calm sessions."
+      "description": "An artist catalog for slow listening sessions."
     },
     {
-      "title": "Guild Artist - Soft Horizons",
+      "title": "Guild Artist - Horizons",
       "subtitle": "Artist",
       "type": "artist",
       "tags": ["Ambient", "Artist", "Drift"],
@@ -62,7 +62,7 @@
       "tags": ["Ambient", "Artist", "Stillness"],
       "embed": "https://open.spotify.com/embed/artist/4XBG26mgvzGqT09eopG4d9?utm_source=generator",
       "height": 352,
-      "description": "Sparse, slow pieces for quiet focus & mental rest."
+      "description": "Sparse, slow pieces for focus & mental rest."
     },
     {
       "title": "Guild Track - Night Walk",

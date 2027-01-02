@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Artwork, equipmentSlots, NameSample } from "./RewardArtwork";
 import type { EquipmentSlot, JadeAccount } from "@/lib/jade-pavilion/types";
 import { catalogueById, jadeCatalogue, type CatalogueItem } from "@/lib/member-perks/jade-catalogue";
-import { collectionSets, fitsSlot, previewEquipment, stickerSlots } from "@/lib/member-perks/jade-expansion";
+import { collectionSets, fitsSlot, previewEquipment, rewardSlot, stickerSlots } from "@/lib/member-perks/jade-expansion";
 
 type JadeCatalogueItem = CatalogueItem;
 type Equipment = JadeAccount["equipped"];
@@ -120,7 +120,7 @@ export function ProfileTryOn({ account, featured, set }: {
       aria-labelledby="jade-try-title"
     >
       <h2 id="jade-try-title">Profile try-on</h2>
-      {featured && <button type="button" className="jade-secondary" onClick={() => selectReward(featured.slot, applied ? "" : featured.id)}>
+      {featured && <button type="button" className="jade-secondary" onClick={() => selectReward(rewardSlot(equipment, featured), applied ? "" : featured.id)}>
         {applied ? "Remove artwork" : "Apply artwork"}
       </button>}
       <details className="jade-composer" open={!featured && !set}>
@@ -128,7 +128,7 @@ export function ProfileTryOn({ account, featured, set }: {
         <p role="status">{filtering && (options.length ? `${options.length} matching rewards. ` : "No rewards match. Clear the filters to see all rewards. ")}{selectedItems.filter((item) => item.slot === "sticker").reduce((n, item) => n + item.art.length, 0)}/3 stickers. Lotus Hello uses all three spaces.</p>
         <div className="jade-fields jade-composer-fields">
           <label>Try a display name
-            <input type="text" dir="auto" value={sampleName} maxLength={36} placeholder={name}
+            <input type="text" dir="auto" value={sampleName} maxLength={40} placeholder={name}
               autoComplete="off" onChange={(event) => setSampleName(event.target.value)} />
           </label>
           <label>Search try-on items

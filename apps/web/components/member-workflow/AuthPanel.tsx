@@ -127,9 +127,9 @@ export function AuthPanel() {
         </p>
       </div>
 
-      <div className="auth-actions" aria-label="Authentication actions">
+      <div className="auth-actions" role="group" aria-label="Authentication actions">
         {!signedIn ? (
-          <div className="provider-grid" role="list" aria-label="Available sign-in providers">
+          <div className="provider-grid" role="group" aria-label="Available sign-in providers">
             {oauthProviders.map((provider) => (
               <button
                 className={`provider-button${provider.id === "discord" ? " provider-button--primary" : ""}`}

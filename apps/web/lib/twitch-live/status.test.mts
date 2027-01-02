@@ -132,7 +132,7 @@ test("only the approved canonical channel and exact approved current parent can 
   assert.equal(player.origin, "https://player.twitch.tv");
   assert.equal(player.pathname, "/");
   assert.deepEqual([...player.searchParams], [
-    ["channel", "mochiriiguild"], ["parent", "mochirii.com"], ["autoplay", "true"], ["muted", "true"],
+    ["channel", "mochiriiguild"], ["parent", "mochirii.com"], ["autoplay", "false"], ["muted", "true"],
   ]);
   assert.ok(twitchPlayerUrl(CHANNEL, ["approved-preview.vercel.app"], "approved-preview.vercel.app"));
   assert.equal(twitchPlayerUrl(CHANNEL, ["mochirii.com"], "unapproved-preview.vercel.app"), null);

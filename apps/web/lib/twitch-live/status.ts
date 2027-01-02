@@ -95,7 +95,7 @@ export function twitchPlayerUrl(
   const url = new URL("https://player.twitch.tv/");
   url.searchParams.set("channel", "mochiriiguild");
   url.searchParams.set("parent", currentHostname);
-  url.searchParams.set("autoplay", "true");
+  url.searchParams.set("autoplay", "false");
   url.searchParams.set("muted", "true");
   return url.toString();
 }

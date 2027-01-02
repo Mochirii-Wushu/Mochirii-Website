@@ -27,6 +27,13 @@ export function TomePage() {
       />
       <main className="page-main" id="main">
         <div className="container">
+          <nav aria-label="Tome contents" className="guide-contents">
+            <a href="#introTitle">{tomeData.intro.title}</a>
+            <a href="#tenetsTitle">{tomeData.tenets.title}</a>
+            <a href="#rhythmTitle">{tomeData.rhythm.title}</a>
+            <a href="#etiquetteTitle">{tomeData.etiquette.title}</a>
+            <a href="#recTitle">{tomeData.recognition.title}</a>
+          </nav>
           <section>
             <div className="grid-12 grid-gap">
               <aside className="col-4">

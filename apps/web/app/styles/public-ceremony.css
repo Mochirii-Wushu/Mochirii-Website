@@ -16,6 +16,9 @@ body[data-page="leaders"]{
 }
 
 body[data-page="tome"]{
+  --ceremony-panel:rgba(36,25,21,.82);
+  --ceremony-muted:var(--guild-copy);
+  --ceremony-ink:var(--guild-paper);
   --ceremony-rim-a:rgba(48,178,143,.58);
   --ceremony-rim-b:rgba(218,181,94,.54);
   --ceremony-glow:rgba(48,178,143,.14);

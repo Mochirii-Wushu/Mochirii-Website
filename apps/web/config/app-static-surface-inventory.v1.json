@@ -14,7 +14,7 @@
     "indexedMetadataRoutes": 17,
     "nonindexedMetadataRoutes": 12,
     "publicFiles": 250,
-    "publicBytes": 50246626,
+    "publicBytes": 50246513,
     "sourceFiles": 44
   },
   "sourceCatalog": [
@@ -75,8 +75,8 @@
     },
     {
       "path": "apps/web/app/layout.tsx",
-      "bytes": 2674,
-      "sha256": "C67E019FDC47147A4860ED3AF8CBE26ABF025BCEF12A4AE1439D7A7943FFCA6C"
+      "bytes": 2707,
+      "sha256": "E0F0074619206BD8EC482B5421CE0BEEB83B844D816973C1A9539195C6C1C3D8"
     },
     {
       "path": "apps/web/app/leader-dashboard/page.tsx",
@@ -105,8 +105,8 @@
     },
     {
       "path": "apps/web/app/page.tsx",
-      "bytes": 23232,
-      "sha256": "FCA4A5CADB407881007B77DB8CA835918570810C4B3206F4BDE1ED4F5E038CAC"
+      "bytes": 23976,
+      "sha256": "867CE7C4597B097FF24A4A8270CFE74BA172A50F274D0D86D2CAAD001FD82F30"
     },
     {
       "path": "apps/web/app/privacy/page.tsx",
@@ -185,8 +185,8 @@
     },
     {
       "path": "apps/web/components/public-pages/metadata.ts",
-      "bytes": 5383,
-      "sha256": "C23A9E63A88372EAD86CF4CD9B3BE66E1F6BFC7C27381FC1310A40B562BF1FAB"
+      "bytes": 5340,
+      "sha256": "D0E32CA05DC738A70B99B50DB25E56CA36AE6F4ED2B1811663BD717F3A9FEC35"
     },
     {
       "path": "apps/web/config/app-route-evidence.v1.json",
@@ -211,7 +211,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 12999,
-      "sha256": "6AA610AF871524CDFED8B0459A1FF5035DAE8058575FFE9D73F4E8241F0FA3EC"
+      "sha256": "F2B3A7A7476B9D8DF0BB8C862B9C4F75E7B6EBFF8304C7E8AC2F503B2CBA5105"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -236,7 +236,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133282,
-      "sha256": "3A7F4AFBBAFD69C4AC41E87B5C8EB30701D65329806E0800C73C83A51F82064D"
+      "sha256": "EB153F1918312E5D59A7221C4952503B160735DAF6F03A3302FFC2284C8E5CA9"
     }
   ],
   "metadataRoutes": [
@@ -2494,16 +2494,16 @@
     {
       "url": "/data/events.json",
       "source": "apps/web/public/data/events.json",
-      "bytes": 2465,
-      "sha256": "FF5AB23EB6857634184B4D043DFE3085A120499488BBD796566890FB2417193C",
+      "bytes": 2429,
+      "sha256": "52206D114B496E1E95A4052B786839F0849F4C3AAD28BD6C243BFB9A9E595381",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/gallery.json",
       "source": "apps/web/public/data/gallery.json",
-      "bytes": 40121,
-      "sha256": "47E5948F9A84C030CA8658FB4A057F650792D8CAB1DD76C914DBE37F0BC8E650",
+      "bytes": 40104,
+      "sha256": "4A618244954AD98F72DAA88254DD125D2A64E69561073A2A360482D429370EDE",
       "category": "public_data",
       "format": "json"
     },
@@ -2526,8 +2526,8 @@
     {
       "url": "/data/join.json",
       "source": "apps/web/public/data/join.json",
-      "bytes": 4319,
-      "sha256": "AB5CD5709D5DB36A8A9A81DF106D1AF6824BC03768DD9A6756E032759B5F086D",
+      "bytes": 4312,
+      "sha256": "A8E61184B9C2A4D5F6FD6A5436569E658EDEE8676EB4288634179B0DF5EA9A91",
       "category": "public_data",
       "format": "json"
     },
@@ -2566,24 +2566,24 @@
     {
       "url": "/data/spotify.json",
       "source": "apps/web/public/data/spotify.json",
-      "bytes": 2920,
-      "sha256": "AC9DBDF85EF6C25DC89639813FC949F8CFA29ADFF95F94B24855F74C50742212",
+      "bytes": 2882,
+      "sha256": "095DCC7220B669FD892673FD7037C2A80E817CA170B8602BA2933F5838C8267C",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/spotlight.json",
       "source": "apps/web/public/data/spotlight.json",
-      "bytes": 1114,
-      "sha256": "3CC57489950A5B8C5ED150A4755E6B09D37C9D77523F820785277C9D364FEEF3",
+      "bytes": 1109,
+      "sha256": "039863788883B7B6A5CA133B2ADBE0DD654CFEC57C655C39206D24DA714ECADD",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/tome.json",
       "source": "apps/web/public/data/tome.json",
-      "bytes": 5166,
-      "sha256": "878FFBCE333035DA0B4AFBFAD7A53CF7636BB55F13022B658DDC426BE6BC102A",
+      "bytes": 5156,
+      "sha256": "B4C8D2548391B0CF21F3A5F2516F709A75DD40A4C26A7B982D37A8AB9C7831FA",
       "category": "public_data",
       "format": "json"
     },

@@ -133,8 +133,9 @@ test("telemetry and public embedded services retain their ordinary behavior but 
   assert.match(discord, /disabled=\{hostedReview\}/);
   assert.match(discord, /!hostedReview && previewVisible \? \([\s\S]*?<iframe/);
   assert.match(discord, /href=\{DISCORD_INVITE_URL\}/);
-  assert.match(spotify, /NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1" \|\| shouldLoad\) return/);
-  assert.match(spotify, /NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW !== "1" && shouldLoad \? \([\s\S]*?<iframe/);
+  assert.match(spotify, /const review = process\.env\.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1";/);
+  assert.match(spotify, /if \(review \|\| !fits \|\| shouldLoad\) return;/);
+  assert.match(spotify, /\{review \|\| !fits \? \(\s*<a className="spotify-open"[^]*?<\/a>\s*\) : shouldLoad \? \(\s*<iframe/);
 });
 test("the explicit inert key sentinel never enables browser authentication", async () => {
   const { readFile } = await import("node:fs/promises");
@@ -203,6 +204,7 @@ test("review shell renders neither telemetry component even with the system anal
     .replace('import { SpeedInsights } from "@vercel/speed-insights/next";', 'const SpeedInsights = () => <span data-probe="speed" />;')
     .replace('import { SiteFooter } from "@/components/SiteFooter";', "const SiteFooter = () => null;")
     .replace('import { HomeDocumentBoundary } from "@/components/HomeDocumentBoundary";', "const HomeDocumentBoundary = ({ children }) => children;")
+    .replace('import { GuildTrail } from "@/components/discovery/GuildTrail";', "const GuildTrail = () => null;")
     .replace('import { SiteHeader } from "@/components/SiteHeader";', "const SiteHeader = () => null;")
     .replace('import { useHeaderAuthState } from "@/components/site-header/use-header-auth-state";', "const useHeaderAuthState = () => ({});");
   const output = ts.transpileModule(source, {

@@ -10,7 +10,7 @@ export function DiscordServerPreview() {
   const hostedReview = process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1";
 
   return (
-    <div className="join-discord-widget" aria-label="Mōchirīī Discord server">
+    <div className="join-discord-widget" role="group" aria-label="Mōchirīī Discord server">
       <div className="join-discord-widget__placeholder">
         <p className="muted">Open Discord directly, or load the optional server preview here.</p>
         <div className="join-discord-widget__actions">

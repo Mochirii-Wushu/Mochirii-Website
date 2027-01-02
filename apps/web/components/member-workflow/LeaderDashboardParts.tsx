@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { formatPublicDateTime } from "@/lib/public-date";
 import ranks from "../../public/data/ranks.json";
+import council from "../../public/data/leaders.json";
 import { formatBytes } from "./format";
 
 function formatDate(value: unknown, fallback: string) {
@@ -22,7 +23,49 @@ function searchKey(value: string) {
   return value.trim().normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ");
 }
 
-const rankNames = Object.values(ranks.tiers).flatMap((tier) => tier.ranks.map(({ name }) => name));
+const rankRows = Object.values(ranks.tiers).flatMap((tier) => tier.ranks.map(({ name }) => ({
+  rank: name,
+  group: tier.title,
+  member: council.leaders.find((leader) => leader.role === name)?.name ?? "",
+})));
+
+function RankReference() {
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("hierarchy");
+  const term = searchKey(query);
+  const matches = rankRows.filter((row) => searchKey(`${row.rank} ${row.member} ${row.group}`).includes(term));
+  if (sort === "rank") matches.sort((a, b) => a.rank.localeCompare(b.rank, "en"));
+  if (sort === "member") {
+    const memberKey = (name: string) => !name || name === "Vacant" ? "\uffff" : name;
+    matches.sort((a, b) => memberKey(a.member).localeCompare(memberKey(b.member), "en"));
+  }
+  return (
+    <details className="leader-ranks">
+      <summary>Guild ranks · {rankRows.length}</summary>
+      <div className="leader-tools">
+        <label className="form-field">
+          <span>Find a rank or Council member</span>
+          <input type="search" value={query} maxLength={60} autoComplete="off" onChange={(event) => setQuery(event.target.value)} />
+        </label>
+        <label className="form-field">
+          <span>Sort ranks</span>
+          <select value={sort} onChange={(event) => setSort(event.target.value)}>
+            <option value="hierarchy">Rank order</option>
+            <option value="rank">Rank A–Z</option>
+            <option value="member">Council member A–Z</option>
+          </select>
+        </label>
+      </div>
+      <p role="status">{matches.length ? `${matches.length} of ${rankRows.length} ranks` : "No matching ranks."}</p>
+      <ul className="leader-rank-list">
+        {matches.map(({ rank, group, member }) => (
+          <li key={rank}><strong>{rank}</strong><span>{group}</span>{member && <span>{member}</span>}</li>
+        ))}
+      </ul>
+      <Link href="/ranks" prefetch={false}>View all ranks</Link>
+    </details>
+  );
+}
 
 const leaderTasks = [
   ["Gallery review", "#reviewPanel"],
@@ -37,8 +80,6 @@ const leaderTasks = [
 export function LeaderTasks() {
   const [task, setTask] = useState("");
   const tasks = leaderTasks.filter(([label]) => searchKey(label).includes(searchKey(task)));
-  const [query, setQuery] = useState("");
-  const matches = rankNames.filter((name) => searchKey(name).includes(searchKey(query)));
   return (
     <section className="glass-card glass-pad auth-panel" aria-labelledby="tasksTitle">
       <h2 className="section-title" id="tasksTitle">Leader tasks</h2>
@@ -52,15 +93,7 @@ export function LeaderTasks() {
           : <Link key={href} href={href} prefetch={false}>{label}</Link>)}
       </nav>
       {task && <p role="status">{tasks.length ? `${tasks.length} of ${leaderTasks.length} tasks` : "No tasks found. Try another name."}</p>}
-      <details>
-        <summary>Guild ranks</summary>
-        <label className="form-field">
-          <span>Find a rank</span>
-          <input type="search" value={query} maxLength={60} onChange={(event) => setQuery(event.target.value)} />
-        </label>
-        <p role="status">{matches.length ? matches.join(" · ") : "No matching ranks."}</p>
-        <Link href="/ranks" prefetch={false}>View all ranks</Link>
-      </details>
+      <RankReference />
     </section>
   );
 }
@@ -94,24 +127,35 @@ export const memberVerificationMethods = [
   { id: "spotify", label: "Spotify" },
 ];
 
-export const initialPageFilter = { search: "", sort: "original", platform: "" };
+export const initialPageFilter = { search: "", member: "", sort: "original", platform: "" };
 
 export function selectPageItems<T extends GalleryReviewSubmission | InstagramPublishJob>(
   items: T[] | undefined,
   filter: typeof initialPageFilter,
 ) {
   const term = searchKey(filter.search);
+  const member = searchKey(filter.member);
   function submission(item: GalleryReviewSubmission | InstagramPublishJob) {
     return "submission" in item ? item.submission ?? {} : item as GalleryReviewSubmission;
   }
   const matches = (Array.isArray(items) ? items : []).filter((item) => {
     const row = submission(item);
+    if (member && !searchKey(text(row.uploader?.displayName)).includes(member)) return false;
     if (filter.platform && !row.socialJobs?.some((job) => job.platform === filter.platform)) return false;
     return [row.title, row.category, row.caption, row.galleryCreditAlias, row.uploader?.displayName,
       item.caption, row.socialJobs?.map((job) => job.status).join(" ")]
       .some((field) => searchKey(text(field)).includes(term));
   });
   if (filter.sort === "title") return matches.sort((a, b) => text(submission(a).title).localeCompare(text(submission(b).title)));
+  if (filter.sort === "member" || filter.sort === "member-desc") {
+    const direction = filter.sort === "member" ? 1 : -1;
+    return matches.sort((a, b) => {
+      const left = text(submission(a).uploader?.displayName);
+      const right = text(submission(b).uploader?.displayName);
+      if (!left || !right) return Number(!left) - Number(!right);
+      return direction * left.localeCompare(right, "en", { sensitivity: "base", numeric: true });
+    });
+  }
   if (filter.sort === "original") return matches;
   const direction = filter.sort === "oldest" ? 1 : -1;
   return matches.sort((a, b) => direction * ((Date.parse(text(a.createdAt)) || 0) - (Date.parse(text(b.createdAt)) || 0)));
@@ -127,8 +171,13 @@ export function QueueTools({ name, filter, shown, onChange }: {
     <div className="leader-tools" role="group" aria-label={`${name} page filters`}>
       <label className="form-field">
         <span>Search this {name} page</span>
-        <input type="search" maxLength={100} value={filter.search} placeholder="Title, caption or category"
+        <input type="search" maxLength={100} autoComplete="off" value={filter.search} placeholder="Title, caption or category"
           onChange={(event) => onChange({ ...filter, search: event.target.value })} />
+      </label>
+      <label className="form-field">
+        <span>Find a member on this page</span>
+        <input type="search" maxLength={80} autoComplete="off" value={filter.member} placeholder="Display name"
+          onChange={(event) => onChange({ ...filter, member: event.target.value })} />
       </label>
       {name === "gallery" ? (
         <label className="form-field">
@@ -148,6 +197,8 @@ export function QueueTools({ name, filter, shown, onChange }: {
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="title">Title A–Z</option>
+          <option value="member">Member A–Z</option>
+          <option value="member-desc">Member Z–A</option>
         </select>
       </label>
       <button className="hero-cta" type="button" onClick={() => onChange(initialPageFilter)}>Clear filters</button>
@@ -236,7 +287,7 @@ export function QueueSummary({ queue, social }: { queue: GalleryReviewQueue | nu
   ];
 
   return (
-    <div className="moderation-summary" id="queueSummary" aria-label="Gallery moderation summary">
+    <div className="moderation-summary" id="queueSummary" role="group" aria-label="Gallery moderation summary">
       {cards.map(([label, value]) => (
         <div className="moderation-summary__card" key={label}>
           <span>{label}</span>
@@ -294,7 +345,9 @@ export function SubmissionCard({
             <h3>{title}</h3>
             <p className="muted">{item.uploader?.displayName || "Mōchirīī Member"}</p>
           </div>
-          <span className={`submission-status submission-status--${status}`}>{status}</span>
+          <span className={`submission-status submission-status--${status}`}>
+            <span aria-hidden="true">{{ pending: "◷", approved: "✓", rejected: "×", archived: "▤" }[status]}</span> {status}
+          </span>
         </div>
         {item.caption ? <p>{item.caption}</p> : null}
         {status === "rejected" && item.rejectionReason ? <p className="review-decision">Reason: {item.rejectionReason}</p> : null}
@@ -448,7 +501,9 @@ export function InstagramJobCard({
             <h3>{title}</h3>
             <p className="muted">{submission.uploader?.displayName || "Mōchirīī Member"} - {sourceLabel}</p>
           </div>
-          <span className="submission-status">{status.replaceAll("_", " ")}</span>
+          <span className={`submission-status submission-status--${instagramStatusConfig(status).id}`}>
+            <span aria-hidden="true">{needsVerification ? "!" : status === "published" || status === "shared_manually" ? "✓" : "◷"}</span> {status.replaceAll("_", " ")}
+          </span>
         </div>
         {needsVerification ? <p className="review-decision">Needs verification. Check the original post, its ID and current permission. Do not repost.</p> : null}
         {job.eligibilityReason ? <p className="review-decision">Eligibility: {job.eligibilityReason}</p> : null}

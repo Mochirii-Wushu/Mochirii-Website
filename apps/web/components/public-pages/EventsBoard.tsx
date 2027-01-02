@@ -148,7 +148,7 @@ export function EventsBoard({ items, referenceTime }: { items: EventItem[]; refe
             const href = text(item.href, DISCORD_INVITE_URL);
 
             return (
-              <section className="events-list__item" key={`${item.id || item.title}-${item.date}`}>
+              <section className="events-list__item" id={item.id ? "event-" + item.id : undefined} key={`${item.id || item.title}-${item.date}`}>
                 <p className="kicker">{metaLine}</p>
                 <h3 className="section-title section-title--sm">{text(item.title, "Event")}</h3>
                 <p className="muted">{text(item.summary)}</p>

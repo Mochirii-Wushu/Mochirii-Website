@@ -193,7 +193,7 @@ export function HomeTwitchLive({ channelUrl, parentHosts }: { channelUrl: string
           <iframe
             title="Mōchirīī Twitch live stream"
             src={playerUrl}
-            allow="autoplay; fullscreen"
+            allow="fullscreen"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
           />
