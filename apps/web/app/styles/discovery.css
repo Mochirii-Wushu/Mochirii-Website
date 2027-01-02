@@ -101,7 +101,7 @@ body:has(.guild-search[open]){overflow:hidden}
 .guild-search h2{font:600 1.25rem/1.4 var(--font-body);margin:0}
 .guild-search form{gap:8px;margin-block:16px 10px}
 .guild-search input{flex:1 1 13rem;background:#071712}
-.guild-search input::placeholder{color:var(--guild-copy)}
+:is(.guild-search,.guild-filters,.spotify-search) input::placeholder{color:var(--guild-copy);opacity:1}
 .guild-search select{flex:1 0 auto}
 .guild-search ul{list-style:none;padding:0;margin-block:8px 16px}
 .guild-search li{border-top:1px solid var(--guild-edge)}

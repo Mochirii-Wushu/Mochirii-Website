@@ -43,7 +43,10 @@ export function GuildTrail({ pathname }: { pathname: string }) {
   function close() {
     history.replaceState(null, "", location.pathname + location.search + original.current);
     setSearch(null);
-    trigger.current?.focus({ preventScroll: true });
+    // Native dialog dismissal already restores the invoking guide link.
+    if (!document.activeElement?.matches('a[href^="#search"]')) {
+      trigger.current?.focus({ preventScroll: true });
+    }
   }
 
   return (

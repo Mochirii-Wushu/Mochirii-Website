@@ -24,7 +24,7 @@
 .jade-pavilion a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 .jade-pavilion :is(a, button, input, select):focus-visible { outline: 3px solid var(--jade-focus); outline-offset: 3px; }
 .jade-pavilion :is(button, select, input) { font: inherit; }
-.jade-pavilion :is(button, select, input[type="search"]) {
+.jade-pavilion :is(button, select, input[type="search"], input[type="text"]) {
   min-block-size: 2.75rem;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -95,7 +95,8 @@
   .jade-market p, .jade-market h1 { grid-column: 1; }
   .jade-market .jade-motion { grid-column: 2; grid-row: 1 / span 2; }
 }
-.jade-pavilion :is(select, input[type="search"]) { background-color: #112c24; }
+.jade-pavilion :is(select, input[type="search"], input[type="text"]) { background-color: #112c24; }
+.jade-pavilion input::placeholder { color: var(--guild-copy); opacity: 1; }
 .jade-switch { display: flex; flex-wrap: wrap; gap: .35rem; }
 .jade-switch button { background: var(--jade-panel); min-width: 4.6rem; }
 .jade-pavilion .jade-switch button[aria-pressed="true"], .jade-pavilion .jade-catalogue-filters button[aria-expanded="true"] {
