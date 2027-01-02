@@ -12,15 +12,15 @@ The current source candidate renders direct, text-only profile links from `apps/
 - Twitch mark decision: `BLOCKED_APPROVAL`
 - YouTube mark decision: `BLOCKED_APPROVAL`
 
-On 2026-08-11, the user explicitly approved publishing the five exact profile destinations below in the desktop header, mobile header, and footer. This approval supersedes the older three-profile source candidate and the stale PR #552 preview topology. It is narrow: it authorizes these visible text labels, account descriptors, exact HTTPS destinations, and three shell placements only. It does not authorize provider marks, widgets, SDKs, embeds, tracking, remote assets, authentication changes, structured-data identity expansion, or provider configuration.
+The 2026-08-11 approval covers the five text links. On 2027-01-02 the owner corrected TikTok to the handle and URL below. The current shell shows these links in the Guild menu on desktop and mobile. The compact footer has no profile links. No provider marks, widgets, SDKs, embeds, tracking, remote assets, authentication changes, structured-data identity expansion or provider configuration are approved by this correction.
 
 | Profile | Visible account | Exact approved destination | Surfaces |
 | --- | --- | --- | --- |
-| Facebook | `mochiriiguild` | <https://www.facebook.com/mochiriiguild/> | Desktop header, mobile header, footer |
-| Instagram | `@mochirii_guild` | <https://www.instagram.com/mochirii_guild/> | Desktop header, mobile header, footer |
-| TikTok | `@mochiriiguild` | <https://www.tiktok.com/@mochiriiguild> | Desktop header, mobile header, footer |
-| Twitch | `mochiriiguild` | <https://www.twitch.tv/mochiriiguild> | Desktop header, mobile header, footer |
-| YouTube | `@MochiriiGuild` | <https://www.youtube.com/@MochiriiGuild> | Desktop header, mobile header, footer |
+| Facebook | `mochiriiguild` | <https://www.facebook.com/mochiriiguild/> | Desktop header, mobile header |
+| Instagram | `@mochirii_guild` | <https://www.instagram.com/mochirii_guild/> | Desktop header, mobile header |
+| TikTok | `@mochirii_guild` | <https://www.tiktok.com/@mochirii_guild> | Desktop header, mobile header |
+| Twitch | `mochiriiguild` | <https://www.twitch.tv/mochiriiguild> | Desktop header, mobile header |
+| YouTube | `@MochiriiGuild` | <https://www.youtube.com/@MochiriiGuild> | Desktop header, mobile header |
 
 ## Reviewed sources and current acquisition state
 

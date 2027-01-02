@@ -37,8 +37,8 @@ const headerProfiles = [
   },
   {
     id: "tiktok",
-    name: "TikTok @mochiriiguild external profile",
-    href: "https://www.tiktok.com/@mochiriiguild",
+    name: "TikTok @mochirii_guild external profile",
+    href: "https://www.tiktok.com/@mochirii_guild",
   },
   {
     id: "twitch",

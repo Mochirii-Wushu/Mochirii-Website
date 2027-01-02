@@ -14,7 +14,7 @@
     "indexedMetadataRoutes": 17,
     "nonindexedMetadataRoutes": 13,
     "publicFiles": 250,
-    "publicBytes": 50245019,
+    "publicBytes": 50376843,
     "sourceFiles": 45
   },
   "sourceCatalog": [
@@ -196,7 +196,7 @@
     {
       "path": "apps/web/config/app-route-evidence.v1.json",
       "bytes": 71490,
-      "sha256": "AF4EE4657E75A12CB34F1B486E10191A67F6C7FE6FBE18C340B84D653A175985"
+      "sha256": "20611F7A76D399B740A91F35B8745C434941F9417B76EA1267E97ED34A594E18"
     },
     {
       "path": "apps/web/config/app-route-matrix.v1.json",
@@ -216,7 +216,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 12999,
-      "sha256": "9F45CA92BD7B492AA6DBA9A162E25FFBE2BCBB5C5E7F5C21907ECF71FAAA1656"
+      "sha256": "F802D1B2F597294C7265CEEF20A93F072DF93A268D50915F4B92C131041BDABD"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -241,7 +241,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133283,
-      "sha256": "77824CD3319EB0748F909BAD0CCE069DC397A95332F61DE41289DBDFADD2226B"
+      "sha256": "ED98902F4B12727860C4163F01E3D9C4DB95B6D8038069228FEA89995BE4D11D"
     }
   ],
   "metadataRoutes": [
@@ -2064,8 +2064,8 @@
     {
       "url": "/assets/img/leaders/dharmapala.webp",
       "source": "apps/web/public/assets/img/leaders/dharmapala.webp",
-      "bytes": 92386,
-      "sha256": "AC0AF5EC137AA1BF629B7A9869192CA6ABE31C1F9931BEE569A277FE0051C156",
+      "bytes": 143352,
+      "sha256": "D0C79175FEEDEEB9BDB8BB2D3D699FC805C0DBEF435593E6C5C13B3E396C11A7",
       "category": "asset",
       "format": "webp"
     },
@@ -2096,8 +2096,8 @@
     {
       "url": "/assets/img/leaders/lotus_warden.webp",
       "source": "apps/web/public/assets/img/leaders/lotus_warden.webp",
-      "bytes": 170972,
-      "sha256": "EC9919609CEA639BB8C33EC6EB53243ED17B3BAE1813BF66421270DA612A7665",
+      "bytes": 251830,
+      "sha256": "90BD9EEF70BED45A17772AADEA3B0CFFF779123CD9D4604D6075D11976421E64",
       "category": "asset",
       "format": "webp"
     },

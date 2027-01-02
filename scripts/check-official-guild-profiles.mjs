@@ -35,8 +35,8 @@ const expected = [
   {
     id: "tiktok",
     label: "TikTok",
-    accountLabel: "@mochiriiguild",
-    href: "https://www.tiktok.com/@mochiriiguild",
+    accountLabel: "@mochirii_guild",
+    href: "https://www.tiktok.com/@mochirii_guild",
     surfaces: ["header"],
   },
   {

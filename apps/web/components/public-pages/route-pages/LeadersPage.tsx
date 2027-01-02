@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { Phrase } from "@/components/locale/Locale";
+import stewardPortrait from "@/public/assets/img/leaders/dharmapala.webp";
+import wardenPortrait from "@/public/assets/img/leaders/lotus_warden.webp";
 import leadersData from "@/public/data/leaders.json";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { LeaderProfileButton } from "../ProfileCardLinks";
 import { BadgeRow, cleanRoute, ImagePanel, PageHero, ProseStack, text } from "../common";
 import { OverlayCard, ReturnHomeLink, rankAnchor, record, records, strings } from "../page-helpers";
+
+// Keep the roster's filenames while giving replaced portraits content-versioned image URLs.
+const updatedPortraits = new Map([
+  ["./assets/img/leaders/dharmapala.webp", stewardPortrait.src],
+  ["./assets/img/leaders/lotus_warden.webp", wardenPortrait.src],
+]);
 
 export function LeadersPage() {
   const data = record(leadersData);
@@ -60,7 +68,11 @@ export function LeadersPage() {
             <div id="leadersGrid" className="grid-12 grid-gap u-mt-14" role="group" aria-label="Leadership roster">
               {records(data.leaders).slice(0, 12).map((leader) => (
                 <div className="col-4" key={`${text(leader.role)}-${text(leader.name)}`}>
-                  <OverlayCard image={leader.image || "./assets/img/leaders/leader-silhouette.webp"} alt={leader.alt || `${text(leader.role, "Leader")} portrait`} aspectRatio="3 / 4">
+                  <OverlayCard
+                    image={updatedPortraits.get(text(leader.image)) ?? text(leader.image, "./assets/img/leaders/leader-silhouette.webp")}
+                    alt={leader.alt || `${text(leader.role, "Leader")} portrait`}
+                    aspectRatio="3 / 4"
+                  >
                     <div className="overlay-card__meta">
                       <BadgeRow items={[text(leader.role, "Role")]} />
                       {leader.availability ? <span className="meta-text">{text(leader.availability)}</span> : null}

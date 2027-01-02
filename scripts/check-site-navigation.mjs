@@ -7,7 +7,7 @@ const failures = [];
 const expectedOfficialGuildProfileUrls = [
   "https://www.facebook.com/mochiriiguild/",
   "https://www.instagram.com/mochirii_guild/",
-  "https://www.tiktok.com/@mochiriiguild",
+  "https://www.tiktok.com/@mochirii_guild",
   "https://www.twitch.tv/mochiriiguild",
   "https://www.youtube.com/@MochiriiGuild",
 ];
