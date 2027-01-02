@@ -191,7 +191,7 @@
     {
       "path": "apps/web/config/app-route-evidence.v1.json",
       "bytes": 69977,
-      "sha256": "4AAF0A4EA76F70A044792D1BEFB62D6E0B927F6239E07501DA650D05EA15FE83"
+      "sha256": "FD1850D1F87F33E1C3BC32073B936FFF63356F7FCBF0EB553A2A5C0B379EE595"
     },
     {
       "path": "apps/web/config/app-route-matrix.v1.json",
@@ -211,7 +211,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 12999,
-      "sha256": "6F492A72A3B3AD71B00BC5A5C19932E2D932832FC8B1E714E1C2D663BD005B3E"
+      "sha256": "6AA610AF871524CDFED8B0459A1FF5035DAE8058575FFE9D73F4E8241F0FA3EC"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -236,7 +236,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133282,
-      "sha256": "1B2EE1228A6B7AF69CD650159DCBCB03BECC3368ED54D7B2E60FD42DF7DEFF8D"
+      "sha256": "3A7F4AFBBAFD69C4AC41E87B5C8EB30701D65329806E0800C73C83A51F82064D"
     }
   ],
   "metadataRoutes": [

@@ -108,13 +108,16 @@ assertIncludes("SiteHeader official profiles", header, 'placement="header"');
 assertIncludes("SiteHeader mobile official profiles", header, 'placement="mobile"');
 assertIncludes("SiteHeader mobile social profile label", header, "Official Social Profiles");
 assertIncludes("SiteHeader account controls", header, `aria-controls="nav-menu-account"`);
-assertIncludes("SiteHeader account controls", header, `aria-haspopup="true"`);
+assertNotIncludes("Disclosure buttons do not open ARIA menus", header, "aria-haspopup");
+assertNotIncludes("Primary navigation uses native links", header, 'role="menu');
+assertIncludes("Each group controls its own disclosure", header, 'aria-controls={`nav-menu-${group.id}`}');
+assertIncludes("SiteFooter navigation landmark", footer, '<nav className="footer-cols" aria-label="Footer navigation">');
 assertIncludes("SiteHeader account controls", header, `aria-expanded={openGroup === "account"}`);
 assertIncludes("SiteHeader moderator auth marker", headerNavigation, `"data-auth-moderator"`);
 assertIncludes("SiteHeader spinner viewer auth marker", headerNavigation, `"data-auth-spinner-viewer"`);
 assertIncludes("SiteHeader spinner viewer gate", header, `item.auth === "spinner-viewer"`);
 assertIncludes("SiteHeader spinner viewer launcher", header, "<SpinnerViewerNavLink");
-assertIncludes("SiteHeader Join CTA", header, `Join Mōchirīī <span className="cta-glint" aria-hidden="true" />`);
+assertIncludes("SiteHeader Join CTA", header, `Join Mōchirīī <ShellIcon name="arrow" />`);
 assertIncludes("SiteHeader Discord destination", header, "href={DISCORD_INVITE_URL}");
 assertIncludes("deferred header exact spinner eligibility", headerAuthRuntime, "verifyMemberAccess");
 assertIncludes("deferred header exact spinner eligibility", headerAuthRuntime, "memberAccess?.galleryEligible === true");
@@ -161,9 +164,9 @@ assertIncludes("SiteFooter public URL config", footer, `"@/lib/public-urls"`);
 assertIncludes("SiteFooter Social", footer, `href: SOCIAL_HOST, label: "Social", external: true`);
 assertIncludes("SiteFooter Forums", footer, `href: FORUMS_HOST, label: "Forums", external: true`);
 assertIncludes("SiteFooter Mochi Pets", footer, `href: "/games/mochi-pets", label: "Mochi Pets"`);
-assertIncludes("SiteFooter Join CTA", footer, `Join Mōchirīī<span className="footer-cta-glint" aria-hidden="true" />`);
+assertIncludes("SiteFooter Join CTA", footer, `Join Mōchirīī <ShellIcon name="arrow" />`);
 assertIncludes("SiteFooter Discord destination", footer, "href={DISCORD_INVITE_URL}");
-assertCount("SiteFooter Join CTA", footer, `Join Mōchirīī<span className="footer-cta-glint" aria-hidden="true" />`, 1);
+assertCount("SiteFooter Join CTA", footer, `Join Mōchirīī <ShellIcon name="arrow" />`, 1);
 assertIncludes("SiteFooter recruitment link", footer, [
   `                <Link className="footer-link" href="/recruitment">`,
   "                  View Recruitment",

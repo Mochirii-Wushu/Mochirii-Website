@@ -68,6 +68,16 @@ expectExcludes("header auth hook", hook, 'from "./header-auth-runtime"');
 expectIncludes("stable auth navigation geometry", headerStyles, ".nav-auth-slot{");
 expectIncludes("stable auth navigation geometry", headerStyles, "inline-size:92px;");
 
+// Recovery may emit SIGNED_IN before INITIAL_SESSION. A parallel eager check would
+// duplicate the full set of user, profile, membership and leader requests.
+expectIncludes("initial session barrier", runtime, 'if (event === "INITIAL_SESSION") initialized = true;');
+expectIncludes("session changes verify after initialization", runtime, "if (initialized) refresh();");
+expectExcludes("no concurrent eager header check", hook, "await refreshAuthState(runtime);");
+expectIncludes("stale spinner completion denied", hook,
+  "opened && mountedRef.current && sequence === refreshSequenceRef.current && authStateRef.current.spinnerViewer");
+expectIncludes("Home defers only the exact spinner viewer action to its session check",
+  read("apps/web/components/HomeDocumentBoundary.tsx"), 'anchor.matches(\'a[data-auth-spinner-viewer][href="/spinner"]\')');
+
 if (failures.length) {
   console.error("Header auth loading guard failed:");
   failures.forEach((failure) => console.error(`- ${failure}`));

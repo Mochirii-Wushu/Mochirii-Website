@@ -33,8 +33,12 @@ export async function readHeaderAuthState(): Promise<HeaderAuthState> {
 }
 
 export function subscribeToHeaderAuthState(refresh: () => void) {
+  // Session recovery can emit SIGNED_IN before INITIAL_SESSION. Verify once
+  // when initialization settles, then re-check on each subsequent change.
+  let initialized = false;
   const subscription = onAuthStateChange((event) => {
-    if (event !== "INITIAL_SESSION") refresh();
+    if (event === "INITIAL_SESSION") initialized = true;
+    if (initialized) refresh();
   });
   if (!subscription.ok) throw new Error("Account updates unavailable");
   return () => subscription.data?.subscription?.unsubscribe();

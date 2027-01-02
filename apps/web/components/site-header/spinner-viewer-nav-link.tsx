@@ -1,5 +1,6 @@
 "use client";
 
+import { ShellIcon } from "../ShellIcon";
 import { useState } from "react";
 import type { NavItem } from "@/lib/site-navigation";
 
@@ -51,7 +52,7 @@ export function SpinnerViewerNavLink({
           setMessage("Live draw access is unavailable. Review your member access in Account.");
         }}
       >
-        {busy ? "Opening…" : item.label}
+        <ShellIcon name={item.nav} /> {busy ? "Opening…" : item.label}
       </a>
       {message ? <span className="sr-only" role="status">{message}</span> : null}
     </>

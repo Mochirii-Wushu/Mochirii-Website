@@ -177,6 +177,7 @@ async function inspectPage(context, browserName, viewport, navigationUrl) {
 
   if (viewport.width > 980) {
     await verifyDesktopHeader(page);
+    if (viewport.label === "desktop") await verifyDisclosureNavigation(page, browserName);
   } else {
     await verifyMobileMenu(page);
   }
@@ -212,6 +213,78 @@ async function verifyDesktopHeader(page) {
   await waitForAttribute(trigger, "aria-expanded", "false");
   assert(await menu.isHidden(), "desktop Guild menu did not close with Escape");
   assert(await trigger.evaluate((element) => element === document.activeElement), "desktop Guild trigger did not retain focus after Escape");
+}
+
+async function verifyDisclosureNavigation(page, browserName) {
+  const trigger = (name) => page.locator('[aria-controls="nav-menu-' + name + '"]');
+  const guild = trigger("guild");
+  const panel = page.locator("#nav-menu-guild");
+  const first = panel.locator("a").first();
+  const active = async (locator) => locator.evaluate((element) => element === document.activeElement);
+  const visible = page.locator(".nav-menu:visible");
+  const expectGroup = async (name) => {
+    await waitForAttribute(trigger(name), "aria-expanded", "true");
+    assert(await visible.count() === 1 && await visible.getAttribute("id") === "nav-menu-" + name,
+      "expected one open disclosure for " + name);
+  };
+
+  await guild.press("ArrowDown");
+  await expectGroup("guild");
+  assert(await active(first), "ArrowDown did not move focus onto the first destination");
+  const second = panel.locator("a").nth(1);
+  await page.keyboard.press("ArrowDown");
+  assert(await active(second), "ArrowDown skipped the next destination");
+  await page.keyboard.press("ArrowUp");
+  assert(await active(first), "ArrowUp did not return to the first destination");
+  await page.keyboard.press("Tab");
+  if (browserName === "WebKit" && await active(trigger("culture"))) {
+    // WebKit's system tab mode can skip links. Verify the native control order
+    // and use the disclosure's arrow shortcut to re-enter its link list.
+    await waitForAttribute(guild, "aria-expanded", "false");
+    await page.keyboard.press("Shift+Tab");
+    assert(await active(guild), "reverse navigation skipped the Guild button");
+    await guild.press("ArrowDown");
+    await expectGroup("guild");
+  } else {
+    assert(await active(second), "Tab skipped the second destination");
+    await page.keyboard.press("Shift+Tab");
+  }
+  assert(await active(first), "links lost their native tab order");
+  await page.mouse.move(2, 180);
+  await page.waitForTimeout(180);
+  assert(await active(first) && await panel.isVisible(), "pointer exit hid keyboard focus");
+  await page.keyboard.press("Escape");
+  assert(await active(guild) && await panel.isHidden(), "Escape did not restore disclosure focus");
+  await guild.press("Space");
+  await expectGroup("guild");
+  await page.keyboard.press("Shift+Tab");
+  await waitForAttribute(guild, "aria-expanded", "false");
+
+  if (!await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
+  await guild.hover();
+  await expectGroup("guild");
+  const target = await panel.locator(".official-profile-link").first().boundingBox();
+  assert(target, "missing Guild pointer target");
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 20 });
+  await page.waitForTimeout(180);
+  await expectGroup("guild");
+  await page.mouse.move(2, 180);
+  await guild.hover();
+  await trigger("updates").hover();
+  await trigger("culture").hover();
+  await page.waitForTimeout(180);
+  await expectGroup("culture");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(180);
+  assert(await visible.count() === 0, "stationary pointer reopened a dismissed disclosure");
+  await guild.hover();
+  await expectGroup("guild");
+  await page.mouse.move(2, 180);
+  await waitForAttribute(guild, "aria-expanded", "false");
+  await guild.click();
+  await expectGroup("guild");
+  await guild.click();
+  await waitForAttribute(guild, "aria-expanded", "false");
 }
 
 async function verifyMobileMenu(page) {
@@ -262,6 +335,9 @@ async function verifyFooter(page) {
   await verifyProfileSection(profiles, footerProfiles, "footer Official Social Profiles");
   await assertElementInsideViewport(page, profiles, "footer Official Social Profiles");
 
+  const navigation = footer.getByRole("navigation", { name: "Footer navigation", exact: true });
+  assert(await navigation.count() === 1 && await navigation.locator('a[href="/shop"]').count() === 1,
+    "footer navigation landmark or Shop destination missing");
   const legal = footer.getByRole("navigation", { name: "Privacy and support", exact: true });
   assert(await legal.count() === 1, "footer Privacy and support navigation is missing or duplicated");
   assert(await legal.locator("a").count() === footerLegalLinks.length, "footer Privacy and support link inventory drifted");

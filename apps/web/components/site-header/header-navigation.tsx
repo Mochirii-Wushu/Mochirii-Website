@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ShellIcon } from "../ShellIcon";
 import type { MouseEvent } from "react";
 import type { NavItem } from "@/lib/site-navigation";
 
@@ -66,7 +67,7 @@ export function SiteNavLink({
         hidden={hidden}
         {...authAttrs}
       >
-        {item.label}
+        <ShellIcon name={item.nav} /> {item.label}
       </a>
     );
   }
@@ -82,7 +83,7 @@ export function SiteNavLink({
       hidden={hidden}
       {...authAttrs}
     >
-      {item.label}
+      <ShellIcon name={item.nav} /> {item.label}
     </Link>
   );
 }

@@ -78,7 +78,6 @@ export function useHeaderAuthState() {
             if (mountedRef.current && lifecycleRef.current === lifecycle) void refreshAuthState(runtime);
           });
         });
-        await refreshAuthState(runtime);
       } catch {
         if (mountedRef.current && lifecycleRef.current === lifecycle) failClosed();
         if (startAttemptRef.current === attempt) startRef.current = null;
@@ -141,9 +140,11 @@ export function useHeaderAuthState() {
     if (!mountedRef.current || !authStateRef.current.spinnerViewer) return false;
 
     try {
-      const runtime = runtimeRef.current || await loadHeaderAuthRuntime();
-      if (!mountedRef.current || !authStateRef.current.spinnerViewer) return false;
-      return await runtime.openHeaderSpinnerViewer();
+      const runtime = runtimeRef.current;
+      if (!runtime) return false;
+      const sequence = refreshSequenceRef.current;
+      const opened = await runtime.openHeaderSpinnerViewer();
+      return opened && mountedRef.current && sequence === refreshSequenceRef.current && authStateRef.current.spinnerViewer;
     } catch {
       return false;
     }

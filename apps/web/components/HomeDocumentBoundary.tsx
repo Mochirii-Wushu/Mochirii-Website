@@ -14,6 +14,8 @@ export function HomeDocumentBoundary({ pathname, children }: { pathname: string;
       const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
       if (!(anchor instanceof HTMLAnchorElement) || anchor.hasAttribute("download") ||
         (anchor.target && anchor.target.toLowerCase() !== "_self")) return;
+      // Only the verified viewer action may start this full-document transition.
+      if (anchor.matches('a[data-auth-spinner-viewer][href="/spinner"]')) return;
       let destination: URL;
       try {
         destination = new URL(anchor.href, window.location.href);

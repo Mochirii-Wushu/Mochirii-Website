@@ -6,11 +6,9 @@ import { usePathname } from "next/navigation";
 import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import { DISCORD_INVITE_URL } from "@/lib/public-urls";
 import { accountWorkflowLinks, mochiCakesLink, navGroups, publicUtilityLinks } from "@/lib/site-navigation";
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
+import { ShellIcon } from "./ShellIcon";
+import { useNavDisclosure } from "./site-header/use-nav-disclosure";
 import {
   type HeaderAuthState,
   navItemHidden,
@@ -34,10 +32,8 @@ export function SiteHeader({
   const pathname = usePathname();
   const guildNavGroups = reviewCakes ? navGroups.map((group) => group.id === "guild" ? { ...group, items: [...group.items, mochiCakesLink] } : group) : navGroups;
   const activeKey = navKeyFromPath(pathname);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const { headerRef, openGroup, dismiss, groupProps, triggerProps } = useNavDisclosure(pathname, authState.signedIn);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileShellRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -50,54 +46,25 @@ export function SiteHeader({
   });
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-
-  useEffect(() => {
-    const closeDropdowns = (event: globalThis.MouseEvent) => {
-      if (!headerRef.current?.contains(event.target as Node)) setOpenGroup(null);
+    if (!mobileOpen) return;
+    const viewport = window.matchMedia("(max-width: 980px)");
+    const closeOnDesktop = () => {
+      if (!viewport.matches) closeMobile();
     };
-
-    const handleEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      const dropdown = headerRef.current?.querySelector('[data-dropdown][data-open="true"]');
-      if (dropdown?.contains(document.activeElement)) {
-        dropdown.querySelector<HTMLButtonElement>("[data-dropdown-btn]")?.focus({ preventScroll: true });
-      }
-      setOpenGroup(null);
-    };
-
-    document.addEventListener("click", closeDropdowns);
-    window.addEventListener("keydown", handleEscape);
-
+    viewport.addEventListener("change", closeOnDesktop);
+    window.addEventListener("popstate", closeMobileOnHistory);
+    function closeMobileOnHistory() { closeMobile(); }
     return () => {
-      document.removeEventListener("click", closeDropdowns);
-      window.removeEventListener("keydown", handleEscape);
+      viewport.removeEventListener("change", closeOnDesktop);
+      window.removeEventListener("popstate", closeMobileOnHistory);
     };
-  }, []);
-
-  const toggleDropdown = (groupId: string) => {
-    setOpenGroup((current) => (current === groupId ? null : groupId));
-  };
-
-  const focusFirstDropdownItem = (groupId: string) => {
-    window.setTimeout(() => {
-      const first = headerRef.current?.querySelector<HTMLAnchorElement>(
-        `#nav-menu-${groupId} a`,
-      );
-      first?.focus({ preventScroll: true });
-    }, 0);
-  };
+  }, [mobileOpen, closeMobile]);
 
   return (
     <header
       id="site-header"
       ref={headerRef}
       className="site-header"
-      data-state={scrolled ? "scrolled" : "top"}
       onPointerEnter={() => void ensureAuthLoaded()}
       onPointerDown={() => void ensureAuthLoaded()}
       onFocusCapture={() => void ensureAuthLoaded()}
@@ -135,34 +102,21 @@ export function SiteHeader({
                 className="nav-group"
                 data-dropdown
                 data-open={isOpen ? "true" : "false"}
+                data-section={group.id}
+                {...groupProps(group.id)}
                 key={group.id}
               >
                 <button
                   className="nav-link nav-trigger"
                   type="button"
                   data-dropdown-btn
-                  aria-haspopup="true"
                   aria-expanded={isOpen}
                   aria-controls={`nav-menu-${group.id}`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    toggleDropdown(group.id);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      toggleDropdown(group.id);
-                    }
-
-                    if (event.key === "ArrowDown") {
-                      event.preventDefault();
-                      setOpenGroup(group.id);
-                      focusFirstDropdownItem(group.id);
-                    }
-                  }}
+                  {...triggerProps(group.id)}
                 >
-                  {group.label} <span className="nav-caret" aria-hidden="true">▾</span>
+                  <ShellIcon name={group.id} />
+                  {group.label}
+                  <ShellIcon name="chevron" />
                 </button>
                 <div
                   className="nav-menu"
@@ -170,19 +124,21 @@ export function SiteHeader({
                   hidden={!isOpen}
                   data-dropdown-menu
                 >
-                  {group.items.filter((item) => !navItemHidden(item, authState)).map((item) => (
-                    <SiteNavLink
-                      className="nav-item"
-                      item={item}
-                      activeKey={activeKey}
-                      key={item.nav}
-                      onClick={() => setOpenGroup(null)}
-                    />
-                  ))}
+                  <div>
+                    {group.items.filter((item) => !navItemHidden(item, authState)).map((item) => (
+                      <SiteNavLink
+                        className="nav-item"
+                        item={item}
+                        activeKey={activeKey}
+                        key={item.nav}
+                        onClick={dismiss}
+                      />
+                    ))}
+                  </div>
                   {group.id === "guild" ? (
                     <OfficialGuildProfiles
                       placement="header"
-                      onNavigate={() => setOpenGroup(null)}
+                      onNavigate={dismiss}
                     />
                   ) : null}
                 </div>
@@ -205,34 +161,21 @@ export function SiteHeader({
               <div
                 className="nav-group"
                 data-dropdown
+                data-section="account"
+                {...groupProps("account")}
                 data-open={openGroup === "account" ? "true" : "false"}
               >
                 <button
                   className="nav-link nav-trigger"
                   type="button"
                   data-dropdown-btn
-                  aria-haspopup="true"
                   aria-expanded={openGroup === "account"}
                   aria-controls="nav-menu-account"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    toggleDropdown("account");
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      toggleDropdown("account");
-                    }
-
-                    if (event.key === "ArrowDown") {
-                      event.preventDefault();
-                      setOpenGroup("account");
-                      focusFirstDropdownItem("account");
-                    }
-                  }}
+                  {...triggerProps("account")}
                 >
-                  Account <span className="nav-caret" aria-hidden="true">{"\u25be"}</span>
+                  <ShellIcon name="account" />
+                  Account
+                  <ShellIcon name="chevron" />
                 </button>
                 <div
                   className="nav-menu"
@@ -247,7 +190,7 @@ export function SiteHeader({
                         item={item}
                         activeKey={activeKey}
                         key={item.nav}
-                        onNavigate={() => setOpenGroup(null)}
+                        onNavigate={dismiss}
                         hidden={navItemHidden(item, authState)}
                         launchSpinnerViewer={launchSpinnerViewer}
                       />
@@ -257,7 +200,7 @@ export function SiteHeader({
                         item={item}
                         activeKey={activeKey}
                         key={item.nav}
-                        onClick={() => setOpenGroup(null)}
+                        onClick={dismiss}
                         hidden={navItemHidden(item, authState)}
                       />
                     )
@@ -285,7 +228,7 @@ export function SiteHeader({
             rel="noopener noreferrer"
             aria-label="Join Mōchirīī"
           >
-            Join Mōchirīī <span className="cta-glint" aria-hidden="true" />
+            Join Mōchirīī <ShellIcon name="arrow" />
           </a>
 
           <button
@@ -300,11 +243,12 @@ export function SiteHeader({
               if (mobileOpen) {
                 closeMobile({ returnFocus: true });
               } else {
+                dismiss();
                 setMobileOpen(true);
               }
             }}
           >
-            <span className="burger-lines" aria-hidden="true" />
+            <ShellIcon name="menu" />
           </button>
         </div>
       </div>
@@ -358,18 +302,19 @@ export function SiteHeader({
               ref={closeButtonRef}
               onClick={() => closeMobile({ returnFocus: true })}
             >
-              <span aria-hidden="true">✕</span>
+              <ShellIcon name="close" />
             </button>
           </div>
 
           <nav className="mobile-nav" aria-label="Primary mobile">
             {guildNavGroups.map((group) => (
-              <div className="mobile-group" key={group.id}>
+              <div className="mobile-group" data-section={group.id} key={group.id}>
                 <div className="mobile-group-title">{group.label}</div>
                 {group.items.filter((item) => !navItemHidden(item, authState)).map((item) => (
                   <SiteNavLink
                     className="mobile-link"
                     item={item}
+                    activeKey={activeKey}
                     key={item.nav}
                     onClick={() => closeMobile()}
                   />

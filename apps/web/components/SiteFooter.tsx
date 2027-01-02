@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ShellIcon } from "./ShellIcon";
 import type { ReactNode } from "react";
 import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import type { HeaderAuthState } from "@/components/site-header/header-navigation";
@@ -47,8 +48,8 @@ function FooterColumn({
   children?: ReactNode;
 }) {
   return (
-    <div className="footer-col">
-      <div className="footer-col-title">{title}</div>
+    <div className="footer-col" data-section={title.toLowerCase()}>
+      <h2 className="footer-col-title"><ShellIcon name={title.toLowerCase()} />{title}</h2>
       {links.map((link) => (
         link.external || link === shopLink ? (
           <a className="footer-nav" href={link.href} key={`${title}-${link.href}`}>
@@ -112,7 +113,7 @@ export function SiteFooter({
                   rel="noopener noreferrer"
                   aria-label="Join Mōchirīī on Discord"
                 >
-                  Join Mōchirīī<span className="footer-cta-glint" aria-hidden="true" />
+                  Join Mōchirīī <ShellIcon name="arrow" />
                 </a>
 
                 <Link className="footer-link" href="/recruitment">
@@ -122,7 +123,7 @@ export function SiteFooter({
             </div>
           </div>
 
-          <div className="footer-cols" aria-label="Footer navigation">
+          <nav className="footer-cols" aria-label="Footer navigation">
             <FooterColumn title="Guild" links={reviewCakes ? [...guildLinks, mochiCakesLink] : guildLinks} />
             <FooterColumn title="Culture" links={cultureLinks} />
             <FooterColumn title="Updates" links={updateLinks}>
@@ -136,7 +137,7 @@ export function SiteFooter({
               ) : null}
             </FooterColumn>
             <OfficialGuildProfiles placement="footer" />
-          </div>
+          </nav>
         </div>
 
         <div className="footer-bottom">
