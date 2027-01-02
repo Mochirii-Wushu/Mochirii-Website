@@ -1,0 +1,36 @@
+export const jadeOffers = [
+  { id: "tea-toast", name: "Tea Toast", cost: 0, slot: "sticker", version: "1.0" },
+  { id: "rice-stamp", name: "Rice Stamp", cost: 10, slot: "badge", version: "1.0" },
+  { id: "lotus-hello", name: "Lotus Hello", cost: 15, slot: "sticker", version: "1.0" },
+  { id: "bamboo-guard", name: "Bamboo Guard", cost: 25, slot: "frame", version: "1.0" },
+
+  { id: "lantern-guide", name: "Lantern Guide", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "plum-wink", name: "Plum Wink", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "scroll-scribe", name: "Scroll Scribe", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "moon-nap", name: "Moon Nap", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "bamboo-bow", name: "Bamboo Bow", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "lotus-splash", name: "Lotus Splash", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "cloud-hop", name: "Cloud Hop", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "peach-blush", name: "Peach Blush", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "rice-rain", name: "Rice Rain", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "pavilion-hello", name: "Pavilion Hello", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "jade-fan", name: "Jade Fan", cost: 5, slot: "sticker", version: "1.0" },
+  { id: "jade-gateway", name: "Jade Gateway", cost: 30, slot: "frame", version: "1.0" },
+  { id: "lantern-loop", name: "Lantern Loop", cost: 35, slot: "frame", version: "1.0" },
+  { id: "plum-crescent", name: "Plum Crescent", cost: 40, slot: "frame", version: "1.0" },
+  { id: "cloud-terrace", name: "Cloud Terrace", cost: 45, slot: "frame", version: "1.0" },
+  { id: "amber-seal", name: "Amber Seal", cost: 50, slot: "frame", version: "1.0" },
+  { id: "crescent-watch", name: "Crescent Watch", cost: 40, slot: "banner", version: "1.0" },
+  { id: "jade-crossing", name: "Jade Crossing", cost: 40, slot: "banner", version: "1.0" },
+  { id: "plum-ridge", name: "Plum Ridge", cost: 40, slot: "banner", version: "1.0" },
+  { id: "lantern-quay", name: "Lantern Quay", cost: 40, slot: "banner", version: "1.0" },
+  { id: "lilac-moonfall", name: "Lilac Moonfall", cost: 40, slot: "banner", version: "1.0" },
+  { id: "tea-terrace", name: "Tea Terrace", cost: 40, slot: "banner", version: "1.0" },
+  { id: "jade-signature", name: "Jade Signature", cost: 25, slot: "nameplate", version: "1.0" },
+  { id: "plum-signature", name: "Plum Signature", cost: 25, slot: "nameplate", version: "1.0" },
+  { id: "amber-signature", name: "Amber Signature", cost: 25, slot: "nameplate", version: "1.0" },
+  { id: "lilac-signature", name: "Lilac Signature", cost: 25, slot: "nameplate", version: "1.0" },
+] as const;
+
+export type JadeRewardId = (typeof jadeOffers)[number]["id"];
+export type JadeEquipmentSlot = (typeof jadeOffers)[number]["slot"];

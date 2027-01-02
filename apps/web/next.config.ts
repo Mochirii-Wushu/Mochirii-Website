@@ -76,6 +76,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     localPatterns: eventCoverImagePatterns,
+    formats: ["image/avif", "image/webp"],
   },
   skipTrailingSlashRedirect: true,
   outputFileTracingRoot: workspaceRoot,
@@ -100,6 +101,16 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [...securityHeaders],
+      },
+      {
+        source: "/",
+        headers: [{
+          key: "Content-Security-Policy",
+          value: contentSecurityPolicy.replace(
+            "frame-src 'self' https://discord.com https://open.spotify.com",
+            "frame-src 'self' https://discord.com https://open.spotify.com https://player.twitch.tv",
+          ),
+        }],
       },
       {
         source: "/forums/connect",

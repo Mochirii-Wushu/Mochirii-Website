@@ -30,11 +30,12 @@ const routes = [
   { route: "/meta-data-deletion", label: "Data Deletion Requests", file: "apps/web/app/meta-data-deletion/page.tsx", type: "public", workflow: "scoped website data-deletion request instructions" },
   { route: "/auth", label: "Auth", file: "apps/web/app/auth/page.tsx", type: "protected-entry", workflow: "Discord OAuth", componentFiles: ["apps/web/components/member-workflow/AuthPanel.tsx"], expectsForm: false, expectsLiveRegion: true, expectsAlert: true, protectedNoindex: true },
   { route: "/account", label: "Account", file: "apps/web/app/account/page.tsx", type: "member", workflow: "profile and verification", componentFiles: ["apps/web/components/member-workflow/AccountPanel.tsx"], expectsForm: true, expectsLiveRegion: true, expectsAlert: true, protectedNoindex: true },
-  { route: "/social", label: "Social", file: "apps/web/app/social/page.tsx", type: "member", workflow: "guild social doorway", componentFiles: ["apps/web/components/member-workflow/SocialHubPanel.tsx"], expectsLiveRegion: true, expectsAlert: true, protectedNoindex: true },
+  { route: "/forums", label: "Forums", file: "apps/web/app/forums/page.tsx", type: "public", workflow: "protected review landing", componentFiles: ["apps/web/components/public-pages/ComingSoon.tsx"], protectedNoindex: true },
+  { route: "/social", label: "Social", file: "apps/web/app/social/page.tsx", type: "member", workflow: "guild social doorway", componentFiles: ["apps/web/components/member-workflow/SocialHubPanel.tsx", "apps/web/components/public-pages/ComingSoon.tsx"], expectsLiveRegion: true, expectsAlert: true, protectedNoindex: true },
   { route: "/oauth/consent", label: "OAuth Consent", file: "apps/web/app/oauth/consent/page.tsx", type: "protected-entry", workflow: "Supabase OAuth consent", componentFiles: ["apps/web/components/member-workflow/OAuthConsentPanel.tsx"], expectsForm: true, expectsLiveRegion: true, expectsAlert: true, protectedNoindex: true },
   { route: "/gallery-submit", label: "Gallery Submit", file: "apps/web/app/gallery-submit/page.tsx", type: "member", workflow: "member upload", componentFiles: ["apps/web/components/member-workflow/GallerySubmitForm.tsx"], expectsForm: true, expectsLiveRegion: true, expectsAlert: true, protectedNoindex: true },
   { route: "/leader-dashboard", label: "Leader Dashboard", file: "apps/web/app/leader-dashboard/page.tsx", type: "moderator", workflow: "moderation queues", componentFiles: ["apps/web/components/member-workflow/LeaderDashboard.tsx"], expectsForm: true, expectsLiveRegion: true, expectsAlert: true, protectedNoindex: true },
-  { route: "/games/mochi-pets", label: "Mochi Pets", file: "apps/web/app/games/mochi-pets/page.tsx", type: "public-with-protected-entry", workflow: "public concept and private tester doorway", componentFiles: ["apps/web/components/mochi-pets/MochiPetsPublicConcept.tsx", "apps/web/components/mochi-pets/MochiPetsPrivateDoorway.tsx", "apps/web/components/mochi-pets/MochiPetsTesterPasswordGate.tsx", "apps/web/components/mochi-pets/MochiPetsTesterWaitingRoom.tsx"], expectsForm: true, expectsLiveRegion: true, expectsAlert: true },
+  { route: "/games/mochi-pets", label: "Mochi Pets", file: "apps/web/app/games/mochi-pets/page.tsx", type: "public-with-protected-entry", workflow: "public concept and private tester doorway", componentFiles: ["apps/web/components/public-pages/ComingSoon.tsx", "apps/web/components/mochi-pets/MochiPetsPublicConcept.tsx", "apps/web/components/mochi-pets/MochiPetsPrivateDoorway.tsx", "apps/web/components/mochi-pets/MochiPetsTesterPasswordGate.tsx", "apps/web/components/mochi-pets/MochiPetsTesterWaitingRoom.tsx"], expectsForm: true, expectsLiveRegion: true, expectsAlert: true },
   { route: "/__mochirii-unknown-route__", label: "Not Found", file: "apps/web/app/not-found.tsx", type: "public", workflow: "unknown-route recovery", expectsHeading: true },
 ];
 
@@ -120,7 +121,7 @@ function inspectShell() {
     mobileMenuControls: /aria-controls=["']mobile-menu["']/.test(header) && /aria-expanded=\{mobileOpen\}/.test(header),
     mobileFocusTrap: /trapMobileTab/.test(header) && /event\.key\s*!==\s*"Tab"|event\.key\s*===\s*"Tab"/.test(mobileMenuFocus),
     escapeClosesMenu: /event\.key === "Escape"/.test(mobileMenuFocus),
-    focusReturn: /returnFocus/.test(mobileMenuFocus) && /focusTarget\?\.focus/.test(mobileMenuFocus),
+    focusReturn: /if \(returnFocus\) menuButtonRef\.current\?\.focus\(\{ preventScroll: true \}\)/.test(mobileMenuFocus),
     srOnlyClass: /\.sr-only\s*\{/.test(css),
     focusVisible: /:focus-visible\s*\{/.test(css),
     reducedMotion: /@media\s*\(prefers-reduced-motion:\s*reduce\)/.test(css),

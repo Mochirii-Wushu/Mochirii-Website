@@ -3394,6 +3394,42 @@ function productionScriptPayloadText(tag, text) {
   }
 }
 
+// Treat only the reviewed, inert ShellIcon sequences as atomic decorations.
+// Keep foreign SVG trees, alternate serialization, extra attributes, and SVG
+// in Flight rejected. This does not grant a new header or resource policy.
+function shellIconVerifier() {
+  const fingerprints = new Set([
+      "4945733e3756913372d5a7710e6e0ed1981c766843b2094c9d27d8b34421fd3b",
+      "8058ddcfd10c5b5192b014f771c9c95f365111c8bb405dd5bed106dc2f867fd9",
+    ]);
+  const opening = '<svg class="shell-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+  const glyphs = [];
+  let footerSeen = false;
+  let region = "";
+  return {
+    boundary(tag, raw) {
+      if (tag.name !== "header" && tag.name !== "footer") return;
+      if (raw === '<header id="site-header" class="site-header">') region = "header";
+      else {
+        if (raw === '<footer class="site-footer" role="contentinfo">') footerSeen = true;
+        region = "";
+      }
+    },
+    consume(html, start, cursor) {
+      if (region !== "header" || footerSeen || glyphs.length >= 45
+        || html.slice(start, cursor) !== opening) return -1;
+      const path = /^<path d="[Mm][MmLlHhVvQqTtCcAaZz0-9. ,-]{1,160}"><\/path><\/svg>/.exec(html.slice(cursor, cursor + 200));
+      if (!path) return -1;
+      glyphs.push(opening + path[0]);
+      return cursor + path[0].length;
+    },
+    valid() {
+      if (!glyphs.length) return true;
+      return footerSeen && fingerprints.has(createHash("sha256").update(glyphs.join("")).digest("hex"));
+    },
+  };
+}
+
 function readActiveProductionNextStaticNamespace(html, {
   documentUrl, reportDiagnostic = () => undefined,
 } = {}) {
@@ -3422,6 +3458,7 @@ function readActiveProductionNextStaticNamespace(html, {
   const inertContainers = [];
   const nextStaticBuildIds = new Set();
   let cursor = PRODUCTION_DOCTYPE.length;
+  const icons = shellIconVerifier();
   let activeAudioDepth = 0;
   let startTagCount = 0;
 
@@ -3539,6 +3576,14 @@ function readActiveProductionNextStaticNamespace(html, {
     if (tag.malformed) return null;
     const rawTag = html.slice(start, tag.end + 1);
     cursor = tag.end + 1;
+    if (!inertContainers.length && !activeAudioDepth) icons.boundary(tag, rawTag);
+    if (tag.name === "svg") {
+      if (tag.closing || inertContainers.length || activeAudioDepth
+        || (startTagCount += 2) > PRODUCTION_HTML_TAG_LIMIT) return null;
+      cursor = icons.consume(html, start, cursor);
+      if (cursor < 0) return null;
+      continue;
+    }
 
     if (tag.closing) {
       if (tag.name === "audio" && activeAudioDepth === 1) activeAudioDepth = 0;
@@ -3613,6 +3658,7 @@ function readActiveProductionNextStaticNamespace(html, {
     }
   }
 
+  if (!icons.valid()) return null;
   if (inertContainers.length > 0 || activeAudioDepth !== 0) {
     diagnose("INERT_STATE");
     return null;
@@ -3675,6 +3721,7 @@ function readActiveProductionHtml(html, {
   let bodyElementSeen = false;
   let bodyElementClosed = false;
   let htmlElementClosed = false;
+  const icons = shellIconVerifier();
   let siteHeaderCount = 0;
   let siteHeaderStart = -1;
   let siteHeaderSha256 = "";
@@ -3731,6 +3778,17 @@ function readActiveProductionHtml(html, {
     }
     if (tag.malformed) return null;
     cursor = tag.end + 1;
+    if (!inertContainers.length) icons.boundary(tag, html.slice(start, cursor));
+    if (tag.name === "svg") {
+      if (tag.closing || inertContainers.length || (startTagCount += 2) > PRODUCTION_HTML_TAG_LIMIT
+        || visibilityElements.length + 2 > PRODUCTION_HTML_DEPTH_LIMIT
+        || !["button", "a", "h2", "span"].includes(visibilityElements.at(-1)?.name)
+        || (!footerElements.length && (siteHeaderStart < 0 || siteHeaderSha256))
+        || footerElements.some((element) => element.tag.attributes.get("class") === "footer-legal")) return null;
+      cursor = icons.consume(html, start, cursor);
+      if (cursor < 0) return null;
+      continue;
+    }
     if (PRODUCTION_AMBIGUOUS_TREE_ELEMENTS.has(tag.name)) return null;
     if (!tag.closing && ++startTagCount > PRODUCTION_HTML_TAG_LIMIT) return null;
     if (!tag.closing && productionTagHasEventHandler(tag)) return null;
@@ -3934,6 +3992,7 @@ function readActiveProductionHtml(html, {
     }
   }
 
+  if (!icons.valid()) return null;
   if (resourceFlightEnvelopeIndex >= 0) {
     let normalizedFlight = canonicalizeProductionFlightResourceEnvelopeStreamWithProfile(
       resourceFlightPayloadStream, nextStaticBuildIds, null, null, resourceProfile === "home",

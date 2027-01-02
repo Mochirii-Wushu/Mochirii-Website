@@ -41,6 +41,8 @@ const leaderDashboard = read("apps/web/components/member-workflow/LeaderDashboar
 const memberProfilesClient = read("apps/web/lib/member-profiles/visible-profile-cards.ts");
 const profileClient = read("apps/web/lib/supabase/profile.ts");
 const memberProfileShared = read("supabase/functions/_shared/member-profiles.ts");
+const legacyProfileReader = read("supabase/functions/_shared/legacy-profile-reader.ts");
+const mediaQueue = read("supabase/functions/list-member-profile-media-queue/index.ts");
 const listMemberProfiles = read("supabase/functions/list-member-profiles/index.ts");
 const getMemberProfile = read("supabase/functions/get-member-profile/index.ts");
 const visibleProfileCards = read("supabase/functions/list-visible-profile-cards/index.ts");
@@ -197,28 +199,25 @@ assertRegex("profile client", profileClient, /\.update\(\s*clean\s*\)/, "Profile
   "avatar: 50 * 1024 * 1024",
   "banner: 50 * 1024 * 1024",
   "requireActiveMember",
-  "titleFromRoles",
+  "recentVerification(profile.discord_verified_at)",
+  "private, no-store",
 ].forEach((snippet) => assertIncludes("member profile shared edge", memberProfileShared, snippet));
 
+assertIncludes("list member profiles", listMemberProfiles, 'handleLegacyProfileReader(req, "directory")');
+assertIncludes("get member profile", getMemberProfile, 'handleLegacyProfileReader(req, "profile")');
+assertIncludes("visible profile cards", visibleProfileCards, 'handleLegacyProfileReader(req, "cards")');
 [
-  "requireActiveMember(req)",
-  "profile_public_enabled",
-  "signedUrl",
-].forEach((snippet) => assertIncludes("list member profiles", listMemberProfiles, snippet));
-
-[
-  "requireActiveMember(req)",
-  "profile_public_enabled",
-  "signedUrl",
-].forEach((snippet) => assertIncludes("get member profile", getMemberProfile, snippet));
-
-[
-  "profile_cards_not_configured",
-  "slugs",
-  "hasApprovedAvatar",
-  "profileHref: \"\"",
-  "signedUrl",
-].forEach((snippet) => assertIncludes("visible profile cards", visibleProfileCards, snippet));
+  "requireActiveMember", "directory_retired", "MOCHIRII_LEGACY_PROFILE_READER_ENABLED",
+  "mochi_profile_v1", 'p_operation: "view"', "alias: profile.alias, verified: true",
+  "profiles: [], count: 0", "private, no-store",
+].forEach((snippet) => assertIncludes("legacy profile reader", legacyProfileReader, snippet));
+assertIncludes("retired media queue", mediaQueue, "410");
+assertIncludes("retired media queue", mediaQueue, "requireModeratorAccess");
+for (const source of [legacyProfileReader, memberProfileShared, mediaQueue]) {
+  for (const snippet of ["signedMediaUrl", "createSignedUrl", "storagePath:", "discordHandle:", "gameUid:"]) {
+    assertNotIncludes("private profile boundary", source, snippet);
+  }
+}
 
 [
   "MEMBER_GALLERY_BUCKET",

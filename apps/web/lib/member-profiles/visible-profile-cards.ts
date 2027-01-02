@@ -43,7 +43,7 @@ export async function listVisibleProfileCards(
     new Set(slugs.map((slug) => String(slug || "").trim().toLowerCase()).filter(Boolean)),
   ).slice(0, 12);
 
-  if (!cleanSlugs.length) return { ok: true, data: { profiles: [], count: 0 } };
+  if (process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1" || !cleanSlugs.length) return { ok: true, data: { profiles: [], count: 0 } };
 
   try {
     const response = await fetch(publicProfileCardsUrl(), {

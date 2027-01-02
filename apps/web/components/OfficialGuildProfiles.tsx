@@ -1,23 +1,18 @@
+import { Phrase } from "@/components/locale/Locale";
 import Image from "next/image";
 import {
-  FOOTER_GUILD_PROFILES,
   HEADER_GUILD_PROFILES,
   type OfficialGuildProfile,
 } from "@/lib/public-urls";
 
 type OfficialGuildProfilesProps = {
-  placement: "header" | "mobile" | "footer";
+  placement: "header" | "mobile";
   onNavigate?: () => void;
 };
-
-function profilesFor(placement: OfficialGuildProfilesProps["placement"]) {
-  return placement === "footer" ? FOOTER_GUILD_PROFILES : HEADER_GUILD_PROFILES;
-}
 
 const placementLabels: Record<OfficialGuildProfilesProps["placement"], string> = {
   header: "Official Mōchirīī social profiles in the Guild menu",
   mobile: "Official Mōchirīī social profiles in the mobile menu",
-  footer: "Official Mōchirīī social profiles in the footer",
 };
 
 function OfficialGuildProfileLink({
@@ -63,7 +58,7 @@ function OfficialGuildProfileLink({
 }
 
 export function OfficialGuildProfiles({ placement, onNavigate }: OfficialGuildProfilesProps) {
-  const profiles = profilesFor(placement);
+  const profiles = HEADER_GUILD_PROFILES;
 
   return (
     <div
@@ -72,10 +67,8 @@ export function OfficialGuildProfiles({ placement, onNavigate }: OfficialGuildPr
       aria-label={placementLabels[placement]}
       data-official-profiles={placement}
     >
-      {placement === "footer" ? (
-        <h2 className="footer-col-title official-profiles-title">Official Social Profiles</h2>
-      ) : placement === "header" ? (
-        <div className="official-profiles-title">Official Social Profiles</div>
+      {placement === "header" ? (
+        <div className="official-profiles-title"><Phrase id="Official Social Profiles" /></div>
       ) : null}
       <ul className="official-profile-list">
         {profiles.map((profile) => (

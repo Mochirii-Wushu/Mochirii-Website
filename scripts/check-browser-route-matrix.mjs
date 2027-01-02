@@ -258,7 +258,7 @@ async function inspectRoute(context, route, viewport) {
     const iframes = [...document.querySelectorAll("iframe")];
     const inputs = [...document.querySelectorAll("input, textarea, select")];
     const readabilityPanels = inspectReadabilityPanels(readabilitySelectors);
-    const footerColumns = document.querySelector(".footer-cols");
+    const footerColumns = document.querySelector(".footer-bottom");
     const footerBounds = footerColumns?.getBoundingClientRect();
     const footerColumnBounds = footerColumns
       ? [...footerColumns.children].map((element) => element.getBoundingClientRect())

@@ -1,3 +1,4 @@
+import { gallerySharePreviewPath } from "../_shared/gallery-thumbnail.ts";
 import { withProtectedCors } from "../_shared/cors.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import {
@@ -58,6 +59,9 @@ async function handleRequest(req: Request): Promise<Response> {
   if (!bodyResult.ok) return bodyResult.response;
 
   const requestedStatus = normalizeStatus(bodyResult.body.status);
+  const value = Number(bodyResult.body.page);
+  const page = Number.isInteger(value) ? Math.max(1, Math.min(10000, value)) : 1;
+  const offset = (page - 1) * QUEUE_LIMIT;
   const summary: Record<string, number | string> = { status: requestedStatus, total: 0, shown: 0 };
 
   const countResults = await Promise.all(
@@ -96,7 +100,7 @@ async function handleRequest(req: Request): Promise<Response> {
   let jobQuery = access.adminClient
     .from("gallery_instagram_publish_jobs")
     .select("id,submission_id,status,eligibility_reason,caption,alt_text,instagram_media_id,instagram_permalink,last_error,attempt_count,published_by,published_at,created_at,updated_at")
-    .limit(QUEUE_LIMIT);
+    .range(offset, offset + QUEUE_LIMIT - 1);
 
   if (requestedStatus !== "all") {
     jobQuery = jobQuery.eq("status", requestedStatus);
@@ -104,7 +108,8 @@ async function handleRequest(req: Request): Promise<Response> {
 
   const { data: jobData, error: jobError } = await jobQuery
     .order("updated_at", { ascending: false })
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false });
 
   if (jobError) {
     console.error("list-instagram-publish-queue job lookup failed", {
@@ -142,7 +147,7 @@ async function handleRequest(req: Request): Promise<Response> {
   if (submissionIds.length > 0) {
     const { data: submissionData, error: submissionError } = await access.adminClient
       .from("gallery_submissions")
-      .select("id,user_id,storage_bucket,storage_path,original_filename,mime_type,size_bytes,title,caption,category,status,reviewed_at,created_at,submission_source,discord_guild_id,discord_channel_id,discord_message_id,discord_attachment_id,discord_user_id,instagram_opt_in,instagram_opt_in_at,instagram_opt_in_source,instagram_opt_in_copy_version")
+      .select("id,user_id,storage_bucket,storage_path,original_filename,mime_type,size_bytes,title,caption,category,status,reviewed_at,created_at,submission_source,discord_guild_id,discord_channel_id,discord_message_id,discord_attachment_id,discord_user_id,instagram_opt_in,instagram_opt_in_at,instagram_opt_in_source,instagram_opt_in_copy_version,content_sha256,display_webp_path")
       .in("id", submissionIds);
 
     if (submissionError) {
@@ -248,16 +253,17 @@ async function handleRequest(req: Request): Promise<Response> {
     const jobId = safeString(job.id, 80) || "";
     const submissionId = safeString(job.submission_id, 80) || "";
     const submission = submissionsById.get(submissionId) || {};
-    const bucket = safeString(submission.storage_bucket, 80) || MEMBER_GALLERY_BUCKET;
-    const storagePath = safeString(submission.storage_path, 1000);
+    const storagePath = job.status !== "canceled" && VALID_STATUSES.has(String(job.status))
+      ? gallerySharePreviewPath(submission)
+      : null;
     let signedPreviewUrl: string | null = null;
     let previewError: string | null = null;
 
-    if (bucket !== MEMBER_GALLERY_BUCKET || !storagePath) {
+    if (!storagePath) {
       previewError = "invalid_storage_reference";
     } else {
       const { data: signedData, error: signedError } = await access.adminClient.storage
-        .from(bucket)
+        .from(MEMBER_GALLERY_BUCKET)
         .createSignedUrl(storagePath, SIGNED_URL_SECONDS);
 
       if (signedError || !signedData?.signedUrl) {
@@ -281,6 +287,8 @@ async function handleRequest(req: Request): Promise<Response> {
 
     queue.push({
       id: jobId,
+      needsVerification: job.status === "failed" || job.status === "publishing" ||
+        (job.status === "queued" && (!submission.content_sha256 || !submission.instagram_opt_in)),
       status: safeString(job.status, 40),
       eligibilityReason: safeString(job.eligibility_reason, 300),
       caption: safeString(job.caption, 2200),
@@ -319,8 +327,6 @@ async function handleRequest(req: Request): Promise<Response> {
         sizeBytes: Number(submission.size_bytes || 0),
         createdAt: safeString(submission.created_at, 80),
         reviewedAt: safeString(submission.reviewed_at, 80),
-        storageBucket: bucket,
-        storagePath,
         instagramOptIn: submission.instagram_opt_in === true,
         instagramOptInAt: safeString(submission.instagram_opt_in_at, 80),
         instagramOptInSource: safeString(submission.instagram_opt_in_source, 80),
@@ -336,6 +342,8 @@ async function handleRequest(req: Request): Promise<Response> {
     ok: true,
     data: {
       jobs: queue,
+      pagination: { page, pageSize: QUEUE_LIMIT, hasPrevious: page > 1,
+        hasNext: offset + queue.length < Number(requestedStatus === "all" ? summary.total : summary[requestedStatus]) },
       count: queue.length,
       status: requestedStatus,
       summary,

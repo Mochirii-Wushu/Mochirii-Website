@@ -1,9 +1,10 @@
+import homeData from "@/public/data/home.json";
 import spotlightData from "@/public/data/spotlight.json";
 import guildScheduleData from "@/public/data/guild-schedule.json";
 import { spotlightScheduleDate } from "@/lib/guild-schedule";
 import { getCurrentSpotlightWinner } from "@/lib/supabase/spotlight";
 import { BodyPageMarker } from "../BodyPageMarker";
-import { spotlightAppreciationLines, spotlightMonthKey } from "../spotlight-content";
+import { spotlightAppreciationLines, spotlightMonthKey, spotlightWinnerName } from "../spotlight-content";
 import { SpotlightWinnerTitle } from "../SpotlightWinnerTitle";
 import { BadgeRow, formatDateUTC, MetaRow, PageHero, ProseStack, text } from "../common";
 import { record, strings } from "../page-helpers";
@@ -15,7 +16,9 @@ export async function SpotlightPage() {
   const winner = await getCurrentSpotlightWinner();
   const winnerMonth = spotlightMonthKey(winner, "");
   const spotlightDate = winnerMonth || spotlightScheduleDate(guildScheduleData, spotlight.date);
-  const appreciation = spotlightAppreciationLines(spotlight.body, winner);
+  const appreciation = spotlightWinnerName(winner)
+    ? spotlightAppreciationLines(spotlight.body, winner)
+    : [homeData.spotlight.fallbackIntro, ...strings(spotlight.body).filter(line => !line.includes("{{winnerName}}"))];
 
   return (
     <>
@@ -37,7 +40,7 @@ export async function SpotlightPage() {
         meta={<MetaRow items={[spotlightDate ? formatDateUTC(spotlightDate) : "", spotlight.tag]} />}
         intro={
           <p id="spotlightIntro" className="lede">
-            {text(spotlight.intro)}
+            {homeData.copy.spotlightIntro}
           </p>
         }
         badges={<BadgeRow id="spotlightBadges" items={strings(spotlight.badges, 10)} />}

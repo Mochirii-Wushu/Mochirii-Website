@@ -206,10 +206,9 @@ assertMatches(
 [
   "PROFILE_MEDIA_LIMITS",
   "recentVerification(profile.discord_verified_at)",
-  "discordHandle",
-  "gameUid",
-  "region",
-  "signedMediaUrl",
+  "private, no-store",
+  "has_required_discord_roles",
+  "member_status",
 ].forEach((snippet) => assertIncludes("shared member profiles", sharedMemberProfiles, snippet));
 
 [
@@ -231,13 +230,8 @@ assertNotIncludes("shared Supabase service role", supabaseServiceRole, "console.
 assertIncludes("verify discord member", verifyDiscordMember, "discord_handle: discordUsername || discordGlobalName");
 
 [
-  "CORS_HEADERS",
-  "new Response(\"ok\", { headers: CORS_HEADERS })",
-  "profile_public_enabled",
-  "hasFilledPublicProfile",
-  "titleFromRoles",
-  "signedMediaUrl",
-  "profileHref: \"\"",
+  'handleLegacyProfileReader(req, "cards")',
+  "../_shared/legacy-profile-reader.ts",
 ].forEach((snippet) => assertIncludes("visible profile cards", visibleProfileCards, snippet));
 
 assertNotIncludes("css", css, "MEMBER PROFILES");

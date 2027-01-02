@@ -32,6 +32,15 @@ export async function listGalleryReviewQueue(options: {
   });
 }
 
+export async function deferSocialReview(submissionId: string, platform: "facebook" | "tiktok", reason: string) {
+  return invokeEdgeFunction("moderate-gallery-submission", {
+    submission_id: submissionId,
+    action: "defer-social",
+    platform,
+    reason: reason.trim().slice(0, 500),
+  });
+}
+
 export async function moderateGallerySubmission(
   submissionId: string,
   action: string,
@@ -99,9 +108,9 @@ export async function reviewMemberVerification({
   });
 }
 
-export async function listInstagramPublishQueue(options: { status?: string } = {}) {
+export async function listInstagramPublishQueue(options: { status?: string; page?: number } = {}) {
   const status = String(options.status || "queued").trim().toLowerCase() || "queued";
-  return invokeEdgeFunction<InstagramPublishQueue>("list-instagram-publish-queue", { status });
+  return invokeEdgeFunction<InstagramPublishQueue>("list-instagram-publish-queue", { status, page: options.page ?? 1 });
 }
 
 export async function checkInstagramApiStatus() {

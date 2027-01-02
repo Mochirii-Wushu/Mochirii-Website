@@ -121,6 +121,9 @@ export type GallerySubmission = {
   discord_attachment_id?: string | null;
   discord_user_id?: string | null;
   instagram_opt_in?: boolean | null;
+  facebook_opt_in?: boolean | null;
+  tiktok_opt_in?: boolean | null;
+  gallery_credit_alias?: string | null;
   instagram_opt_in_at?: string | null;
   instagram_opt_in_source?: string | null;
   instagram_opt_in_copy_version?: string | null;
@@ -131,6 +134,10 @@ export type GallerySubmissionMetadata = {
   caption?: string | null;
   category?: string | null;
   instagramOptIn?: boolean | null;
+  facebookOptIn?: boolean;
+  tiktokOptIn?: boolean;
+  galleryPermission?: boolean;
+  creditAlias?: string;
 };
 
 export type VerificationResponse = {
@@ -253,6 +260,14 @@ export type GalleryReviewSubmission = {
   instagramOptInAt?: string | null;
   instagramOptInSource?: string | null;
   instagramOptInCopyVersion?: string | null;
+  facebookOptIn?: boolean;
+  tiktokOptIn?: boolean;
+  galleryCreditAlias?: string | null;
+  preparedPair?: boolean;
+  canPrepare?: boolean;
+  mediaReady?: boolean;
+  duplicateCount?: number;
+  socialJobs?: Array<{ platform: string; status: string; updatedAt?: string | null }>;
   moderationEvents?: GalleryModerationEvent[];
 };
 
@@ -296,6 +311,7 @@ export type InstagramPublishEvent = {
 };
 
 export type InstagramPublishJob = {
+  needsVerification?: boolean;
   id?: string | null;
   status?: InstagramPublishJobStatus | string | null;
   eligibilityReason?: string | null;
@@ -316,6 +332,7 @@ export type InstagramPublishJob = {
 
 export type InstagramPublishQueue = {
   jobs: InstagramPublishJob[];
+  pagination?: GalleryReviewQueue["pagination"];
   count?: number;
   status?: string;
   signedUrlSeconds?: number;

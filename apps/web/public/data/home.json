@@ -2,7 +2,7 @@
   "copy": {
     "bulletinIntro": "Check the next event, current raffle & latest announcement.",
     "doorsIntro": "Use these pages to join the guild, review ranks, find leaders & read the rules.",
-    "spotlightIntro": "Each month, members recognize one person for a specific contribution.",
+    "spotlightIntro": "Each month, one active website member is selected at random.",
     "galleryIntro": "Recent screenshots from combat, exploration, events & member gatherings."
   },
   "celebrationSplash": {
@@ -18,7 +18,7 @@
     "atmosphereImage": "",
     "descriptor": [
       "Mōchirīī is an Asia Pacific guild for casual Where Winds Meet players. We organize teams, events, raffles, guides & member projects.",
-      "Discord handles onboarding & event planning. The website keeps guild rules, ranks, leaders, updates, screenshots, social posts & forums in one place."
+      "Discord handles onboarding & event planning."
     ],
     "badges": [
       "Cross-Platform",
@@ -98,12 +98,12 @@
   "spotlight": {
     "tag": "Current Spotlight",
     "title": "Member Spotlight",
-    "summary": "Selected from active website members for this month’s guild Spotlight.",
-    "fallbackIntro": "Each month, one active website member is selected for the guild Spotlight.",
+    "summary": "Celebrating this month’s guild Spotlight member.",
+    "fallbackIntro": "No member has been announced for this month.",
     "recognitions": [
       {
         "monthKey": "2026-08-01",
-        "summary": "Recognized for helping members & contributing to guild activities."
+        "summary": "Celebrating our August 2026 Spotlight member."
       }
     ],
     "image": "./assets/img/featured/spotlight.webp",

@@ -30,7 +30,7 @@ export function SpotifyPage() {
         center={false}
         intro={
           <div className="prose-stack">
-            <p className="muted">Soft music for reading, roaming & late-night guild hours.</p>
+            <p className="muted">Music for reading, roaming & late-night guild hours.</p>
           </div>
         }
       />

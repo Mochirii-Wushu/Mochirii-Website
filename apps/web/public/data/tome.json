@@ -81,7 +81,7 @@
         "title": "Disputes",
         "items": [
           "Move disagreements to private messages before they spread.",
-          "Ask middle leadership about routine concerns. Hall Leaders handle repeated or hall-wide issues.",
+          "Ask Kitoko or the Lotus Warden about routine concerns. Take unresolved issues to the Vice Leader.",
           "State what happened, own your part & agree on the next step."
         ]
       },
@@ -101,7 +101,7 @@
     "title": "Participation",
     "description": "Rhythm is our pace: enough structure to meet & grow, enough ease to keep play restful.",
     "image": "./assets/img/tome/rituals.webp",
-    "captionTitle": "A gentle pace",
+    "captionTitle": "Pace",
     "caption": "Mōchirīī favors patient participation & leaves room for real life.",
     "pills": ["Gather", "Practice", "Rest"],
     "note": "Post plans early, communicate changes plainly & keep the pace in reach.",
@@ -119,7 +119,7 @@
         "description": "Patch notes that affect builds & guild decisions are shared with enough lead time to plan."
       },
       {
-        "title": "Quiet Time",
+        "title": "Free Time",
         "description": "Roam, farm, craft, or chat while staying connected to the guild at a pace that leaves room for real life."
       }
     ]
@@ -143,6 +143,6 @@
         "description": "Handle setbacks without insults, blame, or public arguments."
       }
     ],
-    "ranksHref": "./join.html"
+    "ranksHref": "./ranks.html"
   }
 }

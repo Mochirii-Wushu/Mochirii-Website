@@ -38,5 +38,30 @@
     "path": "apps/web/lib/spinner/replay/renderer.ts",
     "fragment": "Mochirii Emoji",
     "reason": "Stable internal canvas font-family identifier."
+  },
+  {
+    "path": "apps/web/lib/site-navigation.ts",
+    "fragment": "label: \"Mochirii Shop\"",
+    "reason": "Approved storefront name on the guild navigation link."
+  },
+  {
+    "path": "apps/web/app/shop/page.tsx",
+    "fragment": "Mochirii Cosmetics",
+    "reason": "Neutral Coming Soon title and description for the approved store name."
+  },
+  {
+    "path": "apps/web/components/locale/dictionary.ts",
+    "fragment": "Mochirii Cosmetics",
+    "reason": "Keep the store name unchanged in the translated placeholder."
+  },
+  {
+    "path": "apps/web/components/discovery/read-index.ts",
+    "fragment": "Mochirii Cosmetics",
+    "reason": "Use the exact placeholder heading in site search."
+  },
+  {
+    "path": "apps/web/lib/guild-search.ts",
+    "fragment": "Mochirii Cosmetics",
+    "reason": "Match searches to the named store placeholder only."
   }
 ]

@@ -1,3 +1,4 @@
+import { Phrase } from "@/components/locale/Locale";
 import Image from "next/image";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { formatPublicDate } from "@/lib/public-date";
@@ -86,7 +87,7 @@ export function BadgeRow({
   if (!cleaned.length) return null;
 
   return (
-    <div id={id} className={className} aria-label={label}>
+    <div id={id} className={className} role={label ? "group" : undefined} aria-label={label}>
       {cleaned.map((item) => (
         <span key={`${item.label}-${item.href || "text"}`}>
           {item.href ? (
@@ -117,7 +118,7 @@ export function MetaRow({
   if (!cleaned.length) return null;
 
   return (
-    <div className="meta-row" aria-label={label}>
+    <div className="meta-row" role={label ? "group" : undefined} aria-label={label}>
       {cleaned.map((item, index) => (
         <Fragment key={item}>
           {index > 0 ? (
@@ -148,7 +149,7 @@ export function ProseStack({
   return (
     <div id={id} className={className}>
       {cleanLines.length ? (
-        cleanLines.map((line) => <p key={line}>{line}</p>)
+        cleanLines.map((line) => <p key={line}><Phrase id={line} /></p>)
       ) : (
         <p className="muted">{fallback}</p>
       )}
@@ -201,6 +202,7 @@ export function PageHero({
               src={publicPath(atmosphere)}
               alt=""
               className="page-hero__atmos"
+              loading="lazy"
               decoding="async"
               aria-hidden="true"
             />
@@ -211,10 +213,10 @@ export function PageHero({
       <div className="container hero-overlap">
         <section className={`glass-card glass-card--strong glass-pad hero-intro${center ? " center-stack" : ""}`}>
           <p className="kicker" id={`${page}Kicker`}>
-            {kicker}
+            {typeof kicker === "string" ? <Phrase id={kicker} /> : kicker}
           </p>
           <h1 className="display-title" id={`${page}Heading`}>
-            {title}
+            {typeof title === "string" ? <Phrase id={title} /> : title}
           </h1>
           {meta}
           {intro}

@@ -10,7 +10,7 @@
       "label": "Facebook",
       "accountLabel": "mochiriiguild",
       "href": "https://www.facebook.com/mochiriiguild/",
-      "surfaces": ["header", "footer"],
+      "surfaces": ["header"],
       "markAsset": null
     },
     {
@@ -18,15 +18,15 @@
       "label": "Instagram",
       "accountLabel": "@mochirii_guild",
       "href": "https://www.instagram.com/mochirii_guild/",
-      "surfaces": ["header", "footer"],
+      "surfaces": ["header"],
       "markAsset": null
     },
     {
       "id": "tiktok",
       "label": "TikTok",
-      "accountLabel": "@mochiriiguild",
-      "href": "https://www.tiktok.com/@mochiriiguild",
-      "surfaces": ["header", "footer"],
+      "accountLabel": "@mochirii_guild",
+      "href": "https://www.tiktok.com/@mochirii_guild",
+      "surfaces": ["header"],
       "markAsset": null
     },
     {
@@ -34,7 +34,7 @@
       "label": "Twitch",
       "accountLabel": "mochiriiguild",
       "href": "https://www.twitch.tv/mochiriiguild",
-      "surfaces": ["header", "footer"],
+      "surfaces": ["header"],
       "markAsset": null
     },
     {
@@ -42,7 +42,7 @@
       "label": "YouTube",
       "accountLabel": "@MochiriiGuild",
       "href": "https://www.youtube.com/@MochiriiGuild",
-      "surfaces": ["header", "footer"],
+      "surfaces": ["header"],
       "markAsset": null
     }
   ]

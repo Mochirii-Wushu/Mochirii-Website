@@ -45,10 +45,11 @@ function fixture() {
     },
   };
   const deps: MemberSyncDependencies = {
+    inventory: { guildId: payload.guild_id, channels: ["1468658915594997760","1480143854014300335"] },
     secret, botConfigured: true, admin: () => { calls.push("admin"); return admin; },
     channels: () => { calls.push("channels"); return Promise.resolve([
-      { id: "1468658915594997760", name: "pending", permission_overwrites: [] },
-      { id: "1480143854014300335", name: "apply", permission_overwrites: [{ id: payload.guild_id, type: 0, allow: "1024", deny: "0" }] },
+      { id: "1468658915594997760", name: "pending", guild_id: payload.guild_id, permission_overwrites: [] },
+      { id: "1480143854014300335", name: "apply", guild_id: payload.guild_id, permission_overwrites: [{ id: payload.guild_id, type: 0, allow: "1024", deny: "0" }] },
     ]); },
     roles: () => Promise.resolve([]), member: () => Promise.resolve({ user: { id: user }, roles: ["1468659807736299520"] }),
     write: () => { calls.push("discord-write"); if (failWrite) throw new TypeError("Ambiguous provider failure"); return Promise.resolve(); },

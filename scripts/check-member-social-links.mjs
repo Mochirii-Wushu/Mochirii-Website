@@ -117,7 +117,7 @@ includes("bounded create client", client, '.rpc("create_member_social_link"');
 includes("atomic reorder client", client, '.rpc("reorder_member_social_links"');
 includes("client", client, '.eq("user_id", userId)');
 includes("client", client, '.eq("is_visible", true)');
-includes("Account", account, "<MemberSocialLinks currentUserId={user.id} />");
+includes("Account", account, "<MemberSocialLinks key={user.id} currentUserId={user.id} />");
 includes("sharing", component, "navigator.share");
 includes("copy fallback", component, "navigator.clipboard.writeText");
 includes("authenticated shared-link view", component, "listVisibleMemberSocialLinks");

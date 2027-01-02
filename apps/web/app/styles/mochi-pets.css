@@ -49,16 +49,6 @@
   align-content:start;
 }
 
-.mochi-game-shell--concept{
-  grid-template-columns:minmax(280px, .82fr) minmax(420px, 1.18fr);
-  grid-template-areas:"scene status";
-  align-items:stretch;
-}
-
-.mochi-game-shell--concept .mochi-game-status{
-  align-items:center;
-}
-
 .mochi-game-shell--unlocked{
   grid-template-columns:minmax(280px, .82fr) minmax(420px, 1.18fr);
   grid-template-areas:
@@ -332,7 +322,6 @@
 }
 
 @media (max-width:980px){
-  .mochi-game-shell--concept,
   .mochi-game-shell--locked,
   .mochi-game-shell--unlocked{
     grid-template-columns:1fr;
@@ -344,12 +333,6 @@
       "gate"
       "scene"
       "notes";
-  }
-
-  .mochi-game-shell--concept{
-    grid-template-areas:
-      "status"
-      "scene";
   }
 
   .mochi-game-shell--unlocked{

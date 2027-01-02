@@ -5,6 +5,10 @@ import { SITE_ORIGIN } from "./lib/public-urls.mjs";
 
 const baseUrl = process.env.SMOKE_BASE_URL || "http://127.0.0.1:8765";
 enforceProductionGalleryMatrixGuard({ baseUrl, siteOrigin: SITE_ORIGIN });
+const inertReview = process.argv.includes("--inert-review");
+if (inertReview && !/^http:\/\/(?:localhost|127\.0\.0\.1):\d{1,5}$/.test(baseUrl)) {
+  throw new Error("The inert review requires a loopback build.");
+}
 const screenshotDirectory = path.resolve(
   process.env.SMOKE_SCREENSHOT_DIR || ".artifacts/operations/universal-lightbox",
 );
@@ -191,6 +195,13 @@ async function bridgeWebKitLocalHttps(context, secureBaseUrl) {
 
 function watchBrowserErrors(page, surfaceLabel, engineLabel) {
   const errors = [];
+  if (inertReview) {
+    page.on("request", request => {
+      if (new URL(request.url()).pathname.endsWith("/functions/v1/list-approved-gallery-submissions")) {
+        errors.push("Protected review requested the live Gallery feed.");
+      }
+    });
+  }
   page.on("pageerror", (error) => errors.push(`${surfaceLabel} page error: ${error.message}`));
   page.on("console", (message) => {
     if (message.type() === "error") {
@@ -266,10 +277,10 @@ async function verifyAccessibleNames(page, surface) {
   );
   await assertComputedAccessibleName(
     page,
-    page.locator(".footer-brand-link"),
+    page.locator(".footer-legal a[href='/privacy']"),
     "link",
-    brandName,
-    "Footer brand",
+    "Privacy",
+    "Footer privacy",
   );
 
   const featured = page.locator("#featuredBulletin");
@@ -489,7 +500,7 @@ async function waitUntilInteractive(page, surface) {
 async function prepareSurfacePage(context, surface, engineLabel, resolvedBaseUrl = baseUrl) {
   const page = await context.newPage();
   const assertNoBrowserErrors = watchBrowserErrors(page, surface.label, engineLabel);
-  const approvedFeedRequest = surface.key === "gallery"
+  const approvedFeedRequest = surface.key === "gallery" && !inertReview
     ? page.waitForRequest((request) =>
         new URL(request.url()).pathname.endsWith("/functions/v1/list-approved-gallery-submissions"),
       )
@@ -1518,6 +1529,15 @@ async function verifyEngine(engine) {
     const selectedSources = new Map();
     for (const surface of surfaces) {
       prepared.push(await prepareSurfacePage(context, surface, engine.label, resolvedBaseUrl));
+    }
+
+    // A 320px window with a conventional 15px scrollbar leaves 305px for the header.
+    for (const { page } of prepared) {
+      await page.setViewportSize({ width: 305, height: 780 });
+      await page.evaluate(() => document.fonts.ready);
+      const menu = await page.locator("#menu-btn").boundingBox();
+      assert(menu && menu.width >= 36 && menu.height >= 36 && menu.x >= 0 && menu.x + menu.width <= 305,
+        `${engine.label}: mobile menu button must fit at 305px.`);
     }
 
     for (const viewport of viewports) {

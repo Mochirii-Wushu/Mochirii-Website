@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceBaseCommit": "3a59633a9ba9319f35be8ec7de758e9238032a96",
+  "sourceBaseCommit": "722578b5ed247180bbda55db9849863b5744f6c3",
   "publicSafe": true,
   "coverage": {
     "appRouterPageMetadata": "matrix_complete_source_only",
@@ -10,23 +10,23 @@
     "phase4Exit": "not_claimed"
   },
   "summary": {
-    "metadataRoutes": 28,
+    "metadataRoutes": 30,
     "indexedMetadataRoutes": 17,
-    "nonindexedMetadataRoutes": 11,
+    "nonindexedMetadataRoutes": 13,
     "publicFiles": 250,
-    "publicBytes": 50245776,
-    "sourceFiles": 43
+    "publicBytes": 50629083,
+    "sourceFiles": 45
   },
   "sourceCatalog": [
     {
       "path": "apps/web/app/[...not-found]/page.tsx",
-      "bytes": 306,
-      "sha256": "F5867393F7A424F932B6DC28FC2B794DA6A8CDB85099047D2450FB51F9497D6F"
+      "bytes": 1813,
+      "sha256": "F9D4D066DB5447F94401CD92F899313F2B7A8995AD2132A230C7949C64E0A685"
     },
     {
       "path": "apps/web/app/account/page.tsx",
-      "bytes": 2167,
-      "sha256": "864D56813DC16654CAEB71536FD40F07878DC90AD53D66B65EB79BDD8B66CF70"
+      "bytes": 3195,
+      "sha256": "EA9EDEFE057B91FE99058F4C1A904D448BC39BD8BC44093DFD999B4EFBFCB037"
     },
     {
       "path": "apps/web/app/announcements/page.tsx",
@@ -49,6 +49,11 @@
       "sha256": "826AECCC3C88B706D614D565A49149590F13B1674F8A5AE7148F7FDAE3F58650"
     },
     {
+      "path": "apps/web/app/forums/page.tsx",
+      "bytes": 957,
+      "sha256": "0252FC0254A1E59092CD5A9A792D3E4D5067BC6127735D8BB2B5D471C73B2D33"
+    },
+    {
       "path": "apps/web/app/gallery-submit/page.tsx",
       "bytes": 2200,
       "sha256": "61239B6431CFABB0C8CC6E53F4490BB5FD4D58A5DA9203EF11002D2CC3F290F6"
@@ -65,8 +70,8 @@
     },
     {
       "path": "apps/web/app/games/mochi-pets/page.tsx",
-      "bytes": 908,
-      "sha256": "E485125CDE3CC89F8894703F9A878656820E0BD9AE800213B15324D3EA9DE316"
+      "bytes": 968,
+      "sha256": "7D2585E9B5DEBC38121C0F03B26A674E22CD443E351BC6B7BD3D374E25A9F1FE"
     },
     {
       "path": "apps/web/app/join/page.tsx",
@@ -75,13 +80,13 @@
     },
     {
       "path": "apps/web/app/layout.tsx",
-      "bytes": 2361,
-      "sha256": "3176BB878FBDEC921355229611F5F7DA33CBE3EA27C8C847AE78B4745E3AE68E"
+      "bytes": 2740,
+      "sha256": "F639FCF8BE6D0161A4B368CF9569A4B1D81E9129769FD72254CBCCDDDAB9FD1E"
     },
     {
       "path": "apps/web/app/leader-dashboard/page.tsx",
-      "bytes": 2191,
-      "sha256": "3622890780C5142787CAFE3F7EFF3B4E57DC85B593D43D4ABBFA24EE4401A95F"
+      "bytes": 2309,
+      "sha256": "A1E6A5F96904A1EE7F92F01E283978CA7AAB319F304409518E8DB36FF6126ECC"
     },
     {
       "path": "apps/web/app/leaders/page.tsx",
@@ -105,8 +110,8 @@
     },
     {
       "path": "apps/web/app/page.tsx",
-      "bytes": 23183,
-      "sha256": "BCBA1AE6F660CBCD04C58D134AF7673CE7699124A6DA26BB75CDF85A3D86659B"
+      "bytes": 24589,
+      "sha256": "1E6F6780B92B261C1C25A96A91A82C63AF7A06841C29D05EDC52921E1478CBBE"
     },
     {
       "path": "apps/web/app/privacy/page.tsx",
@@ -139,9 +144,14 @@
       "sha256": "0884C3138848C31D9CB44A616F7266C44543DE83A3C43C24523BB83EDE076E4D"
     },
     {
+      "path": "apps/web/app/shop/page.tsx",
+      "bytes": 850,
+      "sha256": "9513ADB95B0B41EFB9C45E37E18DAB339F7BE409EBB9DE9F1FD158A470EC9994"
+    },
+    {
       "path": "apps/web/app/social/page.tsx",
-      "bytes": 1234,
-      "sha256": "517B0EAFD9295893A61AD103FCB3E46263D015EB376D613C026C444641406C82"
+      "bytes": 1948,
+      "sha256": "A58CB4CDFFEC1BB0FA60C0A4F2828F63960C5071C30F7556A0AF3BB0A988430A"
     },
     {
       "path": "apps/web/app/spinner/[...not-found]/page.tsx",
@@ -180,33 +190,33 @@
     },
     {
       "path": "apps/web/components/public-pages/metadata.ts",
-      "bytes": 5383,
-      "sha256": "C23A9E63A88372EAD86CF4CD9B3BE66E1F6BFC7C27381FC1310A40B562BF1FAB"
+      "bytes": 5331,
+      "sha256": "3FF8006B3BEEAB664D0E55E9CD697AB332E1CB064F933DE63B99FEC1BBF1B9F6"
     },
     {
       "path": "apps/web/config/app-route-evidence.v1.json",
-      "bytes": 66971,
-      "sha256": "C0BC1D13CABDD33B825E3510DB13103B201492B73825C3D9A989142D064F01FC"
+      "bytes": 73090,
+      "sha256": "AB1E5F9E0053E2FCBE2FA3FCCEAFA8D46DFBFDB059549E203EDC74051FF2F8CE"
     },
     {
       "path": "apps/web/config/app-route-matrix.v1.json",
-      "bytes": 9270,
-      "sha256": "5759D76A177FFE23CDF2A2F9A4DE6A0BDEF7F454D8F9C66C604EEA662E3F97B2"
+      "bytes": 10029,
+      "sha256": "90797DA472EFB8A37F87E8569885242CD9D9B55A3B8BE7647D2CC88ED5A9C17A"
     },
     {
       "path": "package.json",
-      "bytes": 18730,
-      "sha256": "162E5BE50FDE6DFA89C1B43E67F20A6A5F63706F6D13F80310F98FE542C838A7"
+      "bytes": 19076,
+      "sha256": "51A3E4ED2B1EF5DFEB5FDCC3287C9F427903DB0B2C3F7C93F61E7EAD712C319A"
     },
     {
       "path": "scripts/check-all.mjs",
-      "bytes": 14247,
-      "sha256": "A1A5874896B8126EABC091CF82E3638F820654F8952D1A6EB46B30D9FB5C336A"
+      "bytes": 14905,
+      "sha256": "6A2326F06F069DAB71B9EC10E0AA0723C5B26B7163B34B9DCEE711FBBF768E07"
     },
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
-      "bytes": 13000,
-      "sha256": "81110086FF42EADF54E0D5BC68C0CA3823191124625A786EC2C1B69519E2DD99"
+      "bytes": 12999,
+      "sha256": "9AB48AC3F95628B92FE4690218FF2CF6811C2A1D0E3AAF67A9105E3DE003F8C8"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -215,23 +225,23 @@
     },
     {
       "path": "scripts/check-observability-metadata-smoke.mjs",
-      "bytes": 29788,
-      "sha256": "EFB2A7237B1E502E8E9DE84EA6F0692AED93142837F730B5BE6079A90BC0CF4D"
+      "bytes": 29883,
+      "sha256": "BF63A40826C61D20F65926D3201C684CDC6C399736A3D85CB2A6FB0C160D3BFA"
     },
     {
       "path": "scripts/lib/app-router-inventory.mjs",
-      "bytes": 59423,
-      "sha256": "D3D31B84E7F8FD14CBCCFFE5B38C6E665446EA2AA708E3F3C052678D6DA06056"
+      "bytes": 59510,
+      "sha256": "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008"
     },
     {
       "path": "scripts/lib/app-static-surface-inventory.mjs",
-      "bytes": 24913,
-      "sha256": "B0370216A311FC19A6206580806CD8312572F2589989C7038359D1F9D7547733"
+      "bytes": 25430,
+      "sha256": "AE8BF5FC4337044AE83E0D3D7E445D3A68316B1215EFDCC454D361DAE3F9CA4D"
     },
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
-      "bytes": 133123,
-      "sha256": "CBDD770B3E7D9396FA497F29A7BDD30E640777D382445B24BD620DAF58073C5C"
+      "bytes": 133283,
+      "sha256": "3E32C46930B7CC5202300D784BAC681E137B126159D408C5577C41E6D5D938D5"
     }
   ],
   "metadataRoutes": [
@@ -311,6 +321,19 @@
       "robotsPolicy": "default_index_follow",
       "sitemapPolicy": "included",
       "previewPolicy": "shared_public_image",
+      "terminalStatus": "in_progress"
+    },
+    {
+      "path": "/forums",
+      "source": "apps/web/app/forums/page.tsx",
+      "surface": "public",
+      "productionSmoke": false,
+      "metadataSource": "apps/web/app/forums/page.tsx",
+      "profile": "noindex_access",
+      "canonicalPolicy": "exact_route",
+      "robotsPolicy": "noindex_nofollow",
+      "sitemapPolicy": "excluded",
+      "previewPolicy": "not_asserted",
       "terminalStatus": "in_progress"
     },
     {
@@ -506,6 +529,19 @@
       "robotsPolicy": "default_index_follow",
       "sitemapPolicy": "included",
       "previewPolicy": "shared_public_image",
+      "terminalStatus": "in_progress"
+    },
+    {
+      "path": "/shop",
+      "source": "apps/web/app/shop/page.tsx",
+      "surface": "public",
+      "productionSmoke": false,
+      "metadataSource": "apps/web/app/shop/page.tsx",
+      "profile": "noindex_placeholder",
+      "canonicalPolicy": "exact_route",
+      "robotsPolicy": "noindex_follow",
+      "sitemapPolicy": "excluded",
+      "previewPolicy": "suppressed",
       "terminalStatus": "in_progress"
     },
     {
@@ -2028,8 +2064,8 @@
     {
       "url": "/assets/img/leaders/dharmapala.webp",
       "source": "apps/web/public/assets/img/leaders/dharmapala.webp",
-      "bytes": 92386,
-      "sha256": "AC0AF5EC137AA1BF629B7A9869192CA6ABE31C1F9931BEE569A277FE0051C156",
+      "bytes": 143352,
+      "sha256": "D0C79175FEEDEEB9BDB8BB2D3D699FC805C0DBEF435593E6C5C13B3E396C11A7",
       "category": "asset",
       "format": "webp"
     },
@@ -2060,8 +2096,8 @@
     {
       "url": "/assets/img/leaders/lotus_warden.webp",
       "source": "apps/web/public/assets/img/leaders/lotus_warden.webp",
-      "bytes": 170972,
-      "sha256": "EC9919609CEA639BB8C33EC6EB53243ED17B3BAE1813BF66421270DA612A7665",
+      "bytes": 251830,
+      "sha256": "90BD9EEF70BED45A17772AADEA3B0CFFF779123CD9D4604D6075D11976421E64",
       "category": "asset",
       "format": "webp"
     },
@@ -2076,8 +2112,8 @@
     {
       "url": "/assets/img/leaders/petal_keeper.webp",
       "source": "apps/web/public/assets/img/leaders/petal_keeper.webp",
-      "bytes": 111032,
-      "sha256": "1635632BDAE6FA25AF645A07779873C954E3196F41675B0152F66F1F99E045CF",
+      "bytes": 363272,
+      "sha256": "7644FD97FAC77DBBFEC6B5856C5D7EF212CA7750A89CAD0683E024C6636E168F",
       "category": "asset",
       "format": "webp"
     },
@@ -2468,24 +2504,24 @@
     {
       "url": "/data/announcements.json",
       "source": "apps/web/public/data/announcements.json",
-      "bytes": 2602,
-      "sha256": "108D1A78A6410E1201C95CC25CD4B7A704FED254DBCCFB3B122821FB75EF5C0E",
+      "bytes": 2534,
+      "sha256": "1E1D010A3095B65882D868EECC1184F3517BB0478CB9EB70BB352F2F41BE2CE6",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/events.json",
       "source": "apps/web/public/data/events.json",
-      "bytes": 2465,
-      "sha256": "FF5AB23EB6857634184B4D043DFE3085A120499488BBD796566890FB2417193C",
+      "bytes": 2429,
+      "sha256": "52206D114B496E1E95A4052B786839F0849F4C3AAD28BD6C243BFB9A9E595381",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/gallery.json",
       "source": "apps/web/public/data/gallery.json",
-      "bytes": 40121,
-      "sha256": "47E5948F9A84C030CA8658FB4A057F650792D8CAB1DD76C914DBE37F0BC8E650",
+      "bytes": 40104,
+      "sha256": "4A618244954AD98F72DAA88254DD125D2A64E69561073A2A360482D429370EDE",
       "category": "public_data",
       "format": "json"
     },
@@ -2500,24 +2536,24 @@
     {
       "url": "/data/home.json",
       "source": "apps/web/public/data/home.json",
-      "bytes": 4593,
-      "sha256": "CE649BAD5A70901178757D7712418C433EB474919D5B77CEBE89AE1146E27122",
+      "bytes": 4406,
+      "sha256": "5F360CF26C6030D73FEDA58D19B27DF74C365C48E1AD10EE6FAAF68D4E7D0712",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/join.json",
       "source": "apps/web/public/data/join.json",
-      "bytes": 4319,
-      "sha256": "AB5CD5709D5DB36A8A9A81DF106D1AF6824BC03768DD9A6756E032759B5F086D",
+      "bytes": 4010,
+      "sha256": "E2171397EB33F698A5997A9AEF967068023B5EA1EB4090535BEC98473B244CDF",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/leaders.json",
       "source": "apps/web/public/data/leaders.json",
-      "bytes": 4075,
-      "sha256": "A0BECA68CEC33AB962F60747F3099C6439502A55C46AA1E94F31D75924E6F290",
+      "bytes": 3854,
+      "sha256": "BF79368B9340FEF6727CA3D461AACE42DC274A589712C39417D83F690E7D17AB",
       "category": "public_data",
       "format": "json"
     },
@@ -2532,40 +2568,40 @@
     {
       "url": "/data/ranks.json",
       "source": "apps/web/public/data/ranks.json",
-      "bytes": 3335,
-      "sha256": "1A10389183AB9CE3954E06E36E7360863369DC6A1B199B40A00D3C1702A3E926",
+      "bytes": 3468,
+      "sha256": "703B2A5FE147D6034E7B9C48DABBBB52B4FE70FF4C5E4C9C8FAC47F957637257",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/recruitment.json",
       "source": "apps/web/public/data/recruitment.json",
-      "bytes": 3717,
-      "sha256": "DAC72FCB4E5384AB2FFECF22F1A2781BAE55DB1521C1126473D8F0775E396474",
+      "bytes": 3715,
+      "sha256": "4FEA19E44C99C403B9E63C370BB033C012FE2C90B6660A79A1899E57082F3535",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/spotify.json",
       "source": "apps/web/public/data/spotify.json",
-      "bytes": 2920,
-      "sha256": "AC9DBDF85EF6C25DC89639813FC949F8CFA29ADFF95F94B24855F74C50742212",
+      "bytes": 2882,
+      "sha256": "095DCC7220B669FD892673FD7037C2A80E817CA170B8602BA2933F5838C8267C",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/spotlight.json",
       "source": "apps/web/public/data/spotlight.json",
-      "bytes": 1114,
-      "sha256": "3CC57489950A5B8C5ED150A4755E6B09D37C9D77523F820785277C9D364FEEF3",
+      "bytes": 1109,
+      "sha256": "039863788883B7B6A5CA133B2ADBE0DD654CFEC57C655C39206D24DA714ECADD",
       "category": "public_data",
       "format": "json"
     },
     {
       "url": "/data/tome.json",
       "source": "apps/web/public/data/tome.json",
-      "bytes": 5166,
-      "sha256": "878FFBCE333035DA0B4AFBFAD7A53CF7636BB55F13022B658DDC426BE6BC102A",
+      "bytes": 5159,
+      "sha256": "B31E2FD363E6716D3C6C52A69DE5DBB6C2CAA960BCBDE28573D3F063FE3FDA27",
       "category": "public_data",
       "format": "json"
     },

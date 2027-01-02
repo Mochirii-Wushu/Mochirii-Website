@@ -1,16 +1,16 @@
 "use client";
 
+import { LanguageControl, Phrase, useLanguage } from "@/components/locale/Locale";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OfficialGuildProfiles } from "@/components/OfficialGuildProfiles";
 import { DISCORD_INVITE_URL } from "@/lib/public-urls";
-import { accountWorkflowLinks, navGroups, publicUtilityLinks } from "@/lib/site-navigation";
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { accountWorkflowLinks, mochiCakesLink, navGroups, publicUtilityLinks } from "@/lib/site-navigation";
+import { useEffect, useRef, useState } from "react";
+import { ShellIcon } from "./ShellIcon";
+import { useNavDisclosure } from "./site-header/use-nav-disclosure";
 import {
   type HeaderAuthState,
   navItemHidden,
@@ -23,20 +23,20 @@ import { useMobileMenuFocusTrap } from "./site-header/use-mobile-menu-focus-trap
 export function SiteHeader({
   authState,
   ensureAuthLoaded,
-  ensureModeratorAccess,
   launchSpinnerViewer,
+  reviewCakes,
 }: {
   authState: HeaderAuthState;
   ensureAuthLoaded: () => Promise<void>;
-  ensureModeratorAccess: () => Promise<void>;
   launchSpinnerViewer: () => Promise<boolean>;
+  reviewCakes: boolean;
 }) {
   const pathname = usePathname();
+  const { t } = useLanguage();
+  const guildNavGroups = reviewCakes ? navGroups.map((group) => group.id === "guild" ? { ...group, items: [...group.items, mochiCakesLink] } : group) : navGroups;
   const activeKey = navKeyFromPath(pathname);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const { headerRef, openGroup, dismiss, groupProps, triggerProps } = useNavDisclosure(pathname, authState.signedIn);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileShellRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -49,59 +49,35 @@ export function SiteHeader({
   });
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-
-  useEffect(() => {
-    const closeDropdowns = (event: globalThis.MouseEvent) => {
-      if (!headerRef.current?.contains(event.target as Node)) setOpenGroup(null);
+    if (!mobileOpen) return;
+    const viewport = window.matchMedia("(max-width: 980px)");
+    const closeOnDesktop = () => {
+      if (!viewport.matches) closeMobile();
     };
-
-    const handleEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setOpenGroup(null);
-    };
-
-    document.addEventListener("click", closeDropdowns);
-    window.addEventListener("keydown", handleEscape);
-
+    viewport.addEventListener("change", closeOnDesktop);
+    window.addEventListener("popstate", closeMobileOnHistory);
+    function closeMobileOnHistory() { closeMobile(); }
     return () => {
-      document.removeEventListener("click", closeDropdowns);
-      window.removeEventListener("keydown", handleEscape);
+      viewport.removeEventListener("change", closeOnDesktop);
+      window.removeEventListener("popstate", closeMobileOnHistory);
     };
-  }, []);
-
-  const toggleDropdown = (groupId: string) => {
-    setOpenGroup((current) => (current === groupId ? null : groupId));
-  };
-
-  const focusFirstDropdownItem = (groupId: string) => {
-    window.setTimeout(() => {
-      const first = headerRef.current?.querySelector<HTMLAnchorElement>(
-        `#nav-menu-${groupId} a`,
-      );
-      first?.focus({ preventScroll: true });
-    }, 0);
-  };
+  }, [mobileOpen, closeMobile]);
 
   return (
     <header
       id="site-header"
       ref={headerRef}
       className="site-header"
-      data-state={scrolled ? "scrolled" : "top"}
       onPointerEnter={() => void ensureAuthLoaded()}
       onPointerDown={() => void ensureAuthLoaded()}
       onFocusCapture={() => void ensureAuthLoaded()}
     >
       <a className="skip-link" href="#main">
-        Skip to main content
+        {t("Skip to main content")}
       </a>
 
       <div className="header-wrap">
-        <Link className="brand" href="/">
+        <Link className="brand" href="/" prefetch={false}>
           <span className="brand-mark" aria-hidden="true">
             <Image
               className="brand-emblem"
@@ -111,7 +87,7 @@ export function SiteHeader({
               height={56}
               sizes="56px"
               loading="eager"
-              fetchPriority="low"
+              fetchPriority={pathname === "/perks/rewards" ? "high" : "low"}
             />
           </span>
           <span className="brand-text">
@@ -121,7 +97,7 @@ export function SiteHeader({
         </Link>
 
         <nav className="nav" aria-label="Primary">
-          {navGroups.map((group) => {
+          {guildNavGroups.map((group) => {
             const isOpen = openGroup === group.id;
 
             return (
@@ -129,34 +105,21 @@ export function SiteHeader({
                 className="nav-group"
                 data-dropdown
                 data-open={isOpen ? "true" : "false"}
+                data-section={group.id}
+                {...groupProps(group.id)}
                 key={group.id}
               >
                 <button
                   className="nav-link nav-trigger"
                   type="button"
                   data-dropdown-btn
-                  aria-haspopup="true"
                   aria-expanded={isOpen}
                   aria-controls={`nav-menu-${group.id}`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    toggleDropdown(group.id);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      toggleDropdown(group.id);
-                    }
-
-                    if (event.key === "ArrowDown") {
-                      event.preventDefault();
-                      setOpenGroup(group.id);
-                      focusFirstDropdownItem(group.id);
-                    }
-                  }}
+                  {...triggerProps(group.id)}
                 >
-                  {group.label} <span className="nav-caret" aria-hidden="true">▾</span>
+                  <ShellIcon name={group.id} />
+                  {t(group.label)}
+                  <ShellIcon name="chevron" />
                 </button>
                 <div
                   className="nav-menu"
@@ -164,19 +127,21 @@ export function SiteHeader({
                   hidden={!isOpen}
                   data-dropdown-menu
                 >
-                  {group.items.filter((item) => !navItemHidden(item, authState)).map((item) => (
-                    <SiteNavLink
-                      className="nav-item"
-                      item={item}
-                      activeKey={activeKey}
-                      key={item.nav}
-                      onClick={() => setOpenGroup(null)}
-                    />
-                  ))}
+                  <div>
+                    {group.items.filter((item) => !navItemHidden(item, authState)).map((item) => (
+                      <SiteNavLink
+                        className="nav-item"
+                        item={item}
+                        activeKey={activeKey}
+                        key={item.nav}
+                        onClick={dismiss}
+                      />
+                    ))}
+                  </div>
                   {group.id === "guild" ? (
                     <OfficialGuildProfiles
                       placement="header"
-                      onNavigate={() => setOpenGroup(null)}
+                      onNavigate={dismiss}
                     />
                   ) : null}
                 </div>
@@ -199,37 +164,21 @@ export function SiteHeader({
               <div
                 className="nav-group"
                 data-dropdown
+                data-section="account"
+                {...groupProps("account")}
                 data-open={openGroup === "account" ? "true" : "false"}
               >
                 <button
                   className="nav-link nav-trigger"
                   type="button"
                   data-dropdown-btn
-                  aria-haspopup="true"
                   aria-expanded={openGroup === "account"}
                   aria-controls="nav-menu-account"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    toggleDropdown("account");
-                    void ensureModeratorAccess();
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      toggleDropdown("account");
-                      void ensureModeratorAccess();
-                    }
-
-                    if (event.key === "ArrowDown") {
-                      event.preventDefault();
-                      setOpenGroup("account");
-                      void ensureModeratorAccess();
-                      focusFirstDropdownItem("account");
-                    }
-                  }}
+                  {...triggerProps("account")}
                 >
-                  Account <span className="nav-caret" aria-hidden="true">{"\u25be"}</span>
+                  <ShellIcon name="account" />
+                  {t("Account")}
+                  <ShellIcon name="chevron" />
                 </button>
                 <div
                   className="nav-menu"
@@ -237,14 +186,14 @@ export function SiteHeader({
                   hidden={openGroup !== "account"}
                   data-dropdown-menu
                 >
-                  {accountWorkflowLinks.map((item) => (
+                  {accountWorkflowLinks.filter((item) => !navItemHidden(item, authState)).map((item) => (
                     item.auth === "spinner-viewer" ? (
                       <SpinnerViewerNavLink
                         className="nav-item"
                         item={item}
                         activeKey={activeKey}
                         key={item.nav}
-                        onNavigate={() => setOpenGroup(null)}
+                        onNavigate={dismiss}
                         hidden={navItemHidden(item, authState)}
                         launchSpinnerViewer={launchSpinnerViewer}
                       />
@@ -254,7 +203,7 @@ export function SiteHeader({
                         item={item}
                         activeKey={activeKey}
                         key={item.nav}
-                        onClick={() => setOpenGroup(null)}
+                        onClick={dismiss}
                         hidden={navItemHidden(item, authState)}
                       />
                     )
@@ -272,6 +221,7 @@ export function SiteHeader({
               ))
             )}
           </div>
+          <LanguageControl path={pathname} />
         </nav>
 
         <div className="utils">
@@ -282,7 +232,7 @@ export function SiteHeader({
             rel="noopener noreferrer"
             aria-label="Join Mōchirīī"
           >
-            Join Mōchirīī <span className="cta-glint" aria-hidden="true" />
+            Join Mōchirīī <ShellIcon name="arrow" />
           </a>
 
           <button
@@ -290,19 +240,19 @@ export function SiteHeader({
             type="button"
             id="menu-btn"
             ref={menuButtonRef}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={t(mobileOpen ? "Close menu" : "Open menu")}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             onClick={() => {
               if (mobileOpen) {
                 closeMobile({ returnFocus: true });
               } else {
-                void ensureModeratorAccess();
+                dismiss();
                 setMobileOpen(true);
               }
             }}
           >
-            <span className="burger-lines" aria-hidden="true" />
+            <ShellIcon name="menu" />
           </button>
         </div>
       </div>
@@ -329,6 +279,7 @@ export function SiteHeader({
             <Link
               className="brand brand--mobile"
               href="/"
+              prefetch={false}
               onClick={() => closeMobile()}
             >
               <span className="brand-mark" aria-hidden="true">
@@ -351,22 +302,24 @@ export function SiteHeader({
               className="icon-btn"
               type="button"
               data-close
-              aria-label="Close menu"
+              aria-label={t("Close menu")}
               ref={closeButtonRef}
               onClick={() => closeMobile({ returnFocus: true })}
             >
-              <span aria-hidden="true">✕</span>
+              <ShellIcon name="close" />
             </button>
           </div>
 
+          <LanguageControl mobile />
           <nav className="mobile-nav" aria-label="Primary mobile">
-            {navGroups.map((group) => (
-              <div className="mobile-group" key={group.id}>
-                <div className="mobile-group-title">{group.label}</div>
+            {guildNavGroups.map((group) => (
+              <div className="mobile-group" data-section={group.id} key={group.id}>
+                <div className="mobile-group-title">{t(group.label)}</div>
                 {group.items.filter((item) => !navItemHidden(item, authState)).map((item) => (
                   <SiteNavLink
                     className="mobile-link"
                     item={item}
+                    activeKey={activeKey}
                     key={item.nav}
                     onClick={() => closeMobile()}
                   />
@@ -375,7 +328,7 @@ export function SiteHeader({
             ))}
 
             <div className="mobile-group">
-              <div className="mobile-group-title">Official Social Profiles</div>
+              <div className="mobile-group-title"><Phrase id="Official Social Profiles" /></div>
               <OfficialGuildProfiles
                 placement="mobile"
                 onNavigate={() => closeMobile()}
@@ -383,7 +336,7 @@ export function SiteHeader({
             </div>
 
             <div className="mobile-group">
-              <div className="mobile-group-title">Visit</div>
+              <div className="mobile-group-title"><Phrase id="Visit" /></div>
               {publicUtilityLinks.map((item) => (
                 <SiteNavLink
                   className="mobile-link"
@@ -398,8 +351,8 @@ export function SiteHeader({
 
             {authState.signedIn ? (
               <div className="mobile-group">
-                <div className="mobile-group-title">Account</div>
-                {accountWorkflowLinks.map((item) => (
+                <div className="mobile-group-title"><Phrase id="Account" /></div>
+                {accountWorkflowLinks.filter((item) => !navItemHidden(item, authState)).map((item) => (
                   item.auth === "spinner-viewer" ? (
                     <SpinnerViewerNavLink
                       className="mobile-link"

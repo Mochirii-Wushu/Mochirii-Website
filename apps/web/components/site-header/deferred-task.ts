@@ -38,3 +38,19 @@ export function scheduleDeferredTask(
   const handle = host.setTimeout(task, timeout);
   return () => host.clearTimeout(handle);
 }
+
+// A hint for scheduling only. A session is never accepted from storage here.
+export function canDeferGuestAuth(
+  url: string | undefined,
+  location: Pick<Location, "pathname" | "search" | "hash">,
+  read: (key: string) => string | null,
+) {
+  if (!url || location.search || location.hash ||
+    (location.pathname !== "/" && location.pathname !== "/perks/rewards" && location.pathname !== "/shop")) return false;
+  try {
+    const project = new URL(url).hostname.split(".")[0];
+    return Boolean(project) && read(`sb-${project}-auth-token`) === null;
+  } catch {
+    return false;
+  }
+}

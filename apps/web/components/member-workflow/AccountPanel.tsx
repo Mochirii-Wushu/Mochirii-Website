@@ -1,6 +1,9 @@
 "use client";
 
+import { Phrase } from "@/components/locale/Locale";
+import { SubmissionPreview } from "./SubmissionPreview";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ProviderLogo } from "@/components/member-workflow/ProviderLogo";
 import { MemberSocialLinks } from "@/components/member-workflow/MemberSocialLinks";
@@ -9,12 +12,13 @@ import {
   SETTINGS_STORAGE_KEY,
   type MotionMode,
 } from "@/components/spinner/raffle";
-import { DISCORD_INVITE_URL, SOCIAL_HOST } from "@/lib/public-urls";
+import { DISCORD_INVITE_URL, SOCIAL_LINK } from "@/lib/public-urls";
 import { consumeLiveDrawHandoffIntent } from "@/lib/spinner/viewer-handoff";
 import { measureAuthenticatedRouteTask } from "@/lib/observability/authenticated-route-timing";
 import { enabledOAuthProviders, placeholderOAuthProviders, type OAuthProviderId } from "@/lib/supabase/auth-providers";
 import { getLinkedIdentities, linkProviderIdentity, openPrivateSpinnerSession, openPrivateSpinnerViewerHandoff } from "@/lib/supabase/auth";
 import { getCurrentProfile, profileHasVerifiedRoles, signedInName, updateCurrentProfile, verifyMemberAccess } from "@/lib/supabase/profile";
+import { GallerySharingControls } from "./GallerySharingControls";
 import { listMyGallerySubmissions } from "@/lib/supabase/gallery-submissions";
 import { checkLeaderGalleryModerationAccess } from "@/lib/supabase/moderation";
 import { onAuthStateChange, requireAuth, signOut } from "@/lib/supabase/auth";
@@ -61,6 +65,7 @@ function SubmissionItem({ item }: { item: GallerySubmission }) {
         <h3>{title}</h3>
         <SubmissionStatus status={item.status} />
       </div>
+      <SubmissionPreview id={item.id} title={title} />
       {item.caption ? <p>{item.caption}</p> : null}
       {item.rejection_reason ? <p className="submission-reason">Reason: {item.rejection_reason}</p> : null}
       <div className="submission-meta">
@@ -79,7 +84,14 @@ function formStateFromProfile(profile: MemberProfile | null): FormState {
   }, {} as FormState);
 }
 
-export function AccountPanel() {
+const Companion = dynamic(() => import("./JianghuCompanion"), {
+  loading: () => <p role="status">Opening your notebook…</p>,
+});
+
+export function AccountPanel({ companion = false, cakes = false, profiles = false, sample = false }: {
+  companion?: boolean; cakes?: boolean; profiles?: boolean; sample?: boolean;
+}) {
+  const [notebook, setNotebook] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<MemberProfile | null>(null);
@@ -102,12 +114,22 @@ export function AccountPanel() {
   const [liveDrawHandoffRequested, setLiveDrawHandoffRequested] = useState(false);
   const liveDrawHandoffStartedRef = useRef(false);
   const accountLoadGenerationRef = useRef(0);
+  const [activeGeneration, setActiveGeneration] = useState(0);
 
-  const loadSubmissions = useCallback(async (loadGeneration?: number) => {
-    if (loadGeneration !== undefined && accountLoadGenerationRef.current !== loadGeneration) return;
+  const unsaved = profile && editableProfileFields.some(field => formState[field] !== text(profile[field], ""));
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+
+  const [submissionLimit, setSubmissionLimit] = useState(5);
+  const loadSubmissions = useCallback(async (loadGeneration: number) => {
+    if (accountLoadGenerationRef.current !== loadGeneration) return;
     setSubmissionsError("");
     const result = await listMyGallerySubmissions();
-    if (loadGeneration !== undefined && accountLoadGenerationRef.current !== loadGeneration) return;
+    if (accountLoadGenerationRef.current !== loadGeneration) return;
     if (!result.ok) {
       setSubmissions([]);
       setSubmissionsError(result.message || "Gallery submissions could not be loaded.");
@@ -116,11 +138,11 @@ export function AccountPanel() {
     setSubmissions(Array.isArray(result.data) ? result.data : []);
   }, []);
 
-  const loadSocialAccounts = useCallback(async (loadGeneration?: number) => {
-    if (loadGeneration !== undefined && accountLoadGenerationRef.current !== loadGeneration) return;
+  const loadSocialAccounts = useCallback(async (loadGeneration: number) => {
+    if (accountLoadGenerationRef.current !== loadGeneration) return;
     setSocialError("");
     const result = await listMySocialAccounts();
-    if (loadGeneration !== undefined && accountLoadGenerationRef.current !== loadGeneration) return;
+    if (accountLoadGenerationRef.current !== loadGeneration) return;
     if (!result.ok) {
       setSocialAccounts([]);
       setSocialError(result.message || "Guild social status could not be loaded.");
@@ -169,6 +191,15 @@ export function AccountPanel() {
     const loadGeneration = accountLoadGenerationRef.current + 1;
     accountLoadGenerationRef.current = loadGeneration;
     setBusy(true);
+    setUser(null);
+    setProfile(null);
+    setMemberAccess(null);
+    setLinkedIdentities([]);
+    setFormState(emptyFormState);
+    setSubmissions([]);
+    setSocialAccounts([]);
+    setSubmissionLimit(5);
+    setVerifyStatus("");
     setVerifyError("");
     setProfileError("");
     setSubmissionsError("");
@@ -180,17 +211,11 @@ export function AccountPanel() {
     const auth = await requireAuth();
     if (accountLoadGenerationRef.current !== loadGeneration) return;
     if (!auth.ok || !auth.data?.user) {
-      setUser(null);
-      setProfile(null);
-      setMemberAccess(null);
-      setLinkedIdentities([]);
-      setSubmissions([]);
-      setSocialAccounts([]);
-      setModeratorAvailable(false);
       setBusy(false);
       return;
     }
 
+    setActiveGeneration(loadGeneration);
     setUser(auth.data.user);
     const [profileResult, accessResult] = await Promise.all([
       getCurrentProfile(),
@@ -198,7 +223,8 @@ export function AccountPanel() {
     ]);
     if (accountLoadGenerationRef.current !== loadGeneration) return;
     const accessProfile = accessResult.ok ? accessResult.data?.profile || null : null;
-    const nextProfile = accessProfile || (profileResult.ok ? profileResult.data || null : null);
+    const nextProfile = accessProfile?.id === auth.data.user.id ? accessProfile :
+      profileResult.ok && profileResult.data?.id === auth.data.user.id ? profileResult.data : null;
     setProfile(nextProfile);
     setFormState(formStateFromProfile(nextProfile));
     if (!profileResult.ok && !accessProfile) {
@@ -212,7 +238,7 @@ export function AccountPanel() {
     // guard prevents an earlier account's result from replacing current state.
     void checkLeaderGalleryModerationAccess().then((moderation) => {
       if (accountLoadGenerationRef.current === loadGeneration) {
-        setModeratorAvailable(moderation.ok === true);
+        setModeratorAvailable(moderation.ok === true && moderation.data?.hasAccess === true && moderation.data.moderatorId === auth.data?.user?.id);
       }
     }).catch(() => {
       if (accountLoadGenerationRef.current === loadGeneration) {
@@ -229,6 +255,12 @@ export function AccountPanel() {
     const subscription = onAuthStateChange(() => {
       void measureAuthenticatedRouteTask("account", loadAccount);
     });
+    if (!subscription.ok) {
+      const generation = accountLoadGenerationRef.current;
+      queueMicrotask(() => {
+        if (accountLoadGenerationRef.current === generation) setBusy(false);
+      });
+    }
     return () => {
       accountLoadGenerationRef.current += 1;
       subscription.data?.subscription?.unsubscribe();
@@ -293,11 +325,13 @@ export function AccountPanel() {
     setBusy(true);
     setVerifyError("");
     setVerifyStatus("Checking member verification and linked sign-in methods.");
-    const result = await refreshMemberAccess({ refreshDiscord: true });
+    const result = await refreshMemberAccess({ refreshDiscord: true, loadGeneration: activeGeneration });
+    if (activeGeneration !== accountLoadGenerationRef.current) return;
     const message = result.ok
       ? result.data?.message || result.message || "Member verification checked."
       : result.message || "Member verification failed.";
     await loadAccount();
+    if (activeGeneration + 1 !== accountLoadGenerationRef.current) return;
 
     if (!result.ok) {
       setVerifyError(message);
@@ -313,6 +347,7 @@ export function AccountPanel() {
     setVerifyError("");
     setVerifyStatus(`Opening ${providerId} account link.`);
     const result = await linkProviderIdentity(providerId, { redirectTo: "/account" });
+    if (activeGeneration !== accountLoadGenerationRef.current) return;
     if (!result.ok) {
       setVerifyError(result.message || "Provider link could not start.");
       setVerifyStatus("");
@@ -322,16 +357,30 @@ export function AccountPanel() {
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || !profile || profile.id !== user?.id) return;
     setProfileError("");
     setProfileStatus("Saving profile.");
     setBusy(true);
 
     const payload = editableProfileFields.reduce((memo, field) => {
-      memo[field] = formState[field];
+      // Preserve unchanged legacy values, including older game IDs.
+      if (formState[field] !== text(profile?.[field], "")) memo[field] = formState[field];
       return memo;
     }, {} as EditableProfilePayload);
 
-    const result = await updateCurrentProfile(payload);
+    if (!Object.keys(payload).length) {
+      setProfileStatus("No changes to save.");
+      setBusy(false);
+      return;
+    }
+    const result = await updateCurrentProfile(payload, user.id, profile.updated_at);
+    if (activeGeneration !== accountLoadGenerationRef.current) return;
+    if (result.ok && result.data && result.data.id !== user?.id) {
+      setProfileError("Reload your account to review your profile.");
+      setProfileStatus("");
+      setBusy(false);
+      return;
+    }
     if (!result.ok) {
       setProfileError(result.message || "Profile could not be saved.");
       setProfileStatus("");
@@ -403,7 +452,8 @@ export function AccountPanel() {
   );
   const linkProviderCount = availableLinkProviders.length + placeholderLinkProviders.length;
   const counts = countSubmissions(submissions);
-  const discordHandle = text(profile?.discord_handle || profile?.discord_username || profile?.discord_global_name, signedInName(user, profile));
+  const discordHandle = recentRoles ? text(profile?.discord_handle, "—") : "—";
+  const separateEditor = profiles && access.ok && profile?.id === user.id;
   const bioLength = formState.bio.length;
   const pixelfedAccount = socialAccounts.find((account) => text(account.provider).toLowerCase() === "pixelfed") || null;
   const pixelfedReady = pixelfedAccount?.status === "active" && Boolean(pixelfedAccount.profile_url);
@@ -416,11 +466,26 @@ export function AccountPanel() {
           <div className="auth-panel__head">
             <div>
               <p className="kicker">Account Overview</p>
-              <h2 className="section-title">Member State</h2>
+              <h2 className="section-title">Membership</h2>
             </div>
             <StatusPill tone={access.ok ? "active" : access.tone}>{access.ok ? "Active" : prettyStatus(profile?.member_status)}</StatusPill>
           </div>
 
+          <nav className="auth-actions" aria-label="Account tasks">
+            {moderatorAvailable && <Link className="hero-cta hero-cta--primary" href="/leader-dashboard" prefetch={false}>Leader Dashboard</Link>}
+            {access.ok && cakes && <Link className="hero-cta" href="/account/collection" prefetch={false}>My collection</Link>}
+            {access.ok && cakes && <Link className="hero-cta" href="/perks/how-it-works" prefetch={false}><Phrase id="Earn Mochi Cakes" /></Link>}
+            {access.ok && (profiles || sample) && <Link className="hero-cta" href="/account/profile" prefetch={false}><Phrase id="Profile" /></Link>}
+            {access.ok && <Link className="hero-cta" href="/gallery-submit">Upload image</Link>}
+            <a className="hero-cta" href="#accountSubmissionsTitle">My submissions</a>
+            <a className="hero-cta" href="#linkedMethodsTitle">Connected accounts</a>
+            {access.ok && companion && (
+              <button className="hero-cta" type="button" aria-expanded={notebook === user.id}
+                onClick={() => setNotebook(notebook === user.id ? null : user.id)}>Jianghu Companion</button>
+            )}
+            {!separateEditor && <a className="hero-cta" href="#profileForm">Profile settings</a>}
+          </nav>
+          {access.ok && companion && notebook === user.id && <Companion key={user.id} />}
           <dl className="status-grid account-overview-grid" aria-label="Account overview">
             <div>
               <dt>Display name</dt>
@@ -520,12 +585,6 @@ export function AccountPanel() {
               <span>Join Discord</span>
               <small>Open the live guild hub.</small>
             </a>
-            {moderatorAvailable ? (
-              <Link className="account-action-card" href="/leader-dashboard">
-                <span>Leader Dashboard</span>
-                <small>Review member gallery submissions.</small>
-              </Link>
-            ) : null}
             <button className="account-action-card account-action-card--button" type="button" onClick={endSession} disabled={busy}>
               <span>Sign Out</span>
               <small>End this browser session.</small>
@@ -625,9 +684,9 @@ export function AccountPanel() {
           <div className="auth-panel__head">
             <div>
               <p className="kicker">My Gallery</p>
-              <h2 className="section-title" id="accountSubmissionsTitle">Submission Summary</h2>
+              <h2 className="section-title" id="accountSubmissionsTitle"><Phrase id="My Submissions" /></h2>
             </div>
-            <Link className="hero-cta" href="/gallery-submit">Open Upload Page</Link>
+            {access.ok && <Link className="hero-cta" href="/gallery-submit">Open Upload Page</Link>}
           </div>
 
           <div className="account-summary-grid" id="gallerySubmissionSummary" aria-label="Gallery submission status summary">
@@ -640,12 +699,19 @@ export function AccountPanel() {
           </div>
 
           <div className="submission-list" id="accountSubmissionsList" aria-live="polite">
-            {submissions.length ? submissions.slice(0, 5).map((item) => <SubmissionItem item={item} key={item.id} />) : (
+            {submissionsError ? null : submissions.length ? submissions.slice(0, submissionLimit).map((item) => (
+              <div key={item.id}>
+                <SubmissionItem item={item} />
+                <GallerySharingControls item={item} onChange={() => loadSubmissions(activeGeneration)} />
+              </div>
+            )) : (
               <WorkflowEmptyState title={busy ? "Loading submissions" : "No gallery submissions yet"}>
                 {busy ? "Checking your submitted gallery images." : "Your latest member gallery submissions will appear here."}
               </WorkflowEmptyState>
             )}
           </div>
+          {submissions.length > submissionLimit && <button type="button" className="hero-cta"
+            onClick={() => setSubmissionLimit(n => n + 5)}>Show more submissions</button>}
           <WorkflowNotice id="accountSubmissionsError" tone="danger" role="alert" hidden={!submissionsError}>{submissionsError}</WorkflowNotice>
         </section>
       </section>
@@ -691,16 +757,20 @@ export function AccountPanel() {
           )}
 
           <div className="auth-actions">
-            <a className="hero-cta hero-cta--primary" href={SOCIAL_HOST}>Open Mōchirīī Social</a>
+            <a className="hero-cta hero-cta--primary" href={SOCIAL_LINK}>Open Mōchirīī Social</a>
           </div>
 
           <WorkflowNotice hidden={!socialStatus}>{socialStatus}</WorkflowNotice>
           <WorkflowNotice tone="danger" role="alert" hidden={!socialError}>{socialError}</WorkflowNotice>
         </section>
 
-        <MemberSocialLinks currentUserId={user.id} />
+        <MemberSocialLinks key={user.id} currentUserId={user.id} />
 
-        <form className="glass-card glass-card--soft glass-pad auth-form" id="profileForm" onSubmit={saveProfile}>
+        {!separateEditor && <form className="glass-card glass-card--soft glass-pad auth-form" id="profileForm" onSubmit={saveProfile}>
+          <nav className="auth-actions" aria-label="Privacy and preferences">
+            <Link href="/privacy"><Phrase id="Privacy" /></Link>
+            <Link href="/meta-data-deletion"><Phrase id="Data Deletion" /></Link>
+          </nav>
           <p className="kicker">Profile</p>
           <h2 className="section-title section-title--sm">Editable Fields</h2>
 
@@ -718,11 +788,11 @@ export function AccountPanel() {
 
           {coreProfileFields.map(([field, label]) => (
             <label className="form-field" key={field}>
-              <span>{label}</span>
+              <span><Phrase id={label} /></span>
               <input
                 id={field}
                 name={field}
-                maxLength={field === "display_name" || field === "game_uid" ? 40 : 80}
+                maxLength={field === "display_name" ? 40 : 80}
                 minLength={field === "display_name" ? 2 : undefined}
                 required={field === "display_name"}
                 autoComplete={field === "display_name" ? "nickname" : "off"}
@@ -734,7 +804,23 @@ export function AccountPanel() {
           ))}
 
           <label className="form-field">
-            <span>Bio</span>
+            <span><Phrase id="WWM UID (optional)" /></span>
+            <input
+              id="game_uid"
+              name="game_uid"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={40}
+              aria-describedby="gameUidHint"
+              value={formState.game_uid}
+              onChange={(event) => setFormState((current) => ({ ...current, game_uid: event.target.value }))}
+              disabled={busy}
+            />
+            <small id="gameUidHint"><Phrase id="Private and self-reported. Enter digits only. This does not verify your game account." /></small>
+          </label>
+
+          <label className="form-field">
+            <span><Phrase id="Bio" /></span>
             <textarea
               id="bio"
               name="bio"
@@ -748,12 +834,18 @@ export function AccountPanel() {
           </label>
 
           <div className="auth-actions">
-            <button className="hero-cta hero-cta--primary" type="submit" disabled={busy}>Save profile</button>
+            <button className="hero-cta hero-cta--primary" type="submit" disabled={busy || !profile}><Phrase id="Save profile" /></button>
+            <button type="button" className="hero-cta" disabled={busy} onClick={() => {
+              setFormState(formStateFromProfile(profile));
+              setProfileStatus("Unsaved changes discarded.");
+              setProfileError("");
+            }}><Phrase id="Cancel" /></button>
           </div>
 
+          {unsaved && <small>Unsaved changes</small>}
           <WorkflowNotice id="profileStatus" hidden={!profileStatus}>{profileStatus}</WorkflowNotice>
           <WorkflowNotice id="profileError" tone="danger" role="alert" hidden={!profileError}>{profileError}</WorkflowNotice>
-        </form>
+        </form>}
       </aside>
 
       <div className="col-divider" aria-hidden="true" />

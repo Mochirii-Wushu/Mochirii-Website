@@ -204,10 +204,10 @@ expectRuleContractIn(tokensRules, tokensPath, ".skip-link", {
   left: "var(--page-inset-left)",
 });
 expectRuleContractIn(headerRules, headerCssPath, ".site-header", {
-  padding: "max(14px, var(--safe-area-top)) var(--page-inset-right) 14px var(--page-inset-left)",
+  padding: "max(8px, var(--safe-area-top)) var(--page-inset-right) 8px var(--page-inset-left)",
 });
 expectRuleContractIn(footerRules, footerCssPath, ".site-footer", {
-  padding: "44px var(--page-inset-right) max(34px, var(--safe-area-bottom)) var(--page-inset-left)",
+  padding: "12px var(--page-inset-right) max(12px, var(--safe-area-bottom)) var(--page-inset-left)",
 });
 expectRuleContractIn(mobileRules, mobileCssPath, ".mobile-sheet", {
   padding: "max(14px, var(--safe-area-top)) max(14px, var(--safe-area-right)) max(16px, var(--safe-area-bottom)) max(14px, var(--safe-area-left))",

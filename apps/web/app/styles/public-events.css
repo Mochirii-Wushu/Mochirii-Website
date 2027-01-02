@@ -242,7 +242,7 @@ body:not([data-page="events"]) .events-page .events-filters{
 :is(body[data-page="events"], .events-page) .events-upcoming{
   display:flex;
   flex-direction:column;
-  gap:14px;
+  gap:10px;
 }
 
 :is(body[data-page="events"], .events-page) .events-list__item,
@@ -258,7 +258,7 @@ body:not([data-page="events"]) .events-page .events-filters{
 }
 
 :is(body[data-page="events"], .events-page) .events-list__item{
-  padding:16px;
+  padding:12px 16px;
   transition:transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
 }
 
@@ -278,7 +278,7 @@ body:not([data-page="events"]) .events-page .events-filters{
   border-radius:999px;
   border:1px solid rgba(218,181,94,.26);
   background:rgba(218,181,94,.08);
-  color:rgba(250,247,237,.82);
+  color:var(--guild-amber);
 }
 
 :is(body[data-page="events"], .events-page) .events-list__item .section-title{

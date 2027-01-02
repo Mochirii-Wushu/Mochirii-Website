@@ -1,0 +1,2823 @@
+[
+  {
+    "id": "court-teahouse-vista",
+    "name": "Lakeside Tea House",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A tea house by the lake with a rice cake serving matcha.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Full panorama",
+    "files": [
+      {
+        "file": "webp/court-teahouse-vista-384.webp",
+        "sha256": "8a51c4352935d16049acabb40628cc1879573e054dbde6bde3d7700d24ec6352",
+        "width": 384,
+        "height": 128,
+        "bytes": 11032,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-vista-960.webp",
+        "sha256": "b66aa53025755a06b9baf5bc87841b2f84d31effb647c16cfb76b1505ed9d0cd",
+        "width": 960,
+        "height": 320,
+        "bytes": 34722,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-vista-1920.webp",
+        "sha256": "764d370caf0ad4d54ec7f1c5caec53926cf2cd2acbe7b5eaabc859c0da30b951",
+        "width": 1920,
+        "height": 640,
+        "bytes": 78422,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-vista-v2-2400.webp",
+        "sha256": "553e7fb0a4884ef8579c8162b0abc818d7f1671ffa81a2488439b966bf094328",
+        "width": 2400,
+        "height": 800,
+        "bytes": 137004,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-teahouse-vista.svg",
+      "width": 2400,
+      "height": 800,
+      "sha256": "23864cc2cdb4e43d20818ce6e6266a965ec325c67b0ff39c71e998bef22e0d23"
+    }
+  },
+  {
+    "id": "court-teahouse-screen",
+    "name": "Lotus Screen",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A lattice screen with folded leaves and lotus petals.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Live name on scrim",
+    "files": [
+      {
+        "file": "webp/court-teahouse-screen-384.webp",
+        "sha256": "cbe9bb3a9041cdf86af788a686e2ee7811a375fa84416500caa8300f486388f1",
+        "width": 384,
+        "height": 216,
+        "bytes": 11996,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-screen-960.webp",
+        "sha256": "7cc76568d869c3925da5291e63324450796439d33531feed63059941e1a55654",
+        "width": 960,
+        "height": 540,
+        "bytes": 40172,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-screen-1920.webp",
+        "sha256": "796c1143dde239b802b2ce9599afedf174687d01b50b36e2f0c5ec56be91f3b6",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 95122,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-screen-v2-2400.webp",
+        "sha256": "3750c52b1cc528d93a9e23d4433192e567b82e8c57a14292b37f709725b53973",
+        "width": 2400,
+        "height": 1350,
+        "bytes": 176906,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-teahouse-screen.svg",
+      "width": 2560,
+      "height": 1440,
+      "sha256": "b48f3b051a3fee4f77a38a3c8a8a24b097b60f576076b6d5ec6e33340f0b7577"
+    }
+  },
+  {
+    "id": "court-teahouse-rim",
+    "name": "Jade Lotus Rim",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Pink lotus petals cup a scalloped jade rim.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Clear central 62% diameter",
+    "files": [
+      {
+        "file": "webp/court-teahouse-rim-v2-64.webp",
+        "sha256": "db3bfe2924d2e6cabcb1910974a4df1a6afc7100a36fe6cfd0d15c2f366404d0",
+        "width": 64,
+        "height": 64,
+        "bytes": 2426,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-rim-v2-128.webp",
+        "sha256": "532d61caa8a6bfe9e53f7ea320243b01603f59e524229e769a7057fd0f1a9155",
+        "width": 128,
+        "height": 128,
+        "bytes": 6310,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-rim-v2-256.webp",
+        "sha256": "6d8d86559ca02473719a1d6931c3a50037522553fb01b60f37ac0ec00d6195c5",
+        "width": 256,
+        "height": 256,
+        "bytes": 15190,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-rim-v2-384.webp",
+        "sha256": "99743e8b1ab5299244513a9bde59046d752b102a81f9e5c8ccaeb2fec468e47e",
+        "width": 384,
+        "height": 384,
+        "bytes": 25828,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-teahouse-rim-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "3d04f07d887f30abcd8c5e2ed0cd956b1da7c9b8049b654515816a3836cd5d88"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-teahouse-inlay",
+    "name": "Tea Leaf Inlay",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a jade tea leaf.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Central 58% clear",
+    "files": [
+      {
+        "file": "webp/court-teahouse-inlay-256.webp",
+        "sha256": "2020acd8fc6bd355878a3fd3972564efadd79eea8f5247b3102963f7d15e7ba7",
+        "width": 256,
+        "height": 64,
+        "bytes": 3130,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-inlay-600.webp",
+        "sha256": "8721cdf69ef831ffe2eb1efc50af295cbb1907af807ea7c2ffeb13fc6618c75e",
+        "width": 600,
+        "height": 150,
+        "bytes": 5974,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-inlay-1200.webp",
+        "sha256": "b91858474aebcc34d1f562a59d83f97d115699b39aa0af30a346df24460f8505",
+        "width": 1200,
+        "height": 300,
+        "bytes": 12396,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-teahouse-inlay.svg",
+      "width": 1200,
+      "height": 300,
+      "sha256": "bd82bd64b9e28767030a0b507a78c67041e515353a7c6688d8f6faab802e06e4"
+    }
+  },
+  {
+    "id": "court-teahouse-pin",
+    "name": "Enamel Tea Bowl",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a matcha bowl.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "No staff insignia",
+    "files": [
+      {
+        "file": "webp/court-teahouse-pin-v2-28.webp",
+        "sha256": "410bfc7e236a3a3a642762faad0b3d6bc3fdb0a7669f4e6f9c4cec0b95f77fb0",
+        "width": 28,
+        "height": 28,
+        "bytes": 876,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-pin-v2-56.webp",
+        "sha256": "1adf7faeddf8ee9593b694e8d3cded752768d3871dd963677baf944342d5696c",
+        "width": 56,
+        "height": 56,
+        "bytes": 1748,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-pin-v2-112.webp",
+        "sha256": "f3fbf9aa0be53b4ffb7aefd61676b2cb8531f0c5b9e07f2e41c022b6fac23fff",
+        "width": 112,
+        "height": 112,
+        "bytes": 3602,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-pin-v2-224.webp",
+        "sha256": "a65ac808b0e9b86352c47e84a5d8ac65c76856db1284e4071e939ab7275f3c2a",
+        "width": 224,
+        "height": 224,
+        "bytes": 7608,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-pin-v2-336.webp",
+        "sha256": "d254b53e244f481d6466f2813512a9ed12689e80e4c201fb3a8794e4c343c830",
+        "width": 336,
+        "height": 336,
+        "bytes": 12384,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-teahouse-pin-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "e0bec9b576dcd33ff760f3ca66895ed97e1be2994460efbe4e97d79d5f82af6f"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-teahouse-host",
+    "name": "Matcha Host",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Winking rice cake holding a matcha bowl.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-teahouse-host-28.webp",
+        "sha256": "d346cdcf911c610750867f4e71a4f25746133a042099ce1783db74241e909ea6",
+        "width": 28,
+        "height": 28,
+        "bytes": 780,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-host-56.webp",
+        "sha256": "85332560209ef8f1605e219c916daa9400467c14aa6cade31d33cf0ae757e9c4",
+        "width": 56,
+        "height": 56,
+        "bytes": 1634,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-host-112.webp",
+        "sha256": "0ab63d34380a1f4cbc255e173822e43456e3fe81ad2dd0cfc093e1169ed6e6a2",
+        "width": 112,
+        "height": 112,
+        "bytes": 3466,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-host-224.webp",
+        "sha256": "37270ac71be366d758e151a9b316dd30fa35b7e38a3ea357c596c9203b0ac53e",
+        "width": 224,
+        "height": 224,
+        "bytes": 7466,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-host-v2-336.webp",
+        "sha256": "13bb345d9bdc2df83cdda7db3c4b855eb27835cc628c5b8fc79a74a9942442ce",
+        "width": 336,
+        "height": 336,
+        "bytes": 10756,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-teahouse-host.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "1204746fbf00b4c6a3129b795a93104342220cb6d6bb004e39bcb0880a9116e0"
+    }
+  },
+  {
+    "id": "court-teahouse-toss",
+    "name": "Tea Toss",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Cheering rice cake tossing a matcha bowl.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-teahouse-toss-28.webp",
+        "sha256": "31a681a527a58765576a80f208b6f8de3c0f32aa232502d68cffce82c08d3271",
+        "width": 28,
+        "height": 28,
+        "bytes": 832,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-toss-56.webp",
+        "sha256": "bb4bdb27892997c1cb381eb41e56433e9bdff9a0df71bb271943efdb85804d5c",
+        "width": 56,
+        "height": 56,
+        "bytes": 1746,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-toss-112.webp",
+        "sha256": "aaeeb6773004f79abda7bf0efe9a4aeaf20a0f240f08a952630a04fb8d55392b",
+        "width": 112,
+        "height": 112,
+        "bytes": 3860,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-toss-224.webp",
+        "sha256": "32b8d96f25745d5da72b3fe091005d6119ddf114aadc9fad09e9b16370707b88",
+        "width": 224,
+        "height": 224,
+        "bytes": 8448,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-teahouse-toss-v2-336.webp",
+        "sha256": "7f7645c60993d3bd356ff8b522cb282bbeb9589ed62a870d64cea186f2ac97be",
+        "width": 336,
+        "height": 336,
+        "bytes": 12034,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-teahouse-toss.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "f6a03a2679fe8622aa7d39ec4b3acc3f6246e7820b00e1fc1a283f61abbd87b7"
+    }
+  },
+  {
+    "id": "court-teahouse-flourish",
+    "name": "Tea Steam",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Steam curls beside your name.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "effect": {
+      "symbol": "♨",
+      "ink": "jade",
+      "style": "teahouse"
+    },
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static symbol, zero cycles in reduced motion",
+    "duration": "0.8s once on request",
+    "safeArea": "Outside name",
+    "files": []
+  },
+  {
+    "id": "court-seal-vista",
+    "name": "Cloud Gate",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A jade serpent beside a mountain pavilion.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Full panorama",
+    "files": [
+      {
+        "file": "webp/court-seal-vista-384.webp",
+        "sha256": "d50e9e86bd6cb0f4a9e255793dd007b59f744e7901edc0c751da4e1a59b3f1fe",
+        "width": 384,
+        "height": 128,
+        "bytes": 10494,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-vista-960.webp",
+        "sha256": "e8cf4b3c263fe322b71d909481253dc6c958b5c887259ece4f22e1e64dc3bd5f",
+        "width": 960,
+        "height": 320,
+        "bytes": 31312,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-vista-1920.webp",
+        "sha256": "db8fccde2f040dba9c82ad835a602434bfb27b2dadfaed022f1029601200e5cd",
+        "width": 1920,
+        "height": 640,
+        "bytes": 71624,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-vista-v2-2400.webp",
+        "sha256": "ed70657965f4109d0e5b3cf122e9b99c314bcd40ab559127ce990b91121f1bca",
+        "width": 2400,
+        "height": 800,
+        "bytes": 124116,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-seal-vista.svg",
+      "width": 2400,
+      "height": 800,
+      "sha256": "3ac8294af834c5b08846af64626046350b32ba866117813a1a4f654e3b8ea36b"
+    }
+  },
+  {
+    "id": "court-seal-screen",
+    "name": "Dragon Scroll",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Two serpents across a patterned jade screen.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Live name on scrim",
+    "files": [
+      {
+        "file": "webp/court-seal-screen-384.webp",
+        "sha256": "25e8bf5b95c2c246c3a5284f549f45bccf2a3f2797f68243a2424bc71d5de372",
+        "width": 384,
+        "height": 216,
+        "bytes": 11362,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-screen-960.webp",
+        "sha256": "877db044e6fd8c8a3381c67f42d52d609b33cc95e75c980a539b25100769db25",
+        "width": 960,
+        "height": 540,
+        "bytes": 34864,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-screen-1920.webp",
+        "sha256": "11f9ebb018018a502a42babceeb95b98289dd60797bb275f26862322d8d02c8d",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 76200,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-screen-v2-2400.webp",
+        "sha256": "c7f6edadf1450b88f7ac902f23b93d114ec9ff9729d5c3c18cb84f382af71aa4",
+        "width": 2400,
+        "height": 1350,
+        "bytes": 148498,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-seal-screen.svg",
+      "width": 2560,
+      "height": 1440,
+      "sha256": "31e61a5c97d8e96527430d09ea529e737c33f1c57aba2aa34e10089840558967"
+    }
+  },
+  {
+    "id": "court-seal-rim",
+    "name": "Serpent Ring",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A jade dragon coils toward a coral pearl above your portrait.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Clear central 62% diameter",
+    "files": [
+      {
+        "file": "webp/court-seal-rim-v2-64.webp",
+        "sha256": "d848706a3500dee008586bae15dc8352c539108acc13d6241e36374374cabafa",
+        "width": 64,
+        "height": 64,
+        "bytes": 2670,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-rim-v2-128.webp",
+        "sha256": "41d57e2247c223383ed557179b8d2493f5c86f94d6dd26c9574bf07d50db27c3",
+        "width": 128,
+        "height": 128,
+        "bytes": 6804,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-rim-v2-256.webp",
+        "sha256": "79e0bebfa55d756b697b19b3439195c86ea35b08dfa06cbe229b9277fd0d7c8f",
+        "width": 256,
+        "height": 256,
+        "bytes": 16710,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-rim-v2-384.webp",
+        "sha256": "50249dfd48c4899ee8c84330a8b7904f066002efa57988bcee0e69542d561519",
+        "width": 384,
+        "height": 384,
+        "bytes": 28552,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-seal-rim-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "55baf4fd6cab73141c0d61dc54d88ce517459acf0e9f4fc6cedc05771a53dbb7"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-seal-inlay",
+    "name": "Lacquer Crest",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a serpent crest.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Central 58% clear",
+    "files": [
+      {
+        "file": "webp/court-seal-inlay-256.webp",
+        "sha256": "937349f4d7f2905722bfea032edab37fb23d81847355faa282e9b287572eac40",
+        "width": 256,
+        "height": 64,
+        "bytes": 3066,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-inlay-600.webp",
+        "sha256": "aacb27aa0b9f0480aaf9ce2680e4e35e74b8e8d341e0ae6f7f050e526be27cb3",
+        "width": 600,
+        "height": 150,
+        "bytes": 6076,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-inlay-1200.webp",
+        "sha256": "d1f1b32a055ee41ff02af258d7190d734c3a886d81e42a7f31dec57a8eec97f1",
+        "width": 1200,
+        "height": 300,
+        "bytes": 12474,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-seal-inlay.svg",
+      "width": 1200,
+      "height": 300,
+      "sha256": "8f66a15cdc75eecbe470f4c0d7c69ec96165dbbb9b3e485947e327cc7adb54ca"
+    }
+  },
+  {
+    "id": "court-seal-pin",
+    "name": "Jade Guardian",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a jade dragon.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "No staff insignia",
+    "files": [
+      {
+        "file": "webp/court-seal-pin-v2-28.webp",
+        "sha256": "4ade63dbe138b8048dcfcb2c31943300f5b3da1ce8eac7f43fab3ea05ec97462",
+        "width": 28,
+        "height": 28,
+        "bytes": 866,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-pin-v2-56.webp",
+        "sha256": "a09a2598356d9fe2b86c24e1475fa2acb8156d5a27222e4c1436f53c6fdfc43f",
+        "width": 56,
+        "height": 56,
+        "bytes": 1688,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-pin-v2-112.webp",
+        "sha256": "fc937963aad97b9ab7d7b9c2902ca735185f79292c66f62f968f3cb7c0690868",
+        "width": 112,
+        "height": 112,
+        "bytes": 3616,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-pin-v2-224.webp",
+        "sha256": "83b339967b2fc50ccb41377528554d0995b2a5cf6dd4da8d0bda57152ba7f57a",
+        "width": 224,
+        "height": 224,
+        "bytes": 7466,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-pin-v2-336.webp",
+        "sha256": "6182d42441be9da225b26b5787df57b55c9b498c5c3d0f2bcb0232ab106a6b95",
+        "width": 336,
+        "height": 336,
+        "bytes": 12144,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-seal-pin-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "b7e36e59ee647b476d75c6e0c9cca69cac28d02200695c86d761ff72f3e14191"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-seal-host",
+    "name": "Dragon Keeper",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Astonished rice cake holding a jade dragon.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-seal-host-28.webp",
+        "sha256": "4fc2053b44badfaa02e265278d5974c8d06d4b8569de7173b29846b068d24668",
+        "width": 28,
+        "height": 28,
+        "bytes": 838,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-host-56.webp",
+        "sha256": "83cd89f58fd4ad42cea7a9f9597a335b1064ef48f9549ffb5655745cbd932478",
+        "width": 56,
+        "height": 56,
+        "bytes": 1778,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-host-112.webp",
+        "sha256": "94d0916cacffdd6150b864af9ea72a8fcfc96c12d0e15d990fb400fee689ab94",
+        "width": 112,
+        "height": 112,
+        "bytes": 3940,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-host-224.webp",
+        "sha256": "91da309e5016e533cec26cb074d347ed8bb83b036b5bd39d82a6aaf87102fdde",
+        "width": 224,
+        "height": 224,
+        "bytes": 8852,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-host-v2-336.webp",
+        "sha256": "5efbd2045c4d6f5ad9fabcdb2a4066222ad1b21aad081802aea6718112f5989a",
+        "width": 336,
+        "height": 336,
+        "bytes": 12810,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-seal-host.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "846af58f1626aa18c567a4b6023e0f9308e45509e6470cbf8ce53d384d7b6dd5"
+    }
+  },
+  {
+    "id": "court-seal-toss",
+    "name": "Crest Catch",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Daydreaming rice cake tossing a jade dragon.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-seal-toss-28.webp",
+        "sha256": "1aa1e9b48115ece231ca73791e86ff9e22a5f07f6bdcd0f9bb4eac8d7dde7557",
+        "width": 28,
+        "height": 28,
+        "bytes": 856,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-toss-56.webp",
+        "sha256": "81b8b59ebd5797cbd49fbe36ff1df5a2d69357f3f79e45161629d346734acebb",
+        "width": 56,
+        "height": 56,
+        "bytes": 1878,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-toss-112.webp",
+        "sha256": "37d71c50190fc8463228efc09f895fe557b25c1b29471af06998b03f8817dea9",
+        "width": 112,
+        "height": 112,
+        "bytes": 4146,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-toss-224.webp",
+        "sha256": "d72e4c7eb6f9a0b077e7a418cab528412b0e9a77239e44304d6ce7d2dcb134fc",
+        "width": 224,
+        "height": 224,
+        "bytes": 9106,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-seal-toss-v2-336.webp",
+        "sha256": "2d15b068a50363a843af908cc0980facb9d8a6750de7d9b530ca55d4f39002ab",
+        "width": 336,
+        "height": 336,
+        "bytes": 12910,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-seal-toss.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "8ae46aab510eba10bb118144a83fb5c3391c1f589cbd4c93d6eef240794b50de"
+    }
+  },
+  {
+    "id": "court-seal-flourish",
+    "name": "Seal Gleam",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A seal glints beside your name.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "effect": {
+      "symbol": "◈",
+      "ink": "gold",
+      "style": "seal"
+    },
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static symbol, zero cycles in reduced motion",
+    "duration": "0.8s once on request",
+    "safeArea": "Outside name",
+    "files": []
+  },
+  {
+    "id": "court-lane-vista",
+    "name": "Lantern Bridge",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A lantern market above a red bridge.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Full panorama",
+    "files": [
+      {
+        "file": "webp/court-lane-vista-384.webp",
+        "sha256": "0abcd33307e20caf7434f2800a14589065ac3c1e123c3285c3c1801e088a8de8",
+        "width": 384,
+        "height": 128,
+        "bytes": 12900,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-vista-960.webp",
+        "sha256": "9864becf7f62d9cf0675a0a5ab744d7c097c0f0a1d7c34179f4534a070de08a4",
+        "width": 960,
+        "height": 320,
+        "bytes": 41920,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-vista-1920.webp",
+        "sha256": "e254a08233da8676cc9a0bcd469e211a4a17fc44e6eeba09a0005b5386e5c244",
+        "width": 1920,
+        "height": 640,
+        "bytes": 96426,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-vista-v2-2400.webp",
+        "sha256": "2af37ee0d2e0a8ba977b39b055caa8624212c365df9807f01213013df82a52fe",
+        "width": 2400,
+        "height": 800,
+        "bytes": 168000,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-lane-vista.svg",
+      "width": 2400,
+      "height": 800,
+      "sha256": "de434844690184bbd24a97dec4b92dfcf030b5f4053348c0de21db39087313c2"
+    }
+  },
+  {
+    "id": "court-lane-screen",
+    "name": "Market Windows",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Red lanterns and a pink lotus.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Live name on scrim",
+    "files": [
+      {
+        "file": "webp/court-lane-screen-384.webp",
+        "sha256": "b7755b0f50f308cb50a15d307c9c5fe52d5f4996d2517636ee924d8cdcab72d0",
+        "width": 384,
+        "height": 216,
+        "bytes": 13184,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-screen-960.webp",
+        "sha256": "c58437a649dc29c54b33b69a2722b72a460427e3ff72fa94609d3b9706450bfa",
+        "width": 960,
+        "height": 540,
+        "bytes": 41368,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-screen-1920.webp",
+        "sha256": "76072addbd56fde902f15854317b7eaf6c78a6ea8fd3c77d05f5c5864607af71",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 89234,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-screen-v2-2400.webp",
+        "sha256": "76559e7b171aa5779bc3175e14db8d0d72408255525e3cb29fd5fd167d222e6c",
+        "width": 2400,
+        "height": 1350,
+        "bytes": 168028,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-lane-screen.svg",
+      "width": 2560,
+      "height": 1440,
+      "sha256": "09c5fbd4982623b03757a677d21ef9b094e2fb2fd0025c67ab4217b09c87da83"
+    }
+  },
+  {
+    "id": "court-lane-rim",
+    "name": "Blossom Loop",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Two lanterns with gold tassels hang from a blossom arch.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Clear central 62% diameter",
+    "files": [
+      {
+        "file": "webp/court-lane-rim-v2-64.webp",
+        "sha256": "b48f17f09948b56ab7b12d6821883cb6cb3104f6657180bbe150ad9578890ddf",
+        "width": 64,
+        "height": 64,
+        "bytes": 2456,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-rim-v2-128.webp",
+        "sha256": "ac7c41a8650649daa9384cd9b6d3119b810c8e8437342deaa4d7a35f80b6c997",
+        "width": 128,
+        "height": 128,
+        "bytes": 5908,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-rim-v2-256.webp",
+        "sha256": "dd45675f82e54442354bc85b614009be02ff2bc80d66fa10ac0bbbfeb3c8e7ba",
+        "width": 256,
+        "height": 256,
+        "bytes": 14722,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-rim-v2-384.webp",
+        "sha256": "8c04f9f5805690479479de10f47e700356fe5bf0baec49d2a821dd4f0fd52c4b",
+        "width": 384,
+        "height": 384,
+        "bytes": 25476,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-lane-rim-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "a1c3424cd898b5a6218ad0d926bb8e06dbd9087ef79d484ce12feffc254c68d1"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-lane-inlay",
+    "name": "Festival Tassels",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a lantern tassel.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Central 58% clear",
+    "files": [
+      {
+        "file": "webp/court-lane-inlay-256.webp",
+        "sha256": "7d8c576be91ca85d12317b2cca92e181dbdeb25f79902c6872f0c1c1191360d5",
+        "width": 256,
+        "height": 64,
+        "bytes": 3736,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-inlay-600.webp",
+        "sha256": "23d20b6dcddaed5d5ca4e3a944d1f292fb5afc4c6a4749e8ad0afa9ef16c6838",
+        "width": 600,
+        "height": 150,
+        "bytes": 7606,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-inlay-1200.webp",
+        "sha256": "bcafb1e4e607e4b2e1094df95b47ac692bd6c84560e8b0499fb16363cb34cab9",
+        "width": 1200,
+        "height": 300,
+        "bytes": 15756,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-lane-inlay.svg",
+      "width": 1200,
+      "height": 300,
+      "sha256": "ac0c995e7a03850a22627497d6689c495635d6f590f5cf93dacf217a00e9437d"
+    }
+  },
+  {
+    "id": "court-lane-pin",
+    "name": "First Lantern",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a paper lantern.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "No staff insignia",
+    "files": [
+      {
+        "file": "webp/court-lane-pin-v2-28.webp",
+        "sha256": "cb85472e2401538e8e9ef266300c9bab0232d1656148fadb96befef86ea65246",
+        "width": 28,
+        "height": 28,
+        "bytes": 866,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-pin-v2-56.webp",
+        "sha256": "b2b408b2f3cbf5fe5f94e35e1498e1d483648b73d9f51ec271aa082c522c9349",
+        "width": 56,
+        "height": 56,
+        "bytes": 1768,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-pin-v2-112.webp",
+        "sha256": "7af2128c991f704538fc315d3dd6b3742825b8095c55d80e2aae2eaf2bf76e56",
+        "width": 112,
+        "height": 112,
+        "bytes": 3978,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-pin-v2-224.webp",
+        "sha256": "54f2ecabded38101d76ba6888a17a0bdab0ad804a4e07404086047fb3a51edb4",
+        "width": 224,
+        "height": 224,
+        "bytes": 8492,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-pin-v2-336.webp",
+        "sha256": "966bd46969990fce9b52ca4d7eda0b26b4da9387c4175129ee8b4e3c93fc4688",
+        "width": 336,
+        "height": 336,
+        "bytes": 13454,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-lane-pin-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "6b2a7b3784e920edb0c7372e11377c2fcf40ad359ade23f7b07ab944845bea4e"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-lane-host",
+    "name": "Lantern Bearer",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Laughing rice cake holding a paper lantern.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-lane-host-28.webp",
+        "sha256": "b23618ed9c782cbcf492fa9fd3c634f1e01c50cc27c7201f279d031fb3e6bef3",
+        "width": 28,
+        "height": 28,
+        "bytes": 802,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-host-56.webp",
+        "sha256": "5a94ebd17068448b05848c1347a3a9489056132eaaac5565ae7e08b7fc6f3f25",
+        "width": 56,
+        "height": 56,
+        "bytes": 1666,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-host-112.webp",
+        "sha256": "1853bb930eadf0776314997f5ca519a41d9804a236618cbd8e432c0371958652",
+        "width": 112,
+        "height": 112,
+        "bytes": 3658,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-host-224.webp",
+        "sha256": "f2579a1b95d4c545bb97510c65dc37e36fa7a491b74af1663097aea70ba3cfac",
+        "width": 224,
+        "height": 224,
+        "bytes": 8060,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-host-v2-336.webp",
+        "sha256": "b8191f491a2ec259f32a8e7b322da03b48384bb4590b7af7003644501751dca3",
+        "width": 336,
+        "height": 336,
+        "bytes": 11670,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-lane-host.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "5727230b1001435257069fd1e103df3ac3697c1c22eed7df13fb8988d05bee1e"
+    }
+  },
+  {
+    "id": "court-lane-toss",
+    "name": "Parade Hop",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Beaming rice cake tossing a paper lantern.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-lane-toss-28.webp",
+        "sha256": "bd18c0bd4697e2dbf01f55e162f42eb07293efc882eb3e0894a6b359105ffd6b",
+        "width": 28,
+        "height": 28,
+        "bytes": 824,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-toss-56.webp",
+        "sha256": "6dff44efa3a0b4dd9f69ccad5616cc9b9dd030f20aa6812311aa440b379fed51",
+        "width": 56,
+        "height": 56,
+        "bytes": 1792,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-toss-112.webp",
+        "sha256": "4c67952b37e25642709a6e174fc3e8887aa9f18f070d678ede7f11624b61bdfa",
+        "width": 112,
+        "height": 112,
+        "bytes": 3816,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-toss-224.webp",
+        "sha256": "fc6a2d892e0bab040a1e7107aa2dc49e1c034ede96abf102718c6da038bad2d8",
+        "width": 224,
+        "height": 224,
+        "bytes": 8294,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-lane-toss-v2-336.webp",
+        "sha256": "4bdeed1782ab3ff42b3a48b8d361475fc6f3dfa5c52052e7e3eac0decf7723ce",
+        "width": 336,
+        "height": 336,
+        "bytes": 11812,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-lane-toss.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "75c659c168aa42ed21aac258c433d5144f3915414d2525c197e9f3cce26b2677"
+    }
+  },
+  {
+    "id": "court-lane-flourish",
+    "name": "Lantern Spark",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A lantern spark rises beside your name.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "effect": {
+      "symbol": "✦",
+      "ink": "orange",
+      "style": "lane"
+    },
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static symbol, zero cycles in reduced motion",
+    "duration": "0.8s once on request",
+    "safeArea": "Outside name",
+    "files": []
+  },
+  {
+    "id": "court-grove-vista",
+    "name": "Steps to the Grove",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Stone steps between stands of bamboo.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Full panorama",
+    "files": [
+      {
+        "file": "webp/court-grove-vista-384.webp",
+        "sha256": "70a0de9b429dd1c51649b3ad274b02ae3279a9bbb16750a2d77c5c5d87d1a1d7",
+        "width": 384,
+        "height": 128,
+        "bytes": 11112,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-vista-960.webp",
+        "sha256": "6fdd2061f332c7474b2fcb6faff8d464b5493dddabea6793f2fd633d77ccc1a9",
+        "width": 960,
+        "height": 320,
+        "bytes": 34498,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-vista-1920.webp",
+        "sha256": "af04ea6b0f7ed504b000801e76f32f24894bf0add2c33c97972da66e80e20fc4",
+        "width": 1920,
+        "height": 640,
+        "bytes": 78240,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-vista-v2-2400.webp",
+        "sha256": "169f7e19d876d6160c315d99e7f8df1334a225aa93bd1bdc46ff2ce14bfc6e56",
+        "width": 2400,
+        "height": 800,
+        "bytes": 137724,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-grove-vista.svg",
+      "width": 2400,
+      "height": 800,
+      "sha256": "04e1eaf5fff5f3549a5c52e5a63a1b331981579f193b7891b1651a1a10aeeb83"
+    }
+  },
+  {
+    "id": "court-grove-screen",
+    "name": "Ink Grove",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Ink bamboo against a woven pattern.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Live name on scrim",
+    "files": [
+      {
+        "file": "webp/court-grove-screen-384.webp",
+        "sha256": "35a2c6f866ba06166fbd6f9cbe49830c7df9a02106d619bee7882713f7ff4d26",
+        "width": 384,
+        "height": 216,
+        "bytes": 15860,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-screen-960.webp",
+        "sha256": "a19ed277211b5ceeddb00f6a7d36abdfcbf14adc379639eb79d99a1941be0127",
+        "width": 960,
+        "height": 540,
+        "bytes": 53786,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-screen-1920.webp",
+        "sha256": "4ca55591787890971d8dbeafc867c382e46da6113d790e339339aa870a1cd59f",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 126318,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-screen-v2-2400.webp",
+        "sha256": "8b3a311fa542231a1fc2e939a63ad3eb9cf4e06f9ea89ebf8a80f388509c75a3",
+        "width": 2400,
+        "height": 1350,
+        "bytes": 224340,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-grove-screen.svg",
+      "width": 2560,
+      "height": 1440,
+      "sha256": "5b3648a5649bfeb92b35030745c4a04f1f76a5cd94f76923b9d1d0fd676b3985"
+    }
+  },
+  {
+    "id": "court-grove-rim",
+    "name": "Bamboo Weave",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Bamboo stalks meet in crossed knots with sprays of leaves.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Clear central 62% diameter",
+    "files": [
+      {
+        "file": "webp/court-grove-rim-v2-64.webp",
+        "sha256": "94e31ae7c1f283461d17a5f6174b8f676b595a78721800cc3c79f335ea90d517",
+        "width": 64,
+        "height": 64,
+        "bytes": 2702,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-rim-v2-128.webp",
+        "sha256": "d7ed8b69253ecc4768032bb6ed20a3b340693eccc88c2422ac5eedbb662082a8",
+        "width": 128,
+        "height": 128,
+        "bytes": 6576,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-rim-v2-256.webp",
+        "sha256": "50a3fbb4fc136c19a4916473d8a5ca8c1e3909351a07e25a2b9fcb6b0931cc97",
+        "width": 256,
+        "height": 256,
+        "bytes": 15968,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-rim-v2-384.webp",
+        "sha256": "e4c7747efacac218f0fe7812842d4baa36c524cbfc97b586cdf99ef46525864e",
+        "width": 384,
+        "height": 384,
+        "bytes": 26654,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-grove-rim-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "59201fa86810ccffa45afce98c2ec4cb72240458addd4a122ae78fbb9b34778a"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-grove-inlay",
+    "name": "Bamboo Knots",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a bamboo leaf.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Central 58% clear",
+    "files": [
+      {
+        "file": "webp/court-grove-inlay-256.webp",
+        "sha256": "6d82c35079e45f86a3937eb8c88e5a9ff18cb6d41d12c77075f5ed077b39c833",
+        "width": 256,
+        "height": 64,
+        "bytes": 3456,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-inlay-600.webp",
+        "sha256": "70b7d1d85f71cf420dd8aaf200c2269699e790ae068a6717dd8dd62ed27c8d7e",
+        "width": 600,
+        "height": 150,
+        "bytes": 6874,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-inlay-1200.webp",
+        "sha256": "26aab697575dbae7f7a6139117ddcef83c2c77937affe92f5620e6cbc21dd7f0",
+        "width": 1200,
+        "height": 300,
+        "bytes": 14428,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-grove-inlay.svg",
+      "width": 1200,
+      "height": 300,
+      "sha256": "031f19c7ea9eb63210a3d76406ed3b1b4c59d491f3a729f7b3796745d322be3b"
+    }
+  },
+  {
+    "id": "court-grove-pin",
+    "name": "Twin Stalks",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with two bamboo stalks.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "No staff insignia",
+    "files": [
+      {
+        "file": "webp/court-grove-pin-v2-28.webp",
+        "sha256": "42a78bfc0776c0a36394059d970c2fb24732062329c56b50b881f17fc6b1e351",
+        "width": 28,
+        "height": 28,
+        "bytes": 894,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-pin-v2-56.webp",
+        "sha256": "f5765a8d4c150869cf4088cdcab0cd239fc802143f6d042ee648c4a12b5fb8ac",
+        "width": 56,
+        "height": 56,
+        "bytes": 1742,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-pin-v2-112.webp",
+        "sha256": "e72900f1cbc5a8cef7d59f892ac994c9f1dc4397170d2ad9771ae89f926fbf73",
+        "width": 112,
+        "height": 112,
+        "bytes": 3846,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-pin-v2-224.webp",
+        "sha256": "4f82c51934c9f03ef7cd685c35cc274af5bff883ca1b777f35f0cb632e5fcb2c",
+        "width": 224,
+        "height": 224,
+        "bytes": 8294,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-pin-v2-336.webp",
+        "sha256": "2959939dcfb990190efaf95b6fe4d6a861be416a1e574417f9c936a8bf6bb1a3",
+        "width": 336,
+        "height": 336,
+        "bytes": 13518,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-grove-pin-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "9081529fecc495dd3d51b3e96eb7c15491d5379b392f677450c3376b4fefd390"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-grove-host",
+    "name": "Terrace Rest",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Resting rice cake holding two bamboo stalks.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-grove-host-28.webp",
+        "sha256": "87997f5e3a3f11739d401f254854fcd86fac4a2a73a27641a60f2ab56f625d03",
+        "width": 28,
+        "height": 28,
+        "bytes": 820,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-host-56.webp",
+        "sha256": "b3ea90cc498f701628e3ad7d6d89801dc86da1890029e90cee649624ebaf3e8a",
+        "width": 56,
+        "height": 56,
+        "bytes": 1774,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-host-112.webp",
+        "sha256": "2b77d20145128b0b6f3b32190e9506a41b328591d5c7c81c937445444e126c47",
+        "width": 112,
+        "height": 112,
+        "bytes": 3914,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-host-224.webp",
+        "sha256": "d6045b2f5d02243eb428dba7a84b73fe702eb50277bea5320dea5c58cfbb8168",
+        "width": 224,
+        "height": 224,
+        "bytes": 8994,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-host-v2-336.webp",
+        "sha256": "34b20b2a703c8500ce0420319a6eb5fd0ec333410051429edbc6194197b50178",
+        "width": 336,
+        "height": 336,
+        "bytes": 13290,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-grove-host.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "6d61cd66ea4ab31a0efba659757c82166502780eca6aa1b4611f75d3272c0ccd"
+    }
+  },
+  {
+    "id": "court-grove-toss",
+    "name": "Leaf Leap",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Winking rice cake tossing two bamboo stalks.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-grove-toss-28.webp",
+        "sha256": "ccd3e81a1a9ebbcd0178d2b2d5056bcbc2c04e13dac9e04647ff507c71e0b625",
+        "width": 28,
+        "height": 28,
+        "bytes": 860,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-toss-56.webp",
+        "sha256": "40e4c3d79e956b5a456c1922accfa4a152ffa55e72a9eade5e842876834ee267",
+        "width": 56,
+        "height": 56,
+        "bytes": 1910,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-toss-112.webp",
+        "sha256": "feb991d7bfa8aa3ecdc01e15ce061e61a79a4bcc1e6964a3d61a0b98c113fa15",
+        "width": 112,
+        "height": 112,
+        "bytes": 4184,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-toss-224.webp",
+        "sha256": "a7b39ce1387e9ed921ce4101e5122d6241c44ae99768ea3ce38afdd05c1d8639",
+        "width": 224,
+        "height": 224,
+        "bytes": 9522,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-grove-toss-v2-336.webp",
+        "sha256": "0d03a1a85e13966a6d4da81f25f71a2ac8a19287aa297c80ede260d79781222f",
+        "width": 336,
+        "height": 336,
+        "bytes": 13584,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-grove-toss.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "a7dace0dc7cdee657daaadfc885a818325f01562499f168bd116b0cc81f253d0"
+    }
+  },
+  {
+    "id": "court-grove-flourish",
+    "name": "Leaf Sway",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A leaf turns beside your name.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "effect": {
+      "symbol": "❧",
+      "ink": "jade",
+      "style": "grove"
+    },
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static symbol, zero cycles in reduced motion",
+    "duration": "0.8s once on request",
+    "safeArea": "Outside name",
+    "files": []
+  },
+  {
+    "id": "court-court-vista",
+    "name": "Moon Observatory",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Moon towers beneath a ring of stars.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Full panorama",
+    "files": [
+      {
+        "file": "webp/court-court-vista-384.webp",
+        "sha256": "d3ccdfe2463d0278181b22d6670133d2a9a1cef0f6e331931dbf60a5ae069844",
+        "width": 384,
+        "height": 128,
+        "bytes": 11202,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-vista-960.webp",
+        "sha256": "c2bf00a9b3100948be721b08c9cc8b469160142161f6abc5df0b740d733d267c",
+        "width": 960,
+        "height": 320,
+        "bytes": 33876,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-vista-1920.webp",
+        "sha256": "cbf0b12f221712462ddd35b0c94885c4acb6f24076b5e7d8595f4c97c004612e",
+        "width": 1920,
+        "height": 640,
+        "bytes": 75012,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-vista-v2-2400.webp",
+        "sha256": "67afccbbdf54c3c06f1950796c4fd9f599e0d25dd93a456629c709c17aa76a29",
+        "width": 2400,
+        "height": 800,
+        "bytes": 130568,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-court-vista.svg",
+      "width": 2400,
+      "height": 800,
+      "sha256": "164626a9f6fb45d67c0bb354cb7240cb01d2007a531d1ba9c0bc57f07e88d153"
+    }
+  },
+  {
+    "id": "court-court-screen",
+    "name": "Star Chart",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A crescent star chart and rabbit cake.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Live name on scrim",
+    "files": [
+      {
+        "file": "webp/court-court-screen-384.webp",
+        "sha256": "5ae48b9ca79e08f549de6bb1602a13566190d29ecb9717f79064cda7779fd7c8",
+        "width": 384,
+        "height": 216,
+        "bytes": 12274,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-screen-960.webp",
+        "sha256": "c9fecd0fa1426f5f2b9dd544f7cf278bba9dec1ef5bd2d758d5e9a4b8eb500dd",
+        "width": 960,
+        "height": 540,
+        "bytes": 36798,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-screen-1920.webp",
+        "sha256": "733f433354228ab3085250b322072a65bfe9536dcb950aa201f5f780662c4016",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 81858,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-screen-v2-2400.webp",
+        "sha256": "0b2c39851c4f6dff0f0cbc1b76d778dfc6c6c13b39a64221d6a282e68fccd2ee",
+        "width": 2400,
+        "height": 1350,
+        "bytes": 154918,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-court-screen.svg",
+      "width": 2560,
+      "height": 1440,
+      "sha256": "a1301c597ffe9d6624a55e22dba2bd70c06abff046c0a3aa751d9f0cde0ce4f5"
+    }
+  },
+  {
+    "id": "court-court-rim",
+    "name": "Lunar Orbit",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A gold crescent curves around a violet orbit and a cluster of stars.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Clear central 62% diameter",
+    "files": [
+      {
+        "file": "webp/court-court-rim-v2-64.webp",
+        "sha256": "d334f5e5c21c51af076a81961a9345acec4a6553acc323c7609f5c19c2f47b84",
+        "width": 64,
+        "height": 64,
+        "bytes": 2550,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-rim-v2-128.webp",
+        "sha256": "e20077256fab0de44b012a22abed253883ae294e074f6795a72cfc80405617be",
+        "width": 128,
+        "height": 128,
+        "bytes": 6076,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-rim-v2-256.webp",
+        "sha256": "7071f4ef886aa8c1197f1f8756542768ebcf6f455a3793a9b1256e277339c005",
+        "width": 256,
+        "height": 256,
+        "bytes": 14252,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-rim-v2-384.webp",
+        "sha256": "05b92f1ed803f99adb4f86f1f7ba97089543980ff1126eb66a79e416c8ab432b",
+        "width": 384,
+        "height": 384,
+        "bytes": 23558,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-court-rim-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "8ab72da0736e381e7961d7cc93097b463905c3b4bae5daf352031d6a174960ab"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-court-inlay",
+    "name": "Star Thread",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A gold crescent and a star trail meet on a thread of indigo.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Central 58% clear",
+    "files": [
+      {
+        "file": "webp/court-court-inlay-v2-256.webp",
+        "sha256": "a9ab8421f0c92eee156312f0175a0691bc7d26e5b1918ed76b0fc92e0cee207b",
+        "width": 256,
+        "height": 64,
+        "bytes": 4444,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-inlay-v2-600.webp",
+        "sha256": "09b211bbd96f7219de50c98d1a3442b1f150a53b1e655ba9d2b495695074ef8a",
+        "width": 600,
+        "height": 150,
+        "bytes": 11426,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-inlay-v2-1200.webp",
+        "sha256": "1f0e9e09be74583bdc64916606c6312aa3f8dcec2b09fa4f70b6df3eae50c569",
+        "width": 1200,
+        "height": 300,
+        "bytes": 24980,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-court-inlay-v2.svg",
+      "width": 1200,
+      "height": 300,
+      "sha256": "f65f4d1aec3f5dbb4cae39e59fc9efc23712a223700ef6111f9ce44b562caf71"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-court-pin",
+    "name": "Moon Dial",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a crescent moon.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "No staff insignia",
+    "files": [
+      {
+        "file": "webp/court-court-pin-v2-28.webp",
+        "sha256": "11b1ea53424f4f82de6c8483a1c0d6a345dc2e5faa545d24e3e6177ccabd203b",
+        "width": 28,
+        "height": 28,
+        "bytes": 880,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-pin-v2-56.webp",
+        "sha256": "4482baebce4f39d2101521ec088b1c6c3567755da1b8b5ea7d26b4c21a0497dc",
+        "width": 56,
+        "height": 56,
+        "bytes": 1564,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-pin-v2-112.webp",
+        "sha256": "dd1ca4c3bf477a8e60eef303b166de835bc48172678da9aa535c52fdca9cffec",
+        "width": 112,
+        "height": 112,
+        "bytes": 3322,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-pin-v2-224.webp",
+        "sha256": "dc4486620854d277ad034808ebb8c8ac626c68ef801a51a0ad7fe9d2e9cdc659",
+        "width": 224,
+        "height": 224,
+        "bytes": 7024,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-pin-v2-336.webp",
+        "sha256": "0bc4c930c7d0ec32be5f89904bce30c87b1a33d733f9b414ef8f880d48f6092c",
+        "width": 336,
+        "height": 336,
+        "bytes": 11256,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-court-pin-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "b60bbeef70ae22879468b2b6462c09ddd86474471263f93ea3429784d7b3e9c0"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-court-host",
+    "name": "Moon Bun",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Rabbit rice cake holding a crescent moon.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-court-host-28.webp",
+        "sha256": "3e3a7aa471b4cba4f0609533de466be31219fc434c93def91a8039e47c99997d",
+        "width": 28,
+        "height": 28,
+        "bytes": 790,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-host-56.webp",
+        "sha256": "f279ea2aedbb88d8d065cb6e362f729ed75d82c0d4eb1b599ebe96991b29d2c2",
+        "width": 56,
+        "height": 56,
+        "bytes": 1626,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-host-112.webp",
+        "sha256": "29557e5d0c0293195273c2528189c09f172c57520948a33fa5d8fed9ec515d27",
+        "width": 112,
+        "height": 112,
+        "bytes": 3422,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-host-224.webp",
+        "sha256": "835687b77e2476ccdda4482b10d4c74d0a3c87197ac40f1ec5d30217118b34c4",
+        "width": 224,
+        "height": 224,
+        "bytes": 7596,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-host-v2-336.webp",
+        "sha256": "20672205fa3d1608da102716c922a5826a9d9872a82243060e649b6aae18e953",
+        "width": 336,
+        "height": 336,
+        "bytes": 10406,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-court-host.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "fd5f680e7c6af931da135bdd25d47e6d525bca9c03b18a6069f0b092254a5a5b"
+    }
+  },
+  {
+    "id": "court-court-toss",
+    "name": "Rabbit Rise",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Leaping rabbit rice cake tossing a crescent moon.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-court-toss-28.webp",
+        "sha256": "0250f330dd59f27cddbcc3b3fb3ef3a49ffdac0f8471400309ac2f53736bbce0",
+        "width": 28,
+        "height": 28,
+        "bytes": 828,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-toss-56.webp",
+        "sha256": "2605c5421184e0a813a07d77775b6327eecbe770521ceca39f83ba287501eb3f",
+        "width": 56,
+        "height": 56,
+        "bytes": 1710,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-toss-112.webp",
+        "sha256": "01754821c574dc1d2ba37444dd2392e9279983e946391cbf8dbf7fe4567c711f",
+        "width": 112,
+        "height": 112,
+        "bytes": 3590,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-toss-224.webp",
+        "sha256": "b0d738ce371ce8febdd92f09441c5f7127e69b482f9bbd7b6d385b5af2146cd7",
+        "width": 224,
+        "height": 224,
+        "bytes": 7640,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-court-toss-v2-336.webp",
+        "sha256": "fb5f5f51c2b0fd604397b66ffb86307b2e1691eeeb1b2fc1e420b775a4be7e6b",
+        "width": 336,
+        "height": 336,
+        "bytes": 10948,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-court-toss.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "10ce5f82f7e9cc024d2267f0b05daeeab86475443dfd64c96469a8280a1cbdc1"
+    }
+  },
+  {
+    "id": "court-court-flourish",
+    "name": "Orbit Trail",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A crescent arcs beside your name.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "effect": {
+      "symbol": "☾",
+      "ink": "lilac",
+      "style": "court"
+    },
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static symbol, zero cycles in reduced motion",
+    "duration": "0.8s once on request",
+    "safeArea": "Outside name",
+    "files": []
+  },
+  {
+    "id": "court-river-vista",
+    "name": "Koi Crossing",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Koi leaping near a lotus bridge.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Full panorama",
+    "files": [
+      {
+        "file": "webp/court-river-vista-384.webp",
+        "sha256": "c307c8b93adca6aabf5d629981a2cfe2f42b8170efec874f88c6a2672215a97b",
+        "width": 384,
+        "height": 128,
+        "bytes": 11668,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-vista-960.webp",
+        "sha256": "f2b816feb10f4c014c13aa110719273a18e1f006e9935418c0211bce047da571",
+        "width": 960,
+        "height": 320,
+        "bytes": 37802,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-vista-1920.webp",
+        "sha256": "c9a885d2663d4f8fe6ccb8425984a0c30e9b21a6ca4001e6ec5bb6212e55d0ab",
+        "width": 1920,
+        "height": 640,
+        "bytes": 85814,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-vista-v2-2400.webp",
+        "sha256": "bfb9da0d450a3567dca4fedda4336042078bf6261ed55bb3c3a58a6023302749",
+        "width": 2400,
+        "height": 800,
+        "bytes": 150100,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-river-vista.svg",
+      "width": 2400,
+      "height": 800,
+      "sha256": "b38d2077e08798e81f32d0c6a55754e587e65e47e67aa694c5bf25049f6fd3f1"
+    }
+  },
+  {
+    "id": "court-river-screen",
+    "name": "Water Garden",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Carp circling two lotus flowers.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Live name on scrim",
+    "files": [
+      {
+        "file": "webp/court-river-screen-384.webp",
+        "sha256": "638df2fc337b9f688094815e8943ee750bae1b12afa2b4f04f78b91d78dda4d3",
+        "width": 384,
+        "height": 216,
+        "bytes": 12362,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-screen-960.webp",
+        "sha256": "2a6c46e68c8bf4e2a588bd4529131547aea91e3459f05a51909a7e9c47b0f177",
+        "width": 960,
+        "height": 540,
+        "bytes": 39460,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-screen-1920.webp",
+        "sha256": "d421dc6fc880926cf796e9e1175841fc0e92c5cfd483d716355b3951de9b4f96",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 87550,
+        "alpha": false,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-screen-v2-2400.webp",
+        "sha256": "aa49133123a984429e281cd6dfff4174499256e1bd7f7fa5374467c891596416",
+        "width": 2400,
+        "height": 1350,
+        "bytes": 167744,
+        "alpha": false,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-river-screen.svg",
+      "width": 2560,
+      "height": 1440,
+      "sha256": "0f830fa7dbbdc22a6a7b83494e1ba59095165d0f2611d5d43e42ef3e0ffe8b61"
+    }
+  },
+  {
+    "id": "court-river-rim",
+    "name": "Koi Circuit",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Two koi chase bubbles around a dark blue current.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Clear central 62% diameter",
+    "files": [
+      {
+        "file": "webp/court-river-rim-v2-64.webp",
+        "sha256": "10467c0d810c656e51e597c552c2439e82771dcbb6f1348078b472c7fb30de1b",
+        "width": 64,
+        "height": 64,
+        "bytes": 2694,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-rim-v2-128.webp",
+        "sha256": "6eced3fd3ab41f5ff83d19e38bdcedc91a777c4df5b86caba3057032c51c5c08",
+        "width": 128,
+        "height": 128,
+        "bytes": 6568,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-rim-v2-256.webp",
+        "sha256": "b3addde835695b20e27beecc3f274e24884fb5a635ffcdb20770a802487d0da9",
+        "width": 256,
+        "height": 256,
+        "bytes": 15390,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-rim-v2-384.webp",
+        "sha256": "9e94a2e43ed9e94ae1987c2f7c150472e5c6d44bbe2dcb217ed7f971133dd966",
+        "width": 384,
+        "height": 384,
+        "bytes": 26106,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-river-rim-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "e2008a382722c36cffad53fa9c8636f2bc17391dba489899068530654092332a"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-river-inlay",
+    "name": "Petal Wake",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a coral koi.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Central 58% clear",
+    "files": [
+      {
+        "file": "webp/court-river-inlay-256.webp",
+        "sha256": "b6a7ffa12120deb07486e60f86793ac517822b37751ce15f876eb0b0a1c9ae68",
+        "width": 256,
+        "height": 64,
+        "bytes": 3708,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-inlay-600.webp",
+        "sha256": "28ff63f8f0747948522e103fe7ed6228120a0aa98b22cb238f6cd80c8f9120b2",
+        "width": 600,
+        "height": 150,
+        "bytes": 7140,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-inlay-1200.webp",
+        "sha256": "3aa09ea76a43084e2aa68e3a2325461df6f3438d88350a027803a0f3e0c60311",
+        "width": 1200,
+        "height": 300,
+        "bytes": 14720,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-river-inlay.svg",
+      "width": 1200,
+      "height": 300,
+      "sha256": "5704cb05dbd5ec343a8b22fdd6e0b9dac820e632b25ea793654c09c9b41ec33a"
+    }
+  },
+  {
+    "id": "court-river-pin",
+    "name": "Red Carp",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a coral koi.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "No staff insignia",
+    "files": [
+      {
+        "file": "webp/court-river-pin-v2-28.webp",
+        "sha256": "6f2829accf08c50866e46d5732e84d68e5ba5505636c2869404912585aaa150b",
+        "width": 28,
+        "height": 28,
+        "bytes": 914,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-pin-v2-56.webp",
+        "sha256": "2cb22457a484e4a1d32efea04188aadcf895859e5cc1b0d7e583a42de4143a7f",
+        "width": 56,
+        "height": 56,
+        "bytes": 1732,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-pin-v2-112.webp",
+        "sha256": "616333e9b5c270104b538deebf965c67944ee1ae719117436456e92b48ac83e1",
+        "width": 112,
+        "height": 112,
+        "bytes": 3648,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-pin-v2-224.webp",
+        "sha256": "c81d7072b37ee01cd2d81dcf2c2dcb04d2e6cf49b64eb9a7d97695bbfe71f34e",
+        "width": 224,
+        "height": 224,
+        "bytes": 7612,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-pin-v2-336.webp",
+        "sha256": "a2175743930ce68f2a4b79ff326a41f293448818260860f70beb6778dcec4e6b",
+        "width": 336,
+        "height": 336,
+        "bytes": 12194,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-river-pin-v2.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "97c89159f138576ec1ac53b4c8acc5a41776ae744956ae12356dd2fb9bc77ff6"
+    },
+    "artVersion": "2.0"
+  },
+  {
+    "id": "court-river-host",
+    "name": "Dumpling Diver",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Grinning rice cake holding a coral koi.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-river-host-28.webp",
+        "sha256": "35110c6cbfdfd9313aa3bdef929fbcd3a99f2805600074444916b85ba966373b",
+        "width": 28,
+        "height": 28,
+        "bytes": 828,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-host-56.webp",
+        "sha256": "1f96e3255363fdcc289d8c8248a28ced4d71fdbba18557eb1bbe6090e857c331",
+        "width": 56,
+        "height": 56,
+        "bytes": 1648,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-host-112.webp",
+        "sha256": "18ac7e6723dfc46f3257dcd73f3f80988f625b26e76807cce5b45730bd04bdb8",
+        "width": 112,
+        "height": 112,
+        "bytes": 3612,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-host-224.webp",
+        "sha256": "3f4af7f3c0cad77d73fe1219ba26905dd6f7e41ed847d07504b2bd6a7d9439e4",
+        "width": 224,
+        "height": 224,
+        "bytes": 8006,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-host-v2-336.webp",
+        "sha256": "82c6412324839f0bd4e614d853e3ec3ca1820b6c593d180beaa6826b47c98d46",
+        "width": 336,
+        "height": 336,
+        "bytes": 11704,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-river-host.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "dddea15a3d474cea90d31abc05b7d15f0933ea00b0bee04527cea9766c38a8f5"
+    }
+  },
+  {
+    "id": "court-river-toss",
+    "name": "Koi Dance",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Surprised rice cake tossing a coral koi.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static WebP",
+    "duration": "none",
+    "safeArea": "Padding at edge",
+    "files": [
+      {
+        "file": "webp/court-river-toss-28.webp",
+        "sha256": "d3866cfd2b0ed1cf26b9b8a6bc97d1ce6bc8714c3b5ba201cb12add9cfc5370a",
+        "width": 28,
+        "height": 28,
+        "bytes": 858,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-toss-56.webp",
+        "sha256": "a39c15736a8c44d6705b4af104d481a80d51ab99d2ac699e06b87c01835e308f",
+        "width": 56,
+        "height": 56,
+        "bytes": 1772,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-toss-112.webp",
+        "sha256": "f67555220110e6808f616d3ad741ddd83d8138fdbeffb95341fd9534412ecced",
+        "width": 112,
+        "height": 112,
+        "bytes": 3778,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-toss-224.webp",
+        "sha256": "180560a33fe673ae6290325fa62f7953c14297e7e27ba2acd16c00f6eab7cd54",
+        "width": 224,
+        "height": 224,
+        "bytes": 8304,
+        "alpha": true,
+        "codec": "webp"
+      },
+      {
+        "file": "webp/court-river-toss-v2-336.webp",
+        "sha256": "7d36f007d5db716235ed14e65f63f84bf6b8ceda58a64cebdfa07051f673d117",
+        "width": 336,
+        "height": 336,
+        "bytes": 12026,
+        "alpha": true,
+        "codec": "webp"
+      }
+    ],
+    "master": {
+      "file": "masters/court-river-toss.svg",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "8d87afac3a3892e9c1707f0eb922121284c2837d4f646442a502ff09d2f27148"
+    }
+  },
+  {
+    "id": "court-river-flourish",
+    "name": "Ripple Rings",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Rings spread beside your name.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "effect": {
+      "symbol": "◎",
+      "ink": "blue",
+      "style": "river"
+    },
+    "rights": "Original private review only. Owner release approval pending.",
+    "origin": "Original procedural vector and CSS using local forms, no imported references or member data",
+    "date": "2027-01-01",
+    "fallback": "Static symbol, zero cycles in reduced motion",
+    "duration": "0.8s once on request",
+    "safeArea": "Outside name",
+    "files": []
+  }
+]

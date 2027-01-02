@@ -1,7 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  canDeferGuestAuth,
   createDedupedLoader,
   scheduleDeferredTask,
 } from "./deferred-task";
@@ -21,9 +23,9 @@ const loadHeaderAuthRuntime = createDedupedLoader<HeaderAuthRuntime>(
 );
 
 export function useHeaderAuthState() {
+  const pathname = usePathname();
   const [authState, setAuthState] = useState<HeaderAuthState>(signedOutState);
   const authStateRef = useRef<HeaderAuthState>(signedOutState);
-  const moderatorStateRef = useRef<"unknown" | "checking" | "allowed" | "denied">("unknown");
   const mountedRef = useRef(false);
   const lifecycleRef = useRef(0);
   const runtimeRef = useRef<HeaderAuthRuntime | null>(null);
@@ -37,15 +39,10 @@ export function useHeaderAuthState() {
     setAuthState(nextState);
   }, []);
 
-  const publishModeratorState = useCallback((nextState: "unknown" | "checking" | "allowed" | "denied") => {
-    moderatorStateRef.current = nextState;
-  }, []);
-
   const failClosed = useCallback(() => {
     refreshSequenceRef.current += 1;
     publishAuthState(signedOutState);
-    publishModeratorState("unknown");
-  }, [publishAuthState, publishModeratorState]);
+  }, [publishAuthState]);
 
   const refreshAuthState = useCallback(async (runtime: HeaderAuthRuntime) => {
     const sequence = refreshSequenceRef.current + 1;
@@ -55,12 +52,11 @@ export function useHeaderAuthState() {
       const nextState = await runtime.readHeaderAuthState();
       if (!mountedRef.current || refreshSequenceRef.current !== sequence) return;
       publishAuthState(nextState);
-      publishModeratorState("unknown");
     } catch {
       if (!mountedRef.current || refreshSequenceRef.current !== sequence) return;
       failClosed();
     }
-  }, [failClosed, publishAuthState, publishModeratorState]);
+  }, [failClosed, publishAuthState]);
 
   const ensureAuthLoaded = useCallback(() => {
     if (startRef.current) return startRef.current;
@@ -74,11 +70,13 @@ export function useHeaderAuthState() {
         if (!mountedRef.current || lifecycleRef.current !== lifecycle) return;
         runtimeRef.current = runtime;
 
-        await refreshAuthState(runtime);
-        if (!mountedRef.current || lifecycleRef.current !== lifecycle || subscriptionRef.current) return;
-
         subscriptionRef.current = runtime.subscribeToHeaderAuthState(() => {
-          void refreshAuthState(runtime);
+          if (!mountedRef.current || lifecycleRef.current !== lifecycle) return;
+          failClosed();
+          // Start network work outside the auth client's session callback.
+          queueMicrotask(() => {
+            if (mountedRef.current && lifecycleRef.current === lifecycle) void refreshAuthState(runtime);
+          });
         });
       } catch {
         if (mountedRef.current && lifecycleRef.current === lifecycle) failClosed();
@@ -94,60 +92,63 @@ export function useHeaderAuthState() {
     const lifecycle = lifecycleRef.current + 1;
     lifecycleRef.current = lifecycle;
     mountedRef.current = true;
-    const cancelDeferredLoad = scheduleDeferredTask(
-      window,
-      () => void ensureAuthLoaded(),
-      1500,
+    const coldGuest = () => canDeferGuestAuth(
+      process.env.NEXT_PUBLIC_SUPABASE_URL, window.location, key => window.localStorage.getItem(key),
     );
+    const wake = () => {
+      if (!runtimeRef.current && !coldGuest()) void ensureAuthLoaded();
+    };
+    // A returning member should see account tasks as soon as verification completes.
+    // Only a known guest can wait until interaction or a session change.
+    const cancelDeferredLoad = coldGuest() ? scheduleDeferredTask(
+      window,
+      wake,
+      1500,
+    ) : undefined;
+    if (!cancelDeferredLoad) void ensureAuthLoaded();
 
+    const recheck = () => {
+      if (document.hidden) return;
+      if (!runtimeRef.current) return wake();
+      failClosed();
+      void refreshAuthState(runtimeRef.current);
+    };
+    window.addEventListener("storage", wake);
+    window.addEventListener("focus", recheck);
     return () => {
+      window.removeEventListener("storage", wake);
+      window.removeEventListener("focus", recheck);
       mountedRef.current = false;
       lifecycleRef.current += 1;
       refreshSequenceRef.current += 1;
-      cancelDeferredLoad();
+      cancelDeferredLoad?.();
       subscriptionRef.current?.();
       subscriptionRef.current = null;
       runtimeRef.current = null;
       startRef.current = null;
       startAttemptRef.current = null;
     };
-  }, [ensureAuthLoaded]);
+  }, [ensureAuthLoaded, failClosed, refreshAuthState]);
 
-  const ensureModeratorAccess = useCallback(async () => {
-    await ensureAuthLoaded();
-    if (!authStateRef.current.signedIn || moderatorStateRef.current !== "unknown") return;
-
-    publishModeratorState("checking");
-    try {
-      const runtime = runtimeRef.current || await loadHeaderAuthRuntime();
-      const allowed = await runtime.readHeaderModeratorAccess();
-      if (!mountedRef.current) return;
-      if (!authStateRef.current.signedIn) {
-        publishModeratorState("unknown");
-        return;
-      }
-
-      publishAuthState({ ...authStateRef.current, moderator: allowed });
-      publishModeratorState(allowed ? "allowed" : "denied");
-    } catch {
-      if (!mountedRef.current || !authStateRef.current.signedIn) return;
-      publishAuthState({ ...authStateRef.current, moderator: false });
-      publishModeratorState("denied");
-    }
-  }, [ensureAuthLoaded, publishAuthState, publishModeratorState]);
+  // Client-side navigation can reach sign-in without remounting the shell.
+  useEffect(() => {
+    if (pathname !== "/" && pathname !== "/perks/rewards") void ensureAuthLoaded();
+  }, [pathname, ensureAuthLoaded]);
 
   const launchSpinnerViewer = useCallback(async () => {
     await ensureAuthLoaded();
     if (!mountedRef.current || !authStateRef.current.spinnerViewer) return false;
 
     try {
-      const runtime = runtimeRef.current || await loadHeaderAuthRuntime();
-      if (!mountedRef.current || !authStateRef.current.spinnerViewer) return false;
-      return await runtime.openHeaderSpinnerViewer();
+      const runtime = runtimeRef.current;
+      if (!runtime) return false;
+      const sequence = refreshSequenceRef.current;
+      const opened = await runtime.openHeaderSpinnerViewer();
+      return opened && mountedRef.current && sequence === refreshSequenceRef.current && authStateRef.current.spinnerViewer;
     } catch {
       return false;
     }
   }, [ensureAuthLoaded]);
 
-  return { authState, ensureAuthLoaded, ensureModeratorAccess, launchSpinnerViewer };
+  return { authState, ensureAuthLoaded, launchSpinnerViewer };
 }

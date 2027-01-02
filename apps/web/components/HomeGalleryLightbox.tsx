@@ -136,7 +136,7 @@ export function HomeGalleryLightbox({
 
   return (
     <>
-      <div id="galleryGrid" className="home-gallery" aria-label="Gallery thumbnails">
+      <div id="galleryGrid" className="home-gallery" role="group" aria-label="Gallery thumbnails">
         {items.map((item, index) => (
           <button
             className="home-thumb responsive-gallery-frame"

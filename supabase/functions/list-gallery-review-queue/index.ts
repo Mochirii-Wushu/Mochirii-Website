@@ -1,3 +1,4 @@
+import { galleryReviewSource } from "../_shared/gallery-thumbnail.ts";
 import { withProtectedCors } from "../_shared/cors.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import {
@@ -45,24 +46,8 @@ function emptySummary(status: string) {
   };
 }
 
-function displayName(profile: JsonRecord | null | undefined): string {
-  return (
-    safeString(profile?.discord_global_name, 100) ||
-    safeString(profile?.display_name, 40) ||
-    safeString(profile?.discord_username, 80) ||
-    "Mochirii Member"
-  );
-}
-
 function profileSummary(profile: JsonRecord | null | undefined): JsonRecord | null {
-  if (!profile) return null;
-
-  return {
-    displayName: displayName(profile),
-    discordUsername: safeString(profile.discord_username, 80),
-    discordGlobalName: safeString(profile.discord_global_name, 100),
-    discordUserId: safeString(profile.discord_user_id, 40),
-  };
+  return profile ? { displayName: safeString(profile.display_name, 40) } : null;
 }
 
 Deno.serve((req: Request) => withProtectedCors(req, handleRequest(req)));
@@ -158,7 +143,7 @@ async function handleRequest(req: Request): Promise<Response> {
 
   let submissionQuery = access.adminClient
     .from("gallery_submissions")
-    .select("id,user_id,storage_bucket,storage_path,thumbnail_revision_id,thumbnail_storage_path,thumbnail_mime_type,thumbnail_size_bytes,original_filename,mime_type,size_bytes,title,caption,category,status,rejection_reason,reviewed_by,reviewed_at,created_at,updated_at,submission_source,discord_guild_id,discord_channel_id,discord_message_id,discord_attachment_id,discord_user_id,instagram_opt_in,instagram_opt_in_at,instagram_opt_in_source,instagram_opt_in_copy_version", { count: "exact" })
+    .select("id,user_id,storage_bucket,storage_path,thumbnail_revision_id,thumbnail_mime_type,thumbnail_size_bytes,mime_type,size_bytes,title,caption,category,status,rejection_reason,reviewed_by,reviewed_at,created_at,updated_at,submission_source,instagram_opt_in,instagram_opt_in_at,instagram_opt_in_source,instagram_opt_in_copy_version,facebook_opt_in,tiktok_opt_in,gallery_credit_alias,content_sha256,display_webp_path", { count: "exact" })
     .eq("status", requestedStatus);
 
   if (thumbnailState === "missing") {
@@ -197,9 +182,14 @@ async function handleRequest(req: Request): Promise<Response> {
   }
 
   const submissions = Array.isArray(submissionData) ? submissionData as JsonRecord[] : [];
+  const previewPath = (submission: JsonRecord) => {
+    const source = galleryReviewSource(submission);
+    if (source === "invalid") return null;
+    return safeString(source === "prepared" ? submission.display_webp_path : submission.storage_path, 1000);
+  };
   const previewPaths = submissions
     .filter((submission) => safeString(submission.storage_bucket, 80) === MEMBER_GALLERY_BUCKET)
-    .map((submission) => safeString(submission.storage_path, 1000))
+    .map(previewPath)
     .filter((value): value is string => Boolean(value));
   const signedPreviewsByPath = new Map<string, string>();
 
@@ -227,6 +217,12 @@ async function handleRequest(req: Request): Promise<Response> {
         .filter((value): value is string => Boolean(value)),
     ),
   ];
+  const { data: reviewData, error: reviewError } = await access.adminClient
+    .rpc("gallery_social_review_summary", { p_submission_ids: submissionIds });
+  if (reviewError || !reviewData || typeof reviewData !== "object" || Array.isArray(reviewData)) {
+    return jsonResponse({ ok: false, message: "Sharing permissions could not be checked." }, 503);
+  }
+  const social = reviewData as Record<string, JsonRecord>;
   const eventsBySubmissionId = new Map<string, JsonRecord[]>();
   const moderationEvents: JsonRecord[] = [];
 
@@ -279,7 +275,7 @@ async function handleRequest(req: Request): Promise<Response> {
   if (userIds.length > 0) {
     const { data: profileData, error: profileError } = await access.adminClient
       .from("member_profiles")
-      .select("id,display_name,discord_username,discord_global_name,discord_user_id")
+      .select("id,display_name")
       .in("id", userIds);
 
     if (profileError) {
@@ -308,12 +304,14 @@ async function handleRequest(req: Request): Promise<Response> {
 
   for (const submission of submissions) {
     const bucket = safeString(submission.storage_bucket, 80) || MEMBER_GALLERY_BUCKET;
-    const storagePath = safeString(submission.storage_path, 1000);
+    const storagePath = previewPath(submission);
     const submissionId = safeString(submission.id, 80);
     let signedPreviewUrl: string | null = null;
     let previewError: string | null = null;
 
-    if (bucket !== MEMBER_GALLERY_BUCKET || !storagePath) {
+    if (galleryReviewSource(submission) === "prepared" && !storagePath) {
+      previewError = "preparing";
+    } else if (bucket !== MEMBER_GALLERY_BUCKET || !storagePath) {
       console.warn("list-gallery-review-queue skipped invalid storage reference", {
         submissionId,
         bucket,
@@ -340,42 +338,37 @@ async function handleRequest(req: Request): Promise<Response> {
       };
     });
 
+    const mediaReady = Boolean(signedPreviewUrl) && (!submission.content_sha256 || Boolean(submission.display_webp_path));
     queue.push({
       id: submissionId,
       status: safeString(submission.status, 20) || requestedStatus,
       source: safeString(submission.submission_source, 40) || "website",
-      discord: {
-        guildId: safeString(submission.discord_guild_id, 40),
-        channelId: safeString(submission.discord_channel_id, 40),
-        messageId: safeString(submission.discord_message_id, 40),
-        attachmentId: safeString(submission.discord_attachment_id, 40),
-        userId: safeString(submission.discord_user_id, 40),
-      },
-      uploader: {
-        displayName: displayName(profile),
-        discordUsername: safeString(profile.discord_username, 80),
-        discordGlobalName: safeString(profile.discord_global_name, 100),
-        discordUserId: safeString(profile.discord_user_id, 40),
-      },
+      uploader: profileSummary(profile),
       reviewer: profileSummary(reviewer),
       title: safeString(submission.title, 80),
       caption: safeString(submission.caption, 300),
       category: safeString(submission.category, 40),
-      originalFilename: safeString(submission.original_filename, 255),
       mimeType: safeString(submission.mime_type, 80),
       sizeBytes: Number(submission.size_bytes || 0),
       createdAt: safeString(submission.created_at, 80),
       reviewedAt: safeString(submission.reviewed_at, 80),
       updatedAt: safeString(submission.updated_at, 80),
       rejectionReason: safeString(submission.rejection_reason, 500),
-      storageBucket: bucket,
-      storagePath,
       thumbnailRevisionId: safeString(submission.thumbnail_revision_id, 80),
-      thumbnailStoragePath: safeString(submission.thumbnail_storage_path, 1000),
       thumbnailMimeType: safeString(submission.thumbnail_mime_type, 80),
       thumbnailSizeBytes: Number(submission.thumbnail_size_bytes || 0) || null,
       signedPreviewUrl,
       previewError,
+      facebookOptIn: submission.facebook_opt_in === true,
+      tiktokOptIn: submission.tiktok_opt_in === true,
+      galleryCreditAlias: safeString(submission.gallery_credit_alias, 32),
+      preparedPair: galleryReviewSource(submission) === "prepared",
+      canPrepare: requestedStatus === "pending" && submission.submission_source === "website" &&
+        !submission.display_webp_path && galleryReviewSource(submission) === "prepared" &&
+        !String(submission.storage_path).split("/")[1]?.startsWith("tus-"),
+      mediaReady,
+      duplicateCount: social[submissionId || ""]?.duplicateCount ?? 0,
+      socialJobs: social[submissionId || ""]?.socialJobs ?? [],
       instagramOptIn: submission.instagram_opt_in === true,
       instagramOptInAt: safeString(submission.instagram_opt_in_at, 80),
       instagramOptInSource: safeString(submission.instagram_opt_in_source, 80),

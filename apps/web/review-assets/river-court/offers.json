@@ -1,0 +1,560 @@
+[
+  {
+    "id": "court-teahouse-vista",
+    "name": "Lakeside Tea House",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A tea house by the lake with a rice cake serving matcha.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse"
+  },
+  {
+    "id": "court-teahouse-screen",
+    "name": "Lotus Screen",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A lattice screen with folded leaves and lotus petals.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse"
+  },
+  {
+    "id": "court-teahouse-rim",
+    "name": "Jade Lotus Rim",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Pink lotus petals cup a scalloped jade rim.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse"
+  },
+  {
+    "id": "court-teahouse-inlay",
+    "name": "Tea Leaf Inlay",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a jade tea leaf.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse"
+  },
+  {
+    "id": "court-teahouse-pin",
+    "name": "Enamel Tea Bowl",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a matcha bowl.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse"
+  },
+  {
+    "id": "court-teahouse-host",
+    "name": "Matcha Host",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Winking rice cake holding a matcha bowl.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse"
+  },
+  {
+    "id": "court-teahouse-toss",
+    "name": "Tea Toss",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Cheering rice cake tossing a matcha bowl.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse"
+  },
+  {
+    "id": "court-teahouse-flourish",
+    "name": "Tea Steam",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Steam curls beside your name.",
+    "collection": "Mochi Teahouse",
+    "set": "set-court-teahouse",
+    "effect": {
+      "symbol": "♨",
+      "ink": "jade",
+      "style": "teahouse"
+    }
+  },
+  {
+    "id": "court-seal-vista",
+    "name": "Cloud Gate",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A jade serpent beside a mountain pavilion.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal"
+  },
+  {
+    "id": "court-seal-screen",
+    "name": "Dragon Scroll",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Two serpents across a patterned jade screen.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal"
+  },
+  {
+    "id": "court-seal-rim",
+    "name": "Serpent Ring",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A jade dragon coils toward a coral pearl above your portrait.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal"
+  },
+  {
+    "id": "court-seal-inlay",
+    "name": "Lacquer Crest",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a serpent crest.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal"
+  },
+  {
+    "id": "court-seal-pin",
+    "name": "Jade Guardian",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a jade dragon.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal"
+  },
+  {
+    "id": "court-seal-host",
+    "name": "Dragon Keeper",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Astonished rice cake holding a jade dragon.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal"
+  },
+  {
+    "id": "court-seal-toss",
+    "name": "Crest Catch",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Daydreaming rice cake tossing a jade dragon.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal"
+  },
+  {
+    "id": "court-seal-flourish",
+    "name": "Seal Gleam",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A seal glints beside your name.",
+    "collection": "Jade Dragon Seal",
+    "set": "set-court-seal",
+    "effect": {
+      "symbol": "◈",
+      "ink": "gold",
+      "style": "seal"
+    }
+  },
+  {
+    "id": "court-lane-vista",
+    "name": "Lantern Bridge",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A lantern market above a red bridge.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane"
+  },
+  {
+    "id": "court-lane-screen",
+    "name": "Market Windows",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Red lanterns and a pink lotus.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane"
+  },
+  {
+    "id": "court-lane-rim",
+    "name": "Blossom Loop",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Two lanterns with gold tassels hang from a blossom arch.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane"
+  },
+  {
+    "id": "court-lane-inlay",
+    "name": "Festival Tassels",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a lantern tassel.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane"
+  },
+  {
+    "id": "court-lane-pin",
+    "name": "First Lantern",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a paper lantern.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane"
+  },
+  {
+    "id": "court-lane-host",
+    "name": "Lantern Bearer",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Laughing rice cake holding a paper lantern.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane"
+  },
+  {
+    "id": "court-lane-toss",
+    "name": "Parade Hop",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Beaming rice cake tossing a paper lantern.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane"
+  },
+  {
+    "id": "court-lane-flourish",
+    "name": "Lantern Spark",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A lantern spark rises beside your name.",
+    "collection": "Lantern Festival Lane",
+    "set": "set-court-lane",
+    "effect": {
+      "symbol": "✦",
+      "ink": "orange",
+      "style": "lane"
+    }
+  },
+  {
+    "id": "court-grove-vista",
+    "name": "Steps to the Grove",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Stone steps between stands of bamboo.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove"
+  },
+  {
+    "id": "court-grove-screen",
+    "name": "Ink Grove",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Ink bamboo against a woven pattern.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove"
+  },
+  {
+    "id": "court-grove-rim",
+    "name": "Bamboo Weave",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Bamboo stalks meet in crossed knots with sprays of leaves.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove"
+  },
+  {
+    "id": "court-grove-inlay",
+    "name": "Bamboo Knots",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a bamboo leaf.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove"
+  },
+  {
+    "id": "court-grove-pin",
+    "name": "Twin Stalks",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with two bamboo stalks.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove"
+  },
+  {
+    "id": "court-grove-host",
+    "name": "Terrace Rest",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Resting rice cake holding two bamboo stalks.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove"
+  },
+  {
+    "id": "court-grove-toss",
+    "name": "Leaf Leap",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Winking rice cake tossing two bamboo stalks.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove"
+  },
+  {
+    "id": "court-grove-flourish",
+    "name": "Leaf Sway",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A leaf turns beside your name.",
+    "collection": "Bamboo Terrace",
+    "set": "set-court-grove",
+    "effect": {
+      "symbol": "❧",
+      "ink": "jade",
+      "style": "grove"
+    }
+  },
+  {
+    "id": "court-court-vista",
+    "name": "Moon Observatory",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Moon towers beneath a ring of stars.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court"
+  },
+  {
+    "id": "court-court-screen",
+    "name": "Star Chart",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A crescent star chart and rabbit cake.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court"
+  },
+  {
+    "id": "court-court-rim",
+    "name": "Lunar Orbit",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A gold crescent curves around a violet orbit and a cluster of stars.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court"
+  },
+  {
+    "id": "court-court-inlay",
+    "name": "Star Thread",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "A gold crescent and a star trail meet on a thread of indigo.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court"
+  },
+  {
+    "id": "court-court-pin",
+    "name": "Moon Dial",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a crescent moon.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court"
+  },
+  {
+    "id": "court-court-host",
+    "name": "Moon Bun",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Rabbit rice cake holding a crescent moon.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court"
+  },
+  {
+    "id": "court-court-toss",
+    "name": "Rabbit Rise",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Leaping rabbit rice cake tossing a crescent moon.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court"
+  },
+  {
+    "id": "court-court-flourish",
+    "name": "Orbit Trail",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "A crescent arcs beside your name.",
+    "collection": "Mooncake Sky Court",
+    "set": "set-court-court",
+    "effect": {
+      "symbol": "☾",
+      "ink": "lilac",
+      "style": "court"
+    }
+  },
+  {
+    "id": "court-river-vista",
+    "name": "Koi Crossing",
+    "slot": "banner",
+    "cost": 20,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Koi leaping near a lotus bridge.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river"
+  },
+  {
+    "id": "court-river-screen",
+    "name": "Water Garden",
+    "slot": "row",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Carp circling two lotus flowers.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river"
+  },
+  {
+    "id": "court-river-rim",
+    "name": "Koi Circuit",
+    "slot": "frame",
+    "cost": 15,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Two koi chase bubbles around a dark blue current.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river"
+  },
+  {
+    "id": "court-river-inlay",
+    "name": "Petal Wake",
+    "slot": "nameplate",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Rare",
+    "description": "Name ornament featuring a coral koi.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river"
+  },
+  {
+    "id": "court-river-pin",
+    "name": "Red Carp",
+    "slot": "badge",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Enamel hexagon with a coral koi.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river"
+  },
+  {
+    "id": "court-river-host",
+    "name": "Dumpling Diver",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Grinning rice cake holding a coral koi.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river"
+  },
+  {
+    "id": "court-river-toss",
+    "name": "Koi Dance",
+    "slot": "sticker",
+    "cost": 5,
+    "version": "1.0",
+    "rarity": "Common",
+    "description": "Surprised rice cake tossing a coral koi.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river"
+  },
+  {
+    "id": "court-river-flourish",
+    "name": "Ripple Rings",
+    "slot": "effect",
+    "cost": 10,
+    "version": "1.0",
+    "rarity": "Epic",
+    "description": "Rings spread beside your name.",
+    "collection": "Lotus River Crossing",
+    "set": "set-court-river",
+    "effect": {
+      "symbol": "◎",
+      "ink": "blue",
+      "style": "river"
+    }
+  }
+]

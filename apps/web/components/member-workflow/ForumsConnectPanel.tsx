@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { approvedForumsDiscourseConnectRedirect, FORUMS_ORIGIN } from "@/lib/forums/discourse-connect-callback";
+import { FORUMS_LINK } from "@/lib/public-urls";
+import { approvedForumsDiscourseConnectRedirect } from "@/lib/forums/discourse-connect-callback";
 import {
   FORUMS_CONNECT_LOGIN_HREF,
   FORUMS_CONNECT_REQUEST_STORAGE_KEY,
@@ -176,7 +177,7 @@ export function ForumsConnectPanel() {
           </button>
         ) : null}
         {shouldReturn ? (
-          <a className="hero-cta" href={FORUMS_ORIGIN}>Return to Mōchirīī Forums</a>
+          <a className="hero-cta" href={FORUMS_LINK}>Return to Mōchirīī Forums</a>
         ) : null}
       </div>
     </section>

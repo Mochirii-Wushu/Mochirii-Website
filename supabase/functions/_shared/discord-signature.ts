@@ -11,9 +11,11 @@ export function hexToBytes(value: string): Uint8Array | null {
   return output;
 }
 
-export function verifyDiscordSignature(req: Request, rawBody: string, publicKey: string, nowMs = Date.now()): boolean {
+export function verifyDiscordSignature(req: Request, rawBody: string | Uint8Array, publicKey: string, nowMs = Date.now()): boolean {
   const signatureHeader = req.headers.get("x-signature-ed25519") || "";
   const timestampHeader = req.headers.get("x-signature-timestamp") || "";
+  if (!/^[1-9]\d{9}$/.test(timestampHeader) || !Number.isFinite(nowMs) ||
+      signatureHeader.length !== 128 || publicKey.length !== 64) return false;
   const signature = hexToBytes(signatureHeader);
   const key = hexToBytes(publicKey);
   const timestampMs = Number(timestampHeader) * 1000;
@@ -26,6 +28,11 @@ export function verifyDiscordSignature(req: Request, rawBody: string, publicKey:
     return false;
   }
 
-  const message = new TextEncoder().encode(`${timestampHeader}${rawBody}`);
+  const encoder = new TextEncoder();
+  const prefix = encoder.encode(timestampHeader);
+  const body = typeof rawBody === "string" ? encoder.encode(rawBody) : rawBody;
+  const message = new Uint8Array(prefix.length + body.length);
+  message.set(prefix);
+  message.set(body, prefix.length);
   return nacl.sign.detached.verify(message, signature, key);
 }

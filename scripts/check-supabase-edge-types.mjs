@@ -10,8 +10,10 @@ const supabaseClient = "npm:@supabase/supabase-js@2.110.8";
 const functions = [
   "verify-discord-member",
   "verify-member-access",
+  "mochi-cakes",
   "review-member-verification",
   "list-gallery-review-queue",
+  "prepare-gallery-display",
   "spinner-live-session",
   "moderate-gallery-submission",
   "delete-rejected-gallery-submission",
@@ -25,6 +27,7 @@ const functions = [
   "send-member-spotlight-poll",
   "publish-member-spotlight-winner",
   "get-current-spotlight-winner",
+  "twitch-live-status",
   "list-instagram-publish-queue",
   "publish-instagram-gallery-submission",
   "mark-instagram-gallery-submission-shared",
@@ -74,16 +77,17 @@ for (const name of functions) {
   const importMap = path.join(functionRoot, name, "deno.json");
   try {
     const imports = JSON.parse(readFileSync(importMap, "utf8")).imports ?? {};
-    const expectedImports = {
+    const builtinsOnly = name === "twitch-live-status";
+    const expectedImports = builtinsOnly ? {} : {
       "@supabase/functions-js/edge-runtime.d.ts": edgeRuntimeTypes,
       "@supabase/supabase-js": supabaseClient,
       ...(name === "reaper-discord-interactions" ? { tweetnacl: "npm:tweetnacl@1.0.3" } : {}),
     };
-    if (imports["@supabase/functions-js/edge-runtime.d.ts"] !== edgeRuntimeTypes) {
+    if (!builtinsOnly && imports["@supabase/functions-js/edge-runtime.d.ts"] !== edgeRuntimeTypes) {
       failed = true;
       console.error(`${name}: Edge Runtime types must resolve exactly to ${edgeRuntimeTypes}.`);
     }
-    if (imports["@supabase/supabase-js"] !== supabaseClient) {
+    if (!builtinsOnly && imports["@supabase/supabase-js"] !== supabaseClient) {
       failed = true;
       console.error(`${name}: Supabase client must resolve exactly to ${supabaseClient}.`);
     }
@@ -131,6 +135,10 @@ try {
   for (const name of functions) {
     const config = `supabase/functions/${name}/deno.json`;
     const entrypoint = `supabase/functions/${name}/index.ts`;
+    if (name === "twitch-live-status") {
+      runDeno(["check", "--quiet", `--config=${config}`, "--no-lock", entrypoint], name);
+      continue; // Builtins-only manifest: no external dependency resolution to audit.
+    }
     const resolutionLock = path.join(resolutionDirectory, `${name}.lock`);
     console.log(`Checking provider-style Supabase Edge Function types: ${name}`);
 

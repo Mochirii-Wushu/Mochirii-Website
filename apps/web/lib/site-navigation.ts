@@ -1,4 +1,4 @@
-import { FORUMS_HOST, SOCIAL_HOST } from "@/lib/public-urls";
+import { hostedReview, FORUMS_LINK, SOCIAL_LINK } from "@/lib/public-urls";
 
 export type NavItem = {
   href: string;
@@ -22,8 +22,8 @@ export const navGroups: NavGroup[] = [
       { href: "/", label: "Home", nav: "home" },
       { href: "/spotlight", label: "Spotlight", nav: "spotlight" },
       { href: "/gallery", label: "Gallery", nav: "gallery" },
-      { href: SOCIAL_HOST, label: "Social", nav: "social-host", external: true },
-      { href: FORUMS_HOST, label: "Forums", nav: "forums-host", external: true },
+      { href: SOCIAL_LINK, label: "Social", nav: "social-host", external: !hostedReview },
+      { href: FORUMS_LINK, label: "Forums", nav: "forums-host", external: !hostedReview },
       { href: "/games/mochi-pets", label: "Mochi Pets", nav: "games/mochi-pets" },
     ],
   },
@@ -49,8 +49,12 @@ export const navGroups: NavGroup[] = [
   },
 ];
 
+export const shopLink = { href: "/shop", label: "Mochirii Shop", nav: "shop" } satisfies NavItem;
+export const mochiCakesLink = { href: "/perks", label: "Mochi Cakes", nav: "perks" } satisfies NavItem;
+
 export const publicUtilityLinks: NavItem[] = [
   { href: "/recruitment", label: "Recruitment", nav: "recruitment" },
+  shopLink,
   { href: "/auth", label: "Login", nav: "auth", auth: "signed-out" },
 ];
 

@@ -7,14 +7,14 @@ const apply = args.has("--apply");
 
 const commandPayload = {
   name: COMMAND_NAME,
-  description: "Submit an image to the Mochirii gallery moderation queue.",
+  description: "Submit an image to the Mōchirīī gallery moderation queue.",
   type: 1,
   dm_permission: false,
   options: [
     {
       type: 11,
       name: "image",
-      description: "The image file to submit.",
+      description: "JPEG, PNG, or WebP image up to 8 MiB.",
       required: true,
     },
     {
@@ -22,19 +22,19 @@ const commandPayload = {
       name: "title",
       description: "Optional gallery title.",
       required: false,
-      max_length: 90,
+      max_length: 80,
     },
     {
       type: 3,
       name: "subtitle",
       description: "Optional gallery subtitle.",
       required: false,
-      max_length: 220,
+      max_length: 300,
     },
     {
       type: 5,
       name: "share_to_instagram",
-      description: "Allow Mochirii to share this image on our official Instagram if approved.",
+      description: "Allow Mōchirīī to share this image on our official Instagram if approved.",
       required: false,
     },
   ],
@@ -126,6 +126,10 @@ function assertExpectedCommandShape() {
   const subtitle = commandPayload.options.find((option) => option.name === "subtitle");
   const share = commandPayload.options.find((option) => option.name === "share_to_instagram");
 
+  if (commandPayload.options.length !== 4 || image?.type !== 11 || title?.type !== 3 ||
+      subtitle?.type !== 3 || share?.type !== 5 || title.max_length !== 80 || subtitle.max_length !== 300) {
+    throw new Error("Refusing to register /submit with an unexpected option schema.");
+  }
   if (image?.required !== true) throw new Error("Refusing to register /submit without required image option.");
   if (title?.required !== false) throw new Error("Refusing to register /submit with required title option.");
   if (subtitle?.required !== false) throw new Error("Refusing to register /submit with required subtitle option.");

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "publicSafe": true,
-  "inventoryCommit": "92fc424c6434e7baa4fe0387bfccf8d8a6631c4e",
+  "inventoryCommit": "781f680e03abc9535784d50b64f62dc7156e714b",
   "coverage": {
     "appRouterRoutes": "matrix_complete_source_only",
     "metadataAndStaticSurfaces": "pending_separate_inventory",
@@ -10,10 +10,10 @@
   },
   "routeMatrix": {
     "path": "apps/web/config/app-route-matrix.v1.json",
-    "bytes": 9270,
-    "sha256": "5759D76A177FFE23CDF2A2F9A4DE6A0BDEF7F454D8F9C66C604EEA662E3F97B2",
-    "sourceCommit": "92fc424c6434e7baa4fe0387bfccf8d8a6631c4e",
-    "routeCount": 37,
+    "bytes": 10029,
+    "sha256": "90797DA472EFB8A37F87E8569885242CD9D9B55A3B8BE7647D2CC88ED5A9C17A",
+    "sourceCommit": "781f680e03abc9535784d50b64f62dc7156e714b",
+    "routeCount": 41,
     "redirectCount": 20
   },
   "stateClasses": [
@@ -32,8 +32,8 @@
       "id": "accessibility-route-matrix",
       "path": "scripts/check-accessibility-route-matrix.mjs",
       "scope": "source-only accessibility route definitions; no browser or assistive-technology claim",
-      "bytes": 18750,
-      "sha256": "E68A314A33115EB84AAE60CD20D3E619A9CC5E8F3384B6F1FEE80824907D135E",
+      "bytes": 19098,
+      "sha256": "83A60EA3EF0B37F6CCD102DD10A23EA1952286376EA01DBA19E3B639A93EFEDB",
       "status": "verified_source"
     },
     {
@@ -41,15 +41,15 @@
       "path": "scripts/check-app-route-evidence.mjs",
       "scope": "actual CLI execution and categorical exit contract",
       "bytes": 15211,
-      "sha256": "79A7DE8A85E6DB4D74B1086583C7C2E8031882E8693727755A463A3CC754BE28",
+      "sha256": "66DC87253C9410BA7A5C49663509F1B790FFBE70D5CECECDCDFD6F086461F10E",
       "status": "verified_source"
     },
     {
       "id": "app-route-evidence-tests",
       "path": "scripts/lib/app-route-evidence.test.mjs",
       "scope": "actual CLI and hostile route-evidence controls",
-      "bytes": 46298,
-      "sha256": "9CF464ED2DE2D353BE5EB4E10FC6C75FB6046088526BA6D9394CA004C3A7C1E1",
+      "bytes": 46265,
+      "sha256": "3C549EC9D43B3A559EFF662FAE16B5D2DE1B5DACE449E53CB6783030B6EC9BF9",
       "status": "verified_source"
     },
     {
@@ -72,8 +72,8 @@
       "id": "app-route-inventory-library",
       "path": "scripts/lib/app-router-inventory.mjs",
       "scope": "direct App Router inventory parser dependency used by route-evidence validation",
-      "bytes": 59423,
-      "sha256": "D3D31B84E7F8FD14CBCCFFE5B38C6E665446EA2AA708E3F3C052678D6DA06056",
+      "bytes": 59510,
+      "sha256": "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008",
       "status": "verified_source"
     },
     {
@@ -96,8 +96,8 @@
       "id": "metadata-smoke",
       "path": "scripts/check-observability-metadata-smoke.mjs",
       "scope": "offline metadata contract; live mode is not claimed by this ledger",
-      "bytes": 29788,
-      "sha256": "EFB2A7237B1E502E8E9DE84EA6F0692AED93142837F730B5BE6079A90BC0CF4D",
+      "bytes": 29883,
+      "sha256": "BF63A40826C61D20F65926D3201C684CDC6C399736A3D85CB2A6FB0C160D3BFA",
       "status": "verified_source"
     },
     {
@@ -112,8 +112,8 @@
       "id": "package-route-evidence-wiring",
       "path": "package.json",
       "scope": "exact npm commands for route-evidence checking and hostile tests",
-      "bytes": 18730,
-      "sha256": "162E5BE50FDE6DFA89C1B43E67F20A6A5F63706F6D13F80310F98FE542C838A7",
+      "bytes": 19076,
+      "sha256": "51A3E4ED2B1EF5DFEB5FDCC3287C9F427903DB0B2C3F7C93F61E7EAD712C319A",
       "status": "verified_source"
     },
     {
@@ -128,40 +128,40 @@
       "id": "public-url-config",
       "path": "apps/web/config/public-urls.json",
       "scope": "canonical Website origin source used by route URL evidence",
-      "bytes": 1397,
-      "sha256": "5602217D08A7B8D29AC89A3129557063658D3FDC23F1ECD34F2B19A7BBA0EB1D",
+      "bytes": 1349,
+      "sha256": "B1DBB50F1209818EEEDDEFB238589169093CD45112BC818E6ADE78197C7A671D",
       "status": "verified_source"
     },
     {
       "id": "repository-check-runner",
       "path": "scripts/check-all.mjs",
       "scope": "full-repository execution wiring for route-evidence checks",
-      "bytes": 14247,
-      "sha256": "A1A5874896B8126EABC091CF82E3638F820654F8952D1A6EB46B30D9FB5C336A",
+      "bytes": 14905,
+      "sha256": "6A2326F06F069DAB71B9EC10E0AA0723C5B26B7163B34B9DCEE711FBBF768E07",
       "status": "verified_source"
     },
     {
       "id": "runtime-performance",
       "path": "scripts/check-web-runtime-performance.mjs",
       "scope": "source performance budgets; no route-specific field measurement claim",
-      "bytes": 11273,
-      "sha256": "F9489C643D320FD04758B8677269F842DF137C88317A2569FC5A42BF9491921A",
+      "bytes": 12864,
+      "sha256": "1353F5F43E479CE03F09367C687D96FC6655314EE515AFF5BC1DEE7D427B0721",
       "status": "verified_source"
     },
     {
       "id": "security-hardening",
       "path": "scripts/check-security-hardening.mjs",
       "scope": "source-only security and privacy hardening contract",
-      "bytes": 24149,
-      "sha256": "A53EF876D0FF582CE4FF84E9B3172A232FDC8193638A8C59C8B8353662FEECB6",
+      "bytes": 24809,
+      "sha256": "61118479B6C4AFD99A8288E20E616D40B6E3B684E340666EFA386DAE9A7E092B",
       "status": "verified_source"
     },
     {
       "id": "site-navigation",
       "path": "scripts/check-site-navigation.mjs",
       "scope": "source-only shared navigation contract; no browser journey claim",
-      "bytes": 27592,
-      "sha256": "0120BC5039AD87A9D1B34CB1EF5DD0AE28E5054A4A51E85F37720CAA4C5D08F7",
+      "bytes": 29686,
+      "sha256": "95850BFD615599B0A7371E3136BC7616FDB14D516C8EC2009EB2357459333670",
       "status": "verified_source"
     }
   ],
@@ -480,6 +480,47 @@
       ]
     },
     {
+      "path": "/api/gallery/prepare",
+      "kind": "handler",
+      "source": "app/api/gallery/prepare/route.ts",
+      "surface": "member",
+      "productionSmoke": false,
+      "methods": [
+        "POST"
+      ],
+      "canonicalUrl": null,
+      "routeTemplateUrl": "https://mochirii.com/api/gallery/prepare",
+      "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
+      "audience": "matrix-declared signed-in members",
+      "authorizationClass": "matrix_declared_member_authorization_not_yet_evidenced",
+      "upstreamData": [
+        "HTTP request validation not yet evidenced",
+        "route authorization dataflow not yet evidenced",
+        "checked-in route source and server dependencies not yet inventoried"
+      ],
+      "downstreamContracts": [
+        "Next.js route-handler HTTP response"
+      ],
+      "assessments": {
+        "protectedCopy": "not-applicable",
+        "desktopMobileBehavior": "not-applicable",
+        "accessibility": "not-applicable",
+        "consoleNetwork": "runtime-not-run",
+        "metadataSecurityHeaders": "security-source-pending",
+        "cachePrivacy": "cache-privacy-source-pending",
+        "performance": "runtime-not-run",
+        "previewVisualEvidence": "not-applicable",
+        "automatedTests": "inventory-automated-source",
+        "manualTests": "manual-not-run"
+      },
+      "stateProfile": "phase4-not-run",
+      "terminalStatus": "in_progress",
+      "remaining": [
+        "automated, preview, and manual route evidence remains incomplete",
+        "Phase 4 state coverage remains incomplete"
+      ]
+    },
+    {
       "path": "/api/oauth/decision",
       "kind": "handler",
       "source": "app/api/oauth/decision/route.ts",
@@ -561,6 +602,46 @@
       ]
     },
     {
+      "path": "/api/twitch/live",
+      "kind": "handler",
+      "source": "app/api/twitch/live/route.ts",
+      "surface": "public",
+      "productionSmoke": false,
+      "methods": [
+        "GET"
+      ],
+      "canonicalUrl": null,
+      "routeTemplateUrl": "https://mochirii.com/api/twitch/live",
+      "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
+      "audience": "matrix-declared public visitors",
+      "authorizationClass": "matrix_declared_public_access",
+      "upstreamData": [
+        "HTTP request validation not yet evidenced",
+        "checked-in route source and server dependencies not yet inventoried"
+      ],
+      "downstreamContracts": [
+        "Next.js route-handler HTTP response"
+      ],
+      "assessments": {
+        "protectedCopy": "not-applicable",
+        "desktopMobileBehavior": "not-applicable",
+        "accessibility": "not-applicable",
+        "consoleNetwork": "runtime-not-run",
+        "metadataSecurityHeaders": "security-source-pending",
+        "cachePrivacy": "cache-privacy-source-pending",
+        "performance": "runtime-not-run",
+        "previewVisualEvidence": "not-applicable",
+        "automatedTests": "inventory-automated-source",
+        "manualTests": "manual-not-run"
+      },
+      "stateProfile": "phase4-not-run",
+      "terminalStatus": "in_progress",
+      "remaining": [
+        "automated, preview, and manual route evidence remains incomplete",
+        "Phase 4 state coverage remains incomplete"
+      ]
+    },
+    {
       "path": "/auth",
       "kind": "page",
       "source": "app/auth/page.tsx",
@@ -606,6 +687,43 @@
       "methods": [],
       "canonicalUrl": "https://mochirii.com/events",
       "routeTemplateUrl": "https://mochirii.com/events",
+      "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
+      "audience": "matrix-declared public visitors",
+      "authorizationClass": "matrix_declared_public_access",
+      "upstreamData": [
+        "checked-in route source and public data dependencies not yet inventoried"
+      ],
+      "downstreamContracts": [
+        "Next.js document response and shared navigation shell"
+      ],
+      "assessments": {
+        "protectedCopy": "protected-copy-source-pending",
+        "desktopMobileBehavior": "responsive-source-pending",
+        "accessibility": "accessibility-source-pending",
+        "consoleNetwork": "delivery-source-pending",
+        "metadataSecurityHeaders": "metadata-security-source-pending",
+        "cachePrivacy": "cache-privacy-source-pending",
+        "performance": "performance-source-pending",
+        "previewVisualEvidence": "visual-not-run",
+        "automatedTests": "inventory-automated-source",
+        "manualTests": "manual-not-run"
+      },
+      "stateProfile": "phase4-not-run",
+      "terminalStatus": "in_progress",
+      "remaining": [
+        "automated, preview, and manual route evidence remains incomplete",
+        "Phase 4 state coverage remains incomplete"
+      ]
+    },
+    {
+      "path": "/forums",
+      "kind": "page",
+      "source": "app/forums/page.tsx",
+      "surface": "public",
+      "productionSmoke": false,
+      "methods": [],
+      "canonicalUrl": "https://mochirii.com/forums",
+      "routeTemplateUrl": "https://mochirii.com/forums",
       "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
       "audience": "matrix-declared public visitors",
       "authorizationClass": "matrix_declared_public_access",
@@ -1286,6 +1404,43 @@
       "methods": [],
       "canonicalUrl": "https://mochirii.com/recruitment",
       "routeTemplateUrl": "https://mochirii.com/recruitment",
+      "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
+      "audience": "matrix-declared public visitors",
+      "authorizationClass": "matrix_declared_public_access",
+      "upstreamData": [
+        "checked-in route source and public data dependencies not yet inventoried"
+      ],
+      "downstreamContracts": [
+        "Next.js document response and shared navigation shell"
+      ],
+      "assessments": {
+        "protectedCopy": "protected-copy-source-pending",
+        "desktopMobileBehavior": "responsive-source-pending",
+        "accessibility": "accessibility-source-pending",
+        "consoleNetwork": "delivery-source-pending",
+        "metadataSecurityHeaders": "metadata-security-source-pending",
+        "cachePrivacy": "cache-privacy-source-pending",
+        "performance": "performance-source-pending",
+        "previewVisualEvidence": "visual-not-run",
+        "automatedTests": "inventory-automated-source",
+        "manualTests": "manual-not-run"
+      },
+      "stateProfile": "phase4-not-run",
+      "terminalStatus": "in_progress",
+      "remaining": [
+        "automated, preview, and manual route evidence remains incomplete",
+        "Phase 4 state coverage remains incomplete"
+      ]
+    },
+    {
+      "path": "/shop",
+      "kind": "page",
+      "source": "app/shop/page.tsx",
+      "surface": "public",
+      "productionSmoke": false,
+      "methods": [],
+      "canonicalUrl": "https://mochirii.com/shop",
+      "routeTemplateUrl": "https://mochirii.com/shop",
       "sourceOwner": "Mochirii-Wushu/Mochirii-Website/apps/web",
       "audience": "matrix-declared public visitors",
       "authorizationClass": "matrix_declared_public_access",

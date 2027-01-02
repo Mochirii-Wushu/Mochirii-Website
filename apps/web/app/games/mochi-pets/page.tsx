@@ -12,7 +12,7 @@ export default function MochiPetsPage() {
   return (
     <>
       <BodyPageMarker page="games-mochi-pets" />
-      <main className="page-main mochi-game-page" id="main">
+      <main className={testerAccessConfigured ? "page-main mochi-game-page" : "page-main guild-arrival-page"} id="main">
         <div className="container">
           {content}
         </div>

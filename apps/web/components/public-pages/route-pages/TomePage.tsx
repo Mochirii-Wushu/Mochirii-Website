@@ -1,3 +1,5 @@
+import { Phrase } from "@/components/locale/Locale";
+import { GuideIndex } from "@/components/discovery/GuideIndex";
 import tomeData from "@/public/data/tome.json";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { BadgeRow, cleanRoute, ImagePanel, PageHero, ProseStack, StaticImage, text } from "../common";
@@ -27,6 +29,14 @@ export function TomePage() {
       />
       <main className="page-main" id="main">
         <div className="container">
+          <GuideIndex sections={[
+            ["introTitle", intro], ["tenetsTitle", tenets], ["rhythmTitle", rhythm],
+            ["etiquetteTitle", etiquette], ["recTitle", recognition],
+          ].map(([id, group]) => {
+            const section = record(group);
+            const topics = [...records(section.items), ...records(section.blocks)].map(item => text(item.title));
+            return { href: "#" + id, title: text(section.title), topics };
+          })} />
           <section>
             <div className="grid-12 grid-gap">
               <aside className="col-4">
@@ -157,8 +167,8 @@ export function TomePage() {
                     ))}
                   </div>
                   <div className="u-mt-16">
-                    <a id="recLink" href={cleanRoute(recognition.ranksHref, "/join")} className="footer-link">
-                      Join Mōchirīī
+                    <a id="recLink" href={cleanRoute(recognition.ranksHref, "/ranks")} className="footer-link">
+                      <Phrase id="View Ranks" />
                     </a>
                   </div>
                 </section>

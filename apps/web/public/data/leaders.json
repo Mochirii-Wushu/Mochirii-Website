@@ -4,10 +4,10 @@
     "title": "Leaders Hall",
     "image": "./assets/img/leaders/hero.webp",
     "introBody": [
-      "Leadership in Mōchirīī is about being consistently active & supportive of others. Each role is important & valued for a healthy guild."
+      "The council coordinates guild activities, welcomes members & helps resolve concerns."
     ],
     "pills": [
-      "Start with your Hall Leader",
+      "Kitoko & Lotus Warden",
       "Fair resolution",
       "Escalation path"
     ]
@@ -20,7 +20,7 @@
     "body": [
       "Leaders may keep a short profile page for introductions, preferred roles & the best way to reach them."
     ],
-    "note": "Middle leaders answer everyday questions. Hall Leaders handle guild wide needs, Vice Leaders & the Guild Leader guide larger decisions."
+    "note": "Ask Kitoko or the Lotus Warden first. While the Hall Leader role is vacant, take unresolved concerns to the Vice Leader."
   },
 
   "council": {
@@ -30,87 +30,91 @@
 
   "leaders": [
     {
-      "role": "Leader",
+      "role": "Guild Leader",
       "name": "Twills",
-      "availability": "Primary point of direction",
+      "availability": "Guild strategy",
       "image": "./assets/img/leaders/leader.webp",
       "alt": "Guild Leader portrait",
-      "summary": "Guides culture & long-term direction for Mōchirīī.",
       "profileHref": "./twills.html",
       "memberProfileSlug": "twills",
       "profileLabel": "Open profile"
     },
     {
       "role": "Vice Leader",
-      "name": "Vice Leader",
-      "availability": "Operations & coordination",
-      "image": "./assets/img/leaders/leader-silhouette.webp",
+      "name": "Meenari",
+      "availability": "Guild operations",
+      "image": "./assets/img/leaders/petal_keeper.webp",
       "alt": "Vice Leader portrait",
-      "summary": "Coordinates leaders & helps resolve issues.",
-      "memberProfileSlug": "vice-leader",
+      "memberProfileSlug": "meenari",
       "profileLabel": "Open profile"
     },
     {
-      "role": "Hall Leader",
-      "name": "Hall Leader",
-      "availability": "Hall & group oversight",
-      "image": "./assets/img/leaders/leader-silhouette.webp",
-      "alt": "Hall Leader portrait",
-      "summary": "First contact for support & event coordination.",
-      "memberProfileSlug": "hall-leader",
-      "profileLabel": "Open profile"
-    },
-    {
-      "role": "Dharmapala",
+      "role": "Steward",
       "name": "Blackheart",
-      "availability": "Community guidance",
+      "availability": "Resources & records",
       "image": "./assets/img/leaders/dharmapala.webp",
-      "alt": "Dharmapala portrait",
-      "summary": "Helps mediate conflict, leads teams.",
+      "alt": "Steward portrait",
       "memberProfileSlug": "isawisima",
       "profileLabel": "Open profile"
     },
     {
+      "role": "Hall Leader",
+      "name": "Vacant",
+      "availability": "Hall activities",
+      "image": "./assets/img/leaders/leader-silhouette.webp",
+      "alt": "Hall Leader portrait"
+    },
+    {
+      "role": "Dharmapāla",
+      "name": "Vacant",
+      "availability": "Dispute resolution",
+      "image": "./assets/img/leaders/leader-silhouette.webp",
+      "alt": "Dharmapāla portrait"
+    },
+    {
+      "role": "Petal Keeper",
+      "name": "Vacant",
+      "availability": "Events & announcements",
+      "image": "./assets/img/leaders/leader-silhouette.webp",
+      "alt": "Petal Keeper portrait"
+    },
+    {
       "role": "Lotus Warden",
       "name": "Sinbell",
-      "availability": "Member support",
+      "availability": "New member guidance",
       "image": "./assets/img/leaders/lotus_warden.webp",
       "alt": "Lotus Warden portrait",
-      "summary": "Consistent support, helps new members.",
       "memberProfileSlug": "sinbell",
       "profileLabel": "Open profile"
     },
     {
-      "role": "Petal Keeper",
-      "name": "Meenari",
-      "availability": "Culture & activity support",
-      "image": "./assets/img/leaders/petal_keeper.webp",
-      "alt": "Petal Keeper portrait",
-      "summary": "Maintains morale & keeps guild updated.",
-      "memberProfileSlug": "meenari",
-      "profileLabel": "Open profile"
+      "role": "Kitoko",
+      "name": "MrsSya",
+      "availability": "Questions & event support",
+      "image": "./assets/img/leaders/leader-silhouette.webp",
+      "alt": "Kitoko portrait"
     }
   ],
 
   "responsibilities": {
     "title": "Responsibilities",
-      "description": "Members receive direction & support. Leadership protects culture. Members participate, communicate & contribute to the guilds culture.",
+    "description": "Leaders set priorities, coordinate activities & help members resolve concerns.",
     "items": [
       {
         "title": "Direction & strategy",
-        "description": "Sets goals, priorities & long term guild direction.",
+        "description": "The Guild Leader sets priorities & makes final decisions.",
         "image": "./assets/img/leaders/responsibilities-01.webp",
         "alt": "Direction & strategy visual panel"
       },
       {
-        "title": "Ops & coordination",
-        "description": "Organizes events & manages roles.",
+        "title": "Operations & coordination",
+        "description": "The Vice Leader coordinates daily work. The Steward manages records & resources.",
         "image": "./assets/img/leaders/responsibilities-02.webp",
         "alt": "Ops & coordination visual panel"
       },
       {
         "title": "Culture & people",
-        "description": "Maintains standards, resolves conflicts, sustains morale.",
+        "description": "Middle leaders welcome new members, share updates & help settle disputes.",
         "image": "./assets/img/leaders/responsibilities-03.webp",
         "alt": "Culture & people visual panel"
       }

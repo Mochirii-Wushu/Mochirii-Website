@@ -1,0 +1,10 @@
+.shop h1 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@media (max-width: 420px) {
+  .shop h1 {
+    font-size: clamp(2rem, 10vw, 2.75rem);
+  }
+}

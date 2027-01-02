@@ -1,0 +1,32 @@
+[
+  {
+    "id": "font-noto-sans-thai",
+    "family": "Noto Sans Thai",
+    "group": "sans",
+    "sample": "ข้าวเหนียวมะม่วง"
+  },
+  {
+    "id": "font-noto-sans-khmer",
+    "family": "Noto Sans Khmer",
+    "group": "sans",
+    "sample": "ផ្កាឈូក"
+  },
+  {
+    "id": "font-noto-sans-lao",
+    "family": "Noto Sans Lao",
+    "group": "sans",
+    "sample": "ດອກບົວ"
+  },
+  {
+    "id": "font-noto-sans-myanmar",
+    "family": "Noto Sans Myanmar",
+    "group": "sans",
+    "sample": "ကြာပန်း"
+  },
+  {
+    "id": "font-noto-sans-tamil",
+    "family": "Noto Sans Tamil",
+    "group": "sans",
+    "sample": "தாமரை"
+  }
+]

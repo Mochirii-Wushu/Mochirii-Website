@@ -1,7 +1,9 @@
+import { galleryReviewSource, gallerySharePreviewPath } from "../_shared/gallery-thumbnail.ts";
 import { withProtectedCors } from "../_shared/cors.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import {
   CORS_HEADERS,
+  galleryPublicationHold,
   type JsonRecord,
   jsonResponse,
   readRequiredJsonBody,
@@ -12,7 +14,7 @@ import {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MEMBER_GALLERY_BUCKET = "member-gallery";
 const SIGNED_URL_SECONDS = 60 * 60;
-const PUBLISHABLE_STATUSES = new Set(["queued", "failed"]);
+const PUBLISHABLE_STATUSES = new Set(["queued"]);
 
 function cleanCaption(value: unknown): string {
   return (safeString(value, 2200) || "Shared from the Mōchirīī guild gallery.").slice(0, 2200);
@@ -28,8 +30,9 @@ function metaBaseUrl(): string {
 
 function metaUrl(path: string): string {
   const version = Deno.env.get("INSTAGRAM_API_VERSION") || "";
-  if (!version) return "";
-  return `${metaBaseUrl()}/${version.replace(/^\/+|\/+$/g, "")}/${path.replace(/^\/+/, "")}`;
+  const base = metaBaseUrl();
+  if (!/^v\d{1,2}\.\d+$/.test(version) || !["https://graph.instagram.com", "https://graph.facebook.com"].includes(base)) return "";
+  return `${base}/${version}/${path.replace(/^\/+/, "")}`;
 }
 
 function configuredInstagram() {
@@ -139,6 +142,9 @@ async function handleRequest(req: Request): Promise<Response> {
   const access = await requireModeratorAccess(req);
   if (!access.ok) return access.response;
 
+  const hold = galleryPublicationHold();
+  if (hold) return hold;
+
   const bodyResult = await readRequiredJsonBody(req);
   if (!bodyResult.ok) return bodyResult.response;
 
@@ -225,12 +231,12 @@ async function handleRequest(req: Request): Promise<Response> {
     );
   }
 
-  if (!PUBLISHABLE_STATUSES.has(currentStatus)) {
+  if (!PUBLISHABLE_STATUSES.has(currentStatus) || Number(job.attempt_count) !== 0) {
     return jsonResponse(
       {
         ok: false,
         error: "instagram_job_not_publishable",
-        message: "Only queued or failed Instagram jobs can be published.",
+        message: "Only unattempted Instagram jobs may be considered.",
       },
       409,
     );
@@ -283,7 +289,7 @@ async function handleRequest(req: Request): Promise<Response> {
     job_id: jobId,
     submission_id: submissionId,
     actor_id: access.userId,
-    action: currentStatus === "failed" ? "retry" : "publishing",
+    action: "publishing",
     details: { attempt_count: attemptCount },
   });
 
@@ -316,6 +322,8 @@ async function handleRequest(req: Request): Promise<Response> {
     !submission ||
     safeString(submission.status, 40) !== "approved" ||
     submission.instagram_opt_in !== true ||
+    // Processed submissions have only a WebP for display. Never send the private original.
+    galleryReviewSource(submission) !== "legacy" || gallerySharePreviewPath(submission) !== storagePath ||
     safeString(submission.mime_type, 80) !== "image/jpeg" ||
     bucket !== MEMBER_GALLERY_BUCKET ||
     !storagePath
@@ -366,6 +374,8 @@ async function handleRequest(req: Request): Promise<Response> {
 
   const mediaResponse = await fetch(mediaUrl, {
     method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: mediaParams,
   });
@@ -386,13 +396,17 @@ async function handleRequest(req: Request): Promise<Response> {
     .update({ instagram_container_id: containerId })
     .eq("id", jobId);
 
-  const statusUrl = metaUrl(`${encodeURIComponent(containerId)}?fields=status_code,status&access_token=${encodeURIComponent(instagram.accessToken)}`);
-  if (statusUrl) {
-    const statusResponse = await fetch(statusUrl);
+  const statusUrl = metaUrl(`${encodeURIComponent(containerId)}?fields=status_code,status`);
+  if (!statusUrl) return jsonResponse({ ok: false, message: "Verify publication status before continuing." }, 409);
+  {
+    const statusResponse = await fetch(statusUrl, {
+      headers: { Authorization: `Bearer ${instagram.accessToken}` },
+      redirect: "error", signal: AbortSignal.timeout(5000),
+    });
     const statusBody = await readMetaJson(statusResponse);
     const statusCode = safeString(statusBody.status_code, 80);
 
-    if (statusResponse.ok && statusCode && statusCode !== "FINISHED") {
+    if (!statusResponse.ok || statusCode !== "FINISHED") {
       return failJob(access.adminClient, {
         jobId,
         submissionId,
@@ -402,12 +416,20 @@ async function handleRequest(req: Request): Promise<Response> {
     }
   }
 
+  const { data: stillApproved, error: stale } = await access.adminClient
+    .from("gallery_submissions").select("id").eq("id", submissionId)
+    .eq("status", "approved").eq("instagram_opt_in", true).eq("storage_path", storagePath).maybeSingle();
+  if (stale || !stillApproved) {
+    return jsonResponse({ ok: false, message: "Consent changed. Review the prior attempt." }, 409);
+  }
   const publishParams = new URLSearchParams({
     creation_id: containerId,
     access_token: instagram.accessToken,
   });
   const publishResponse = await fetch(publishUrl, {
     method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: publishParams,
   });
@@ -424,9 +446,12 @@ async function handleRequest(req: Request): Promise<Response> {
   }
 
   let permalink: string | null = null;
-  const permalinkUrl = metaUrl(`${encodeURIComponent(mediaId)}?fields=permalink&access_token=${encodeURIComponent(instagram.accessToken)}`);
+  const permalinkUrl = metaUrl(`${encodeURIComponent(mediaId)}?fields=permalink`);
   if (permalinkUrl) {
-    const permalinkResponse = await fetch(permalinkUrl);
+    const permalinkResponse = await fetch(permalinkUrl, {
+      headers: { Authorization: `Bearer ${instagram.accessToken}` },
+      redirect: "error", signal: AbortSignal.timeout(5000),
+    });
     const permalinkBody = await readMetaJson(permalinkResponse);
     if (permalinkResponse.ok) permalink = safeString(permalinkBody.permalink, 500);
   }

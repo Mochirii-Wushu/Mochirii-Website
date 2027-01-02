@@ -12,6 +12,7 @@ const files = {
   manualMigrationHistory: "supabase/migrations/20260608093407_restore_manual_instagram_share_history.sql",
   discordIngest: "supabase/functions/submit-discord-gallery-image/index.ts",
   moderation: "supabase/functions/moderate-gallery-submission/index.ts",
+  sharedModeration: "supabase/functions/_shared/gallery-moderation.ts",
   listQueue: "supabase/functions/list-instagram-publish-queue/index.ts",
   checkMeta: "supabase/functions/check-instagram-api-status/index.ts",
   publish: "supabase/functions/publish-instagram-gallery-submission/index.ts",
@@ -74,6 +75,7 @@ const migration = read(files.migration);
 const manualMigrationHistory = read(files.manualMigrationHistory);
 const discordIngest = read(files.discordIngest);
 const moderation = read(files.moderation);
+const sharedModeration = read(files.sharedModeration);
 const listQueue = read(files.listQueue);
 const checkMeta = read(files.checkMeta);
 const publish = read(files.publish);
@@ -275,25 +277,48 @@ assertNotMatches(
   "Rollback options",
 ].forEach((snippet) => assertIncludes("Instagram deployment runbook", deploymentRunbook, snippet));
 
+assertMatches(
+  "Gallery publication hold",
+  sharedModeration,
+  /function galleryPublicationHold\(\): Response \| null \{\s*return jsonResponse\(\{ ok: false, error: "review_required", message: "[^"]+" \}, 409\);\s*\}/,
+  "Publication and manual reconciliation must fail closed independently of configuration.",
+);
+for (const [label, handler] of [["Publish", publish], ["Manual reconciliation", markShared]]) {
+  assertMatches(
+    label,
+    handler,
+    /const access = await requireModeratorAccess\(req\);\s*if \(!access\.ok\) return access\.response;\s*const hold = galleryPublicationHold\(\);\s*if \(hold\) return hold;\s*const bodyResult = await readRequiredJsonBody\(req\);/,
+    "Require moderator access, then apply the publication hold before handling the request.",
+  );
+}
+
 [
-  "instagramOptIn",
+  '<input type="checkbox" name="galleryPermission" required />',
+  'instagramOptIn: input.has("instagramOptIn")',
+  'facebookOptIn: input.has("facebookOptIn")',
+  'tiktokOptIn: input.has("tiktokOptIn")',
   "Allow Mōchirīī to share this image on our official Instagram if approved.",
   "form-check",
 ].forEach((snippet) => assertIncludes("Next upload form", nextSubmit, snippet));
 
 [
   "Instagram Queue",
-  "publishInstagramGallerySubmission",
-  "markInstagramGallerySubmissionShared",
-  "Mark shared manually",
-  "Confirm manual share",
-  "Confirm Meta publish",
+  "disabled>Mark shared manually</button>",
+  "disabled>Publishing on hold</button>",
+  "Posting, scheduling and manual updates are on hold.",
+  'submission.instagramOptIn === true && submission.status === "approved" && status === "queued"',
   "Meta API Status",
   "checkInstagramApiStatus",
-  "setInstagramJobMessages",
   "Instagram caption",
   "Instagram alt text",
 ].forEach((snippet) => assertIncludes("Next leader dashboard", nextDashboard, snippet));
+
+assertNotMatches(
+  "Next leader dashboard",
+  nextDashboard,
+  /publishInstagramGallerySubmission|markInstagramGallerySubmissionShared|publish-instagram-gallery-submission|mark-instagram-gallery-submission-shared|Confirm manual share|Confirm Meta publish/,
+  "The review dashboard must not expose a publishing or manual reconciliation action.",
+);
 
 assertNotMatches(
   "Next leader dashboard",

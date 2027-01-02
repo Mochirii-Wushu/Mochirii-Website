@@ -124,3 +124,23 @@
 .requirement-list .section-title{
   margin-bottom:10px;
 }
+
+@media (max-width:720px){
+  .auth-panel__head,
+  .submission-item__head{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  .provider-grid,
+  .provider-grid--compact,
+  .status-grid,
+  .account-overview-grid,
+  .account-action-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+
+  .account-summary-grid{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));
+  }
+}

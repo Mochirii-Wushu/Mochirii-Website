@@ -16,6 +16,18 @@ body[data-page="home"]{
   --home-stage-shadow:0 30px 90px rgba(0,0,0,.52);
 }
 
+/* Keep the landscape and the joining path together even before hydration. */
+.page-hero.home-landscape{
+  aspect-ratio:auto;
+  height:clamp(12rem, 37svh, 29rem);
+}
+.home-landscape .page-hero__img{object-fit:cover;object-position:center 51%}
+.home-hero-row .hero-cta-row + .badge-row{margin-block:1rem .5rem}
+.home-hero-row .hero-intro > p:last-child{margin:0}
+@media(max-width:640px){
+  .page-hero.home-landscape{height:clamp(8rem, 24svh, 14rem)}
+}
+
 body[data-page="home"] .page-hero{
   border:1px solid transparent;
   background:

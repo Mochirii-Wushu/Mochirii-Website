@@ -11,8 +11,9 @@ import {
 const checkerUrl = new URL("./check-production.mjs", import.meta.url);
 const privateTestSource = readFileSync(checkerUrl, "utf8")
   .replaceAll("import.meta.url", JSON.stringify(checkerUrl.href))
-  + "\nexport {canonicalizeProductionFlightResourceEnvelopeStreamWithProfile, productionDocumentPolicyForFlight, PRODUCTION_DOCUMENT_POLICIES};\n";
+  + "\nexport {shellIconVerifier, canonicalizeProductionFlightResourceEnvelopeStreamWithProfile, productionDocumentPolicyForFlight, PRODUCTION_DOCUMENT_POLICIES};\n";
 const {
+  shellIconVerifier,
   canonicalizeProductionFlightResourceEnvelopeStreamWithProfile: normalizeWithProfile,
   productionDocumentPolicyForFlight: selectPolicy,
   PRODUCTION_DOCUMENT_POLICIES: productionPolicies,
@@ -28,7 +29,16 @@ const profiles = {
 };
 const chunks = ["/_next/static/chunks/1coumcuouv5-a.js", "/_next/static/chunks/2_e1g0xtmhyam.js", "/_next/static/chunks/1s804miy6ex6j.js"];
 const schedule = JSON.parse(readFileSync(new URL("../apps/web/public/data/guild-schedule.json", import.meta.url)));
-const home = JSON.parse(readFileSync(new URL("../apps/web/public/data/home.json", import.meta.url)));
+// This suite checks the deployed main's exact envelope, independent of review copy.
+const home = {
+  ...JSON.parse(readFileSync(new URL("../apps/web/public/data/home.json", import.meta.url))),
+  copy: { spotlightIntro: "Each month, members recognize one person for a specific contribution." },
+  spotlight: {
+    fallbackIntro: "Each month, one active website member is selected for the guild Spotlight.",
+    summary: "Selected from active website members for this month’s guild Spotlight.",
+    recognitions: [{ summary: "Recognized for helping members & contributing to guild activities." }],
+  },
+};
 const cover = (value) => `${value}?v=${encodeURIComponent(schedule.discordCoverVersion)}`;
 const publicSchedule = {
   timezone: schedule.timezone,
@@ -170,6 +180,43 @@ for (const profileName of Object.keys(profiles)) {
     }
   });
 }
+
+test("only the two signed-out navigation icon sequences with the matching footer are inert", () => {
+  const source = readFileSync(new URL("../apps/web/components/ShellIcon.tsx", import.meta.url), "utf8");
+  const paths = new Map([...source.matchAll(/^  "?([\w/-]+)"?: "([^"]+)",$/gm)].map(([, name, path]) => [name, path]));
+  const icon = (name) => '<svg class="shell-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths.get(name) + '"></path></svg>';
+  const groups = "home spotlight gallery social-host forums-host games/mochi-pets perks join ranks leaders tome spotify announcements events raffle recruitment shop auth";
+  const header = ("guild chevron " + groups.replace("join", "culture chevron join").replace("announcements", "updates chevron announcements") + " arrow menu close " + groups).split(" ").map(icon);
+  const footer = [];
+  function verify(top, bottom, inHeader = true, compact = true) {
+    const gate = shellIconVerifier();
+    for (const [name, items, opening] of [
+      ["header", top, inHeader ? '<header id="site-header" class="site-header">' : "<header>"],
+      ["footer", bottom, compact ? '<footer class="site-footer" role="contentinfo">' : "<footer>"],
+    ]) {
+      gate.boundary({ name }, opening);
+      for (const item of items) {
+        if (gate.consume(item, 0, item.indexOf(">") + 1) !== item.length) return false;
+      }
+      gate.boundary({ name }, "</" + name + ">");
+    }
+    return gate.valid();
+  }
+  assert.equal(verify(header, footer), true);
+  assert.equal(verify(header.filter((value) => value !== icon("perks")), footer), true);
+  assert.equal(verify([], []), true);
+  assert.equal(verify(header, footer, false), false);
+  assert.equal(verify(header, [], true, false), false);
+  assert.equal(verify(header, ["arrow", "guild", "culture", "updates"].map(icon)), false);
+  assert.equal(verify(header.concat(icon("guild")), footer), false);
+  for (const changed of [
+    icon("arrow"), icon("guild").replace("M12", "M13"),
+    icon("guild").replace("<svg ", '<svg onload="void 0" '),
+    icon("guild").replace("<path ", '<path href="#other" '),
+    icon("guild").replace("</svg>", "<foreignObject></foreignObject></svg>"),
+    icon("guild").replace("M12", "&#77;12"),
+  ]) assert.equal(verify([changed, ...header.slice(1)], footer), false);
+});
 
 test("legacy gathering normalization validates the exact source calendar and UTC+8 suffix", () => {
   const expected = normalize(fixture({ profileName: "base-slow" }));

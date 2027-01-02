@@ -1,6 +1,7 @@
 "use client";
 
 import { type GuildScheduleData, currentOrUpcomingEvent } from "@/lib/guild-schedule";
+import { Phrase } from "@/components/locale/Locale";
 import { useGuildSchedule } from "@/lib/events/use-guild-schedule";
 import { DISCORD_INVITE_URL } from "@/lib/public-urls";
 import { EventsBoard } from "./EventsBoard";
@@ -72,7 +73,7 @@ export function EventsSchedule({ referenceTime, featured, scheduleData }: {
       </section>
       <aside className="col-4" aria-labelledby="eventsBoardTitle">
         <div className="glass-card glass-card--soft glass-pad events-board-card">
-          <h2 className="section-title section-title--sm" id="eventsBoardTitle">Event Board</h2>
+          <h2 className="section-title section-title--sm" id="eventsBoardTitle"><Phrase id="Event Board" /></h2>
           <EventsBoard items={schedule.items} referenceTime={schedule.referenceTime} />
         </div>
       </aside>

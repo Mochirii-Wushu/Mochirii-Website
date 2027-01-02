@@ -7,9 +7,10 @@ const previewId = "joinDiscordServerPreview";
 
 export function DiscordServerPreview() {
   const [previewVisible, setPreviewVisible] = useState(false);
+  const hostedReview = process.env.NEXT_PUBLIC_MOCHIRII_HOSTED_REVIEW === "1";
 
   return (
-    <div className="join-discord-widget" aria-label="Mōchirīī Discord server">
+    <div className="join-discord-widget" role="group" aria-label="Mōchirīī Discord server">
       <div className="join-discord-widget__placeholder">
         <p className="muted">Open Discord directly, or load the optional server preview here.</p>
         <div className="join-discord-widget__actions">
@@ -18,6 +19,7 @@ export function DiscordServerPreview() {
             type="button"
             aria-controls={previewId}
             aria-expanded={previewVisible}
+            disabled={hostedReview}
             onClick={() => setPreviewVisible((current) => !current)}
           >
             {previewVisible ? "Hide server preview" : "Show server preview"}
@@ -28,7 +30,7 @@ export function DiscordServerPreview() {
         </div>
       </div>
 
-      {previewVisible ? (
+      {!hostedReview && previewVisible ? (
         <div className="join-discord-widget__frame" id={previewId}>
           <iframe
             title="Mōchirīī Discord server preview"

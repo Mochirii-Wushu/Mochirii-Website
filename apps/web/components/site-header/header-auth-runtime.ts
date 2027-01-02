@@ -14,15 +14,16 @@ export async function readHeaderAuthState(): Promise<HeaderAuthState> {
   const userResult = await getCurrentUser();
   if (!userResult.ok || !userResult.data?.user) return signedOutState;
 
-  const [profileResult, memberAccessResult] = await Promise.all([
+  const [profileResult, memberAccessResult, moderator] = await Promise.all([
     getCurrentProfile(),
     verifyMemberAccess(),
+    readHeaderModeratorAccess(userResult.data.user.id),
   ]);
   const memberAccess = memberAccessResult.ok ? memberAccessResult.data : null;
   return {
     signedIn: true,
     activeMember: profileResult.ok && profileIsActive(profileResult.data),
-    moderator: false,
+    moderator,
     spinnerViewer: Boolean(
       memberAccessResult.ok &&
       memberAccess?.galleryEligible === true &&
@@ -32,13 +33,24 @@ export async function readHeaderAuthState(): Promise<HeaderAuthState> {
 }
 
 export function subscribeToHeaderAuthState(refresh: () => void) {
-  const subscription = onAuthStateChange(refresh);
+  // Session recovery can emit SIGNED_IN before INITIAL_SESSION. Verify once
+  // when initialization settles, then re-check on each subsequent change.
+  let initialized = false;
+  const subscription = onAuthStateChange((event) => {
+    if (event === "INITIAL_SESSION") initialized = true;
+    if (initialized) refresh();
+  });
+  if (!subscription.ok) throw new Error("Account updates unavailable");
   return () => subscription.data?.subscription?.unsubscribe();
 }
 
-export async function readHeaderModeratorAccess() {
-  const result = await checkLeaderGalleryModerationAccess();
-  return result.ok === true;
+async function readHeaderModeratorAccess(userId: string) {
+  try {
+    const result = await checkLeaderGalleryModerationAccess();
+    return Boolean(userId && result.ok && result.data?.hasAccess === true && result.data.moderatorId === userId);
+  } catch {
+    return false;
+  }
 }
 
 export async function openHeaderSpinnerViewer() {

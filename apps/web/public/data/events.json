@@ -2,7 +2,7 @@
   "meta": {
     "kicker": "Guild calendar",
     "title": "Events",
-    "intro": "Events gather the guild around posted times, goals & RSVP notes so runs feel calm instead of rushed.",
+    "intro": "Events gather the guild around posted times, goals & RSVP notes.",
     "updated": "2026-10-11",
     "timezoneLabel": "UTC+8",
     "badges": ["RSVP in Discord when planning is needed"],

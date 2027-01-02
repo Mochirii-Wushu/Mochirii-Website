@@ -12,7 +12,7 @@ import events from "../../public/data/events.json" with { type: "json" };
 import publicUrls from "../../config/public-urls.json" with { type: "json" };
 import { websiteEventCardsFromSchedule } from "../guild-schedule.ts";
 import { streamingScheduleLines } from "../events/streaming-schedule.ts";
-import { announcementScheduleLines } from "./schedule.ts";
+import { recurringScheduleLines } from "./schedule.ts";
 
 const appRoot = new URL("../../", import.meta.url);
 // Exercise the real server view and its shared formatting. Native Node needs
@@ -81,8 +81,8 @@ function pinnedSection(html: string) {
   return section[1];
 }
 
-test("announcements derive all guild and stream lines, with identical JSON fallback", () => {
-  assert.deepEqual(announcementScheduleLines(authority), [...expected, ...expectedStreams]);
+test("Events derives guild and stream lines matching the pinned announcement archive", () => {
+  assert.deepEqual(recurringScheduleLines(authority), expected);
   assert.deepEqual(announcements.items.find((item) => item.id === "weekly-schedule")?.details, [...expected, ...expectedStreams]);
   assert.equal(expected.filter((line) => line.includes("ends the following day")).length, 3);
   assert(expected.every((line) => line.includes("UTC+8")));
@@ -119,21 +119,22 @@ test("announcement clocks follow source fields instead of the fallback time stri
   const changed = structuredClone(authority);
   Object.assign(changed.weekly[0], { title: "Updated Party", dayText: "Mondays", startTime: "20:15", endTime: "21:45", timeText: "stale" });
   Object.assign(changed.monthly.gathering, { startTime: "00:30", endTime: "01:30" });
-  const lines = announcementScheduleLines(changed);
+  const lines = recurringScheduleLines(changed);
   assert.equal(lines[0], "Updated Party: Mondays - 8:15 PM - 9:45 PM - UTC+8");
   assert.equal(lines[6], "Monthly Guild Gathering: Monday after the first Sunday - 12:30 AM - 1:30 AM - UTC+8");
-  assert.deepEqual(lines.slice(7), expectedStreams);
-  assert.deepEqual(announcementScheduleLines({}), []);
-  assert.deepEqual(announcementScheduleLines({ monthly: { raffle: authority.monthly.raffle }, weekly: [{ ...authority.weekly[0], discord: false }] }), []);
+  assert.equal(lines.length, 7);
+  assert.deepEqual(streamingScheduleLines(changed), expectedStreams);
+  assert.deepEqual(recurringScheduleLines({}), []);
+  assert.deepEqual(recurringScheduleLines({ monthly: { raffle: authority.monthly.raffle }, weekly: [{ ...authority.weekly[0], discord: false }] }), []);
 });
 
-test("real Announcements SSR contains ten schedule bullets and the current pinned revision", () => {
+test("Announcements pins the dated change and links to the canonical Events section", () => {
   const html = render(), pinned = pinnedSection(html);
-  assert.deepEqual([...pinned.matchAll(/<li>(.*?)<\/li>/gs)].map((match) => decode(match[1])), [...expected, ...expectedStreams]);
+  assert(!pinned.includes("<li>"));
+  assert(pinned.includes('href="/events#weekly-schedule"'));
   assert(pinned.includes("Pinned • 11 Oct 2026"));
   assert(pinned.includes("Weekly Schedule Updated"));
-  assert(pinned.includes("first-Sunday 24:00–25:00"));
-  assert(pinned.includes("following Monday, 12:00 AM–1:00 AM"));
+  assert(pinned.includes("See Events for current times in UTC+8."));
   assert(html.includes("All times UTC+8"));
   assert(html.includes("Updated 11 Oct 2026"));
   assert(!/Monthly Guild Raffle|This month|first Monday/i.test(html));
@@ -144,6 +145,10 @@ test("real Announcements SSR contains ten schedule bullets and the current pinne
 
 test("real Events SSR shows the same three streams separately from the guild Event Board", () => {
   const html = renderToStaticMarkup(createElement(EventsPage, { referenceTime: "2026-10-11T00:00:00.000Z" }));
+  assert(html.includes('id="weekly-schedule"'));
+  const weekly = html.match(/<ul\b[^>]*id="eventsWeeklySchedule"[^>]*>(.*?)<\/ul>/s);
+  assert(weekly);
+  assert.deepEqual([...weekly[1].matchAll(/<li>(.*?)<\/li>/gs)].map(match => decode(match[1])), expected);
   const list = html.match(/<ul\b[^>]*id="eventsStreamingSchedule"[^>]*>(.*?)<\/ul>/s);
   assert(list, "Twitch schedule must be present in server HTML without JavaScript");
   assert.deepEqual([...list[1].matchAll(/<li>(.*?)<\/li>/gs)].map((match) => decode(match[1])), expectedStreams);
@@ -160,7 +165,7 @@ test("server schedule and date-only notice output is identical across host timez
   try {
     const outputs = ["UTC", "America/Los_Angeles", "Pacific/Auckland", "Asia/Singapore"].map((zone) => {
       process.env.TZ = zone;
-      assert.deepEqual(announcementScheduleLines(authority), [...expected, ...expectedStreams]);
+      assert.deepEqual(recurringScheduleLines(authority), expected);
       assert.deepEqual(streamingScheduleLines(authority), expectedStreams);
       return render() + renderToStaticMarkup(createElement(EventsPage, { referenceTime: "2026-10-11T00:00:00.000Z" }));
     });
@@ -173,5 +178,5 @@ test("server schedule and date-only notice output is identical across host timez
 
 test("gathering notice describes the first-Sunday shift rather than a first-Monday approximation", () => {
   assert.equal(websiteEventCardsFromSchedule(authority, new Date("2027-02-01T00:00:00.000Z")).find((event) => event.id === "monthly-gathering")?.date, "2027-02-08");
-  assert(announcementScheduleLines(authority)[6]?.includes("Monday after the first Sunday"));
+  assert(recurringScheduleLines(authority)[6]?.includes("Monday after the first Sunday"));
 });

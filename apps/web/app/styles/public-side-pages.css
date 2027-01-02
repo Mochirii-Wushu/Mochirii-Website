@@ -169,17 +169,36 @@ body[data-page="spotlight"] .list-stack li::before{
 }
 
 body[data-page="announcements"] #announcementsList{
-  gap:16px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));
+  gap:14px;
   margin-top:18px;
 }
 
+body[data-page="announcements"] #announcementsList > section:has(details[open]){
+  grid-column:1/-1;
+}
+.notice-details summary{
+  width:fit-content;
+  font-weight:600;
+  cursor:pointer;
+}
 body[data-page="announcements"] #announcementsList > section{
+  padding:clamp(14px,2vw,22px);
+  min-width:0;
   background:
     radial-gradient(circle at 0% 0%, rgba(48,178,143,.12), transparent 38%),
     linear-gradient(155deg, rgba(8,13,14,.88), rgba(5,7,8,.78)) padding-box,
     linear-gradient(135deg, rgba(48,178,143,.44), rgba(255,255,255,.06) 48%, rgba(220,235,255,.24)) border-box;
 }
 
+body[data-page="announcements"] #announcementsList > section .kicker{
+  background:rgba(119,36,61,.78);
+  color:var(--guild-paper);
+  width:fit-content;
+  padding:5px 10px;
+  border-radius:8px;
+}
 body[data-page="announcements"] #announcementsList > section .lede{
   color:var(--side-ink);
 }
@@ -663,6 +682,7 @@ body[data-page="spotify"] .spotify-grid{
 }
 
 body[data-page="spotify"] .spotify-card{
+  container-type:inline-size;
   background:
     radial-gradient(circle at 0% 0%, rgba(220,235,255,.11), transparent 38%),
     linear-gradient(155deg, rgba(8,12,18,.90), rgba(4,7,11,.82)) padding-box,
@@ -699,15 +719,28 @@ body[data-page="spotify"] .spotify-embed{
 body[data-page="spotify"] .spotify-embed--compact{min-height:152px;}
 body[data-page="spotify"] .spotify-embed--standard{min-height:352px;}
 
-body[data-page="spotify"] .spotify-embed__placeholder{
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  background:
-    radial-gradient(circle at 18% 10%, rgba(220,235,255,.12), transparent 34%),
-    linear-gradient(135deg, rgba(134,185,210,.10), rgba(210,147,188,.08)),
-    rgba(0,0,0,.18);
+body[data-page="spotify"] .spotify-embed[data-link-only="true"]{min-height:0}
+@container (width < 282px){
+  body[data-page="spotify"] .spotify-card .spotify-embed{min-height:0}
 }
+.spotify-open{
+  display:block;
+  min-height:44px;
+  padding:10px;
+  color:var(--guild-paper);
+  text-underline-offset:4px;
+}
+.spotify-open:focus-visible{outline:3px solid var(--guild-camel);outline-offset:-4px}
+button.spotify-open{
+  width:100%;
+  border:0;
+  background:var(--guild-ink);
+  color:var(--guild-accent);
+  font:inherit;
+  cursor:pointer;
+  overflow-wrap:anywhere;
+}
+button.spotify-open:is(:hover,:focus-visible){text-decoration:underline;}
 
 body[data-page="spotify"] .spotify-embed iframe{
   position:relative;

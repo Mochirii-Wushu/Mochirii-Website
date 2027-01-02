@@ -1,3 +1,4 @@
+import { withProtectedCors } from "../_shared/cors.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import {
   CORS_HEADERS,
@@ -18,8 +19,9 @@ function metaBaseUrl(): string {
 
 function metaUrl(path: string): string {
   const version = Deno.env.get("INSTAGRAM_API_VERSION") || "";
-  if (!version) return "";
-  return `${metaBaseUrl()}/${version.replace(/^\/+|\/+$/g, "")}/${path.replace(/^\/+/, "")}`;
+  const base = metaBaseUrl();
+  if (!/^v\d{1,2}\.\d+$/.test(version) || !["https://graph.instagram.com", "https://graph.facebook.com"].includes(base)) return "";
+  return `${base}/${version}/${path.replace(/^\/+/, "")}`;
 }
 
 function instagramConfig() {
@@ -49,7 +51,9 @@ function diagnosticPayload(values: JsonRecord): JsonRecord {
   };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => withProtectedCors(req, handleRequest(req)));
+
+async function handleRequest(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS_HEADERS });
   }
@@ -78,9 +82,9 @@ Deno.serve(async (req: Request) => {
   }
 
   const statusUrl = metaUrl(
-    `${encodeURIComponent(config.accountId)}?fields=id,username,account_type&access_token=${encodeURIComponent(config.accessToken)}`,
+    `${encodeURIComponent(config.accountId)}?fields=id`,
   );
-  if (!statusUrl) {
+  if (!statusUrl || !/^\d{1,64}$/.test(config.accountId)) {
     return jsonResponse({
       ok: true,
       data: diagnosticPayload({
@@ -94,10 +98,25 @@ Deno.serve(async (req: Request) => {
 
   try {
     const response = await fetch(statusUrl, {
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", Authorization: `Bearer ${config.accessToken}` },
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
     });
 
-    if (!response.ok) {
+    const reader = response.body?.getReader();
+    let body = "";
+    if (reader) {
+      try {
+        const decoder = new TextDecoder();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (body.length + value.byteLength > 4096) throw new Error("Account check exceeded size limit.");
+          body += decoder.decode(value, { stream: true });
+        }
+      } finally { await reader.cancel(); }
+    }
+    if (!response.ok || JSON.parse(body)?.id !== config.accountId) {
       console.warn("check-instagram-api-status account diagnostic failed", {
         status: response.status,
         statusText: response.statusText,
@@ -122,16 +141,14 @@ Deno.serve(async (req: Request) => {
       data: diagnosticPayload({
         configured: true,
         accountReachable: true,
-        publishEnabled: true,
+        publishEnabled: false,
         apiVersion: config.apiVersion,
-        message: "Meta API account diagnostic passed.",
+        message: "Account matched. Publishing permissions still need review.",
       }),
-      message: "Meta API account diagnostic passed.",
+      message: "Account matched. Publishing permissions still need review.",
     });
-  } catch (error) {
-    console.warn("check-instagram-api-status account diagnostic request failed", {
-      message: error instanceof Error ? error.message : "Unknown fetch error",
-    });
+  } catch {
+    console.warn("check-instagram-api-status account diagnostic unavailable");
 
     return jsonResponse({
       ok: true,
@@ -145,4 +162,4 @@ Deno.serve(async (req: Request) => {
       message: "Meta API account diagnostic could not complete.",
     });
   }
-});
+}

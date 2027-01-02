@@ -91,6 +91,7 @@ const socialAccountSnippets = [
 const protectedFunctions = [
   "verify-discord-member",
   "verify-member-access",
+  "mochi-cakes",
   "review-member-verification",
   "list-gallery-review-queue",
   "moderate-gallery-submission",

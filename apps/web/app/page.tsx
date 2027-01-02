@@ -1,3 +1,4 @@
+import { Phrase } from "@/components/locale/Locale";
 import "./styles/public-content-shared.css";
 import "./styles/public-home-seal.css";
 import "./styles/public-home-media.css";
@@ -6,7 +7,7 @@ import "./styles/public-home-doors.css";
 import "./styles/public-home-visual.css";
 import "./styles/shell-gallery-media.css";
 import "./styles/shell-lightbox.css";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import homeData from "@/public/data/home.json";
 import galleryData from "@/public/data/gallery.json";
@@ -19,13 +20,22 @@ import { HomeNextEvent } from "@/components/public-pages/HomeNextEvent";
 import { SpotlightWinnerTitle } from "@/components/public-pages/SpotlightWinnerTitle";
 import { spotlightWinnerName } from "@/components/public-pages/spotlight-content";
 import { StaticImage } from "@/components/public-pages/common";
+import notices from "@/public/data/announcements.json";
 import { formatPublicDate } from "@/lib/public-date";
 import { publicGuildSchedule } from "@/lib/events/public-schedule";
 import { DISCORD_INVITE_URL, SITE_ORIGIN, SOCIAL_HOST } from "@/lib/public-urls";
 import { SITE_DESCRIPTION, SITE_LANGUAGE } from "@/lib/site-metadata";
 import { getCurrentSpotlightWinner } from "@/lib/supabase/spotlight";
+import { twitchLiveConfiguration } from "@/lib/twitch-live/configuration";
 
 export const dynamic = "force-dynamic";
+
+async function OptionalTwitchLive() {
+  const configuration = twitchLiveConfiguration();
+  if (!configuration) return null;
+  const { HomeTwitchLiveLoader } = await import("@/components/HomeTwitchLiveLoader");
+  return <Suspense fallback={null}><HomeTwitchLiveLoader channelUrl={configuration.channelUrl} parentHosts={configuration.parentHosts} /></Suspense>;
+}
 
 type HomeData = typeof homeData;
 type GalleryData = typeof galleryData;
@@ -186,7 +196,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
       label: "Next Event",
       date: date ? `${formatDate(date)} • UTC+8` : "",
       title: eventTitle,
-      ariaLabel: title ? `View ${eventTitle} details` : "View all events",
       cta: "View All Events",
     };
   }
@@ -199,7 +208,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
         label: "Current Raffle",
         date: closesAt ? `Closes ${formatDate(closesAt, "Asia/Singapore")}` : "",
         title: raffleTitle,
-        ariaLabel: `View ${raffleTitle} details`,
         cta: "View the Raffle",
       };
     }
@@ -208,7 +216,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
       label: "Raffle Status",
       date: date ? `Updated ${formatDate(date)}` : "",
       title: "No raffle is open.",
-      ariaLabel: "View the raffle page",
       cta: "View Raffle History",
     };
   }
@@ -218,9 +225,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
       label: "Latest Announcement",
       date: formatDate(date),
       title: title || "No announcement has been posted.",
-      ariaLabel: title === "Leadership roles are open."
-        ? "Read the leadership announcement"
-        : "Read the announcement",
       cta: "View All Announcements",
     };
   }
@@ -229,7 +233,6 @@ function bulletinPresentation(item: Bulletin, date: string) {
     label: "Guild Update",
     date: formatDate(date),
     title: title || "No update has been posted.",
-    ariaLabel: "View the guild update",
     cta: "View Updates",
   };
 }
@@ -318,7 +321,7 @@ function Descriptor({ lines }: { lines: string[] }) {
     return <p className="muted">No description provided.</p>;
   }
 
-  return lines.map((line) => <p key={line}>{line}</p>);
+  return lines.map((line) => <p key={line}><Phrase id={line} /></p>);
 }
 
 function SealVerse({ lines }: { lines: string[] }) {
@@ -338,7 +341,7 @@ function SealVerse({ lines }: { lines: string[] }) {
 
 function BulletinList({ items }: { items: Bulletin[] }) {
   return (
-    <div id="bulletinList" className="home-bulletins" aria-label="More bulletins">
+    <div id="bulletinList" className="home-bulletins" role="group" aria-label="More bulletins">
       {items.slice(0, 5).map((item) => {
         const date = item.date;
         const presentation = bulletinPresentation(item, date);
@@ -346,20 +349,19 @@ function BulletinList({ items }: { items: Bulletin[] }) {
           <a
             className="home-bulletin"
             href={cleanRoute(item.href)}
-            aria-label={presentation.ariaLabel}
             key={item.title}
           >
             <div className="home-bulletin__media">
               <StaticImage
                 className="home-bulletin__img"
                 src={publicPath(item.image, "/assets/img/bulletins/featured.webp")}
-                alt={cleanLabel(item.imageAlt || "Bulletin cover")}
+                alt=""
                 width={960}
                 height={600}
                 sizes="(max-width: 900px) calc(100vw - 68px), 320px"
               />
               <div className="home-bulletin__scrim" aria-hidden="true" />
-              <div className="home-bulletin__tag">{presentation.label}</div>
+              <div className="home-bulletin__tag"><Phrase id={presentation.label} /></div>
             </div>
             <div className="home-bulletin__body">
               <div className="home-bulletin__date">{presentation.date}</div>
@@ -367,7 +369,7 @@ function BulletinList({ items }: { items: Bulletin[] }) {
               {optionalText(item, "summary") ? (
                 <p className="home-bulletin__summary">{optionalText(item, "summary")}</p>
               ) : null}
-              <span className="home-link" aria-hidden="true">{presentation.cta}</span>
+              <span className="home-link">{presentation.cta}</span>
             </div>
           </a>
         );
@@ -378,19 +380,18 @@ function BulletinList({ items }: { items: Bulletin[] }) {
 
 function DoorGrid({ tiles }: { tiles: DoorTile[] }) {
   return (
-    <div id="doorsGrid" className="home-doors" aria-label="Guild guide links">
+    <div id="doorsGrid" className="home-doors" role="group" aria-label="Guild guide links">
       {tiles.slice(0, 4).map((tile) => (
         <a
           className="home-door"
           href={cleanRoute(tile.href)}
-          aria-label={joinLabel([tile.label, tile.title])}
           key={tile.href}
         >
           <div className="home-door__media">
             <StaticImage
               className="home-door__img"
               src={publicPath(tile.image)}
-              alt={cleanLabel(tile.alt)}
+              alt=""
               width={960}
               height={600}
               sizes="(max-width: 900px) calc(100vw - 68px), 280px"
@@ -417,15 +418,23 @@ export default async function Home() {
   const recruitment = recruitmentPresentation(recruitmentData.meta.status);
   const heroDescriptor = homeData.hero.descriptor.map(cleanLabel).filter(Boolean);
   const heroBadges = [recruitment.badge, ...homeData.hero.badges.map(cleanLabel).filter(Boolean)];
-  const sealVerse = homeData.seal.verse.map(cleanLabel).filter(Boolean);
+  const sealVerse = homeData.seal.verse.map(line => cleanLabel(line)
+    .replace("softly gleams, where quiet petals", "gleams, where petals")
+    .replace("unhurried, warm & true", "unhurried & true")).filter(Boolean);
   const featured = pickFeatured(homeData.bulletins);
-  const secondaryBulletins = homeData.bulletins.filter((item) => cleanLabel(item.type).toLowerCase() !== "event");
+  const recent = [...notices.items].sort((a, b) => b.date.localeCompare(a.date));
+  const latest = recent[0];
+  const secondaryBulletins = homeData.bulletins
+    .filter(item => cleanLabel(item.type).toLowerCase() !== "event")
+    .map(item => item.type === "announcement" && latest ? {
+      ...item, title: latest.summary || latest.title, date: latest.date, href: "/announcements",
+    } : item);
   const galleryItems = getGallerySpotlightCandidates(galleryData);
   const fallbackGalleryItems = getFallbackGallerySpotlightItems(homeData.gallery);
   const spotlight = homeData.spotlight;
   const recognition = spotlightRecognition(spotlight, winner);
-  const spotlightIntro = recognition ? homeData.copy.spotlightIntro : spotlight.fallbackIntro;
-  const spotlightSummary = recognition?.summary || spotlight.summary;
+  const spotlightIntro = homeData.copy.spotlightIntro;
+  const spotlightSummary = winnerName ? recognition?.summary || spotlight.summary : spotlight.fallbackIntro;
   const spotlightDisplayName = winnerName || spotlight.title;
   const spotlightImageAlt = winnerName
     ? `Member Spotlight cover for ${winnerName}`
@@ -448,7 +457,7 @@ export default async function Home() {
       <OptionalBirthdaySplash config={homeData.celebrationSplash} />
       <header className="page-hero-shell" aria-label="Home hero">
         <div className="container">
-          <section className="page-hero page-hero--tall">
+          <section className="page-hero page-hero--tall home-landscape">
             <StaticImage
               id="heroImage"
               src={publicPath(homeData.hero.image, "/assets/img/hero/hero.webp")}
@@ -480,18 +489,12 @@ export default async function Home() {
               <p className="kicker" id="homeKicker">Jianghu Guild Hall</p>
               <h1 className="display-title" id="homeHeading">Mōchirīī</h1>
               <div id="heroDescriptor" className="prose-stack" aria-live="polite">
-                <Descriptor lines={heroDescriptor} />
+                <Descriptor lines={heroDescriptor.slice(0, 1)} />
               </div>
 
-              <div className="badge-row" id="heroBadges" aria-label="Guild badges">
-                {heroBadges.slice(0, 8).map((badge) => (
-                  <span key={badge}>{badge}</span>
-                ))}
-              </div>
-
-              <div className="hero-cta-row" aria-label="Primary actions">
+              <div className="hero-cta-row" role="group" aria-label="Primary actions">
                 {recruitment.paused ? (
-                  <Link className="hero-cta hero-cta--primary" href="/recruitment">
+                  <Link className="hero-cta hero-cta--primary" href="/recruitment" prefetch={false}>
                     View Recruitment Status
                   </Link>
                 ) : (
@@ -501,13 +504,20 @@ export default async function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Join on Discord
+                    <Phrase id="Join on Discord" />
                   </a>
                 )}
-                <Link className="hero-cta" href="/join">
-                  Read the Joining Guide
+                <Link className="hero-cta" href="/join" prefetch={false}>
+                  <Phrase id="Read the Joining Guide" />
                 </Link>
               </div>
+              <div className="badge-row" id="heroBadges" role="group" aria-label="Guild badges">
+                {heroBadges.slice(0, 8).map((badge) => (
+                  <span key={badge}>{badge}</span>
+                ))}
+              </div>
+
+              <p className="muted"><Phrase id={heroDescriptor[1]} /></p>
             </section>
 
             <aside className="home-guild-seal" aria-label="Guild seal">
@@ -532,16 +542,29 @@ export default async function Home() {
 
       <main className="page-main" id="main">
         <div className="container">
+          <OptionalTwitchLive />
+          {notices.items.length > 0 && (
+            <section className="news-strip" id="whats-new" aria-labelledby="whats-new-heading">
+              <h2 id="whats-new-heading"><Phrase id="What's New" /></h2>
+              {recent.slice(0, 3).map((item) => (
+                <a key={item.id} href={"/announcements#notice-" + item.id}>
+                  <time dateTime={item.date}>{formatPublicDate(new Date(item.date))}</time>
+                  {item.title}
+                </a>
+              ))}
+            </section>
+          )}
           <section
             className="glass-card glass-card--primary glass-pad"
+            id="bulletin"
             aria-label="Guild bulletin"
           >
-            <h2 className="section-title">Guild Bulletin</h2>
+            <h2 className="section-title"><Phrase id="Guild Bulletin" /></h2>
             <p className="muted" id="bulletinIntro">
               {homeData.copy.bulletinIntro}
             </p>
 
-            <Link id="featuredBulletin" className="home-featured" href="/events">
+            <Link id="featuredBulletin" className="home-featured" href="/events" prefetch={false}>
               <StaticImage
                 id="featuredBulletinImage"
                 src={publicPath(featured?.image, "/assets/img/bulletins/featured.webp")}
@@ -603,6 +626,7 @@ export default async function Home() {
               <Link
                 className="home-spotlight__surface-link"
                 href={cleanRoute(spotlight.href)}
+                prefetch={false}
                 aria-label={spotlightOpenLabel}
               >
                 <span className="sr-only">{spotlightOpenLabel}</span>
@@ -627,6 +651,7 @@ export default async function Home() {
 
           <section
             className="glass-card glass-card--primary glass-pad u-mt-24"
+            id="home-gallery"
             aria-label="Guild gallery"
           >
             <h2 className="section-title">Guild Gallery</h2>
@@ -634,7 +659,7 @@ export default async function Home() {
               {homeData.copy.galleryIntro}
             </p>
             <HomeGallerySpotlight candidates={galleryItems} fallbackItems={fallbackGalleryItems} />
-            <Link className="hero-cta home-section-cta" href="/gallery">
+            <Link className="hero-cta home-section-cta" href="/gallery" prefetch={false}>
               View Guild Gallery
             </Link>
           </section>

@@ -31,6 +31,7 @@ import {
   asRecord,
   asStringArray,
   attachmentOption,
+  validGalleryCommand,
   booleanOption,
   deferredEphemeralResponse,
   editOriginalInteractionResponse,
@@ -44,6 +45,8 @@ import {
   stringOption,
   successMessage,
 } from "../_shared/discord-interaction-helpers.ts";
+import { GALLERY_MAX_BYTES } from "../_shared/discord-gallery-v1-receiver.ts";
+import { parseInteraction, readInteractionBytes } from "../_shared/discord-interaction-body.ts";
 import { verifyDiscordSignature } from "../_shared/discord-signature.ts";
 import { SITE_ORIGIN, siteUrl } from "../_shared/public-origins.ts";
 import { getServiceRoleKey } from "../_shared/supabase-service-role.ts";
@@ -437,57 +440,80 @@ function sourceEndpoint(supabaseUrl: string): string {
   return `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/submit-discord-gallery-image`;
 }
 
-async function processSubmission(payload: JsonRecord, interactionToken: string, applicationId: string): Promise<void> {
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-  const ingestSecret = Deno.env.get("DISCORD_GALLERY_INGEST_SECRET") || "";
+type GallerySubmissionDependencies = {
+  readConfig?: () => { supabaseUrl: string; ingestSecret: string };
+  fetchImpl?: typeof fetch;
+  reportFailure?: (category: string) => void;
+};
 
-  if (!supabaseUrl || !ingestSecret) {
-    console.error("reaper-discord-interactions missing submit-discord-gallery-image configuration", {
-      hasSupabaseUrl: Boolean(supabaseUrl),
-      hasIngestSecret: Boolean(ingestSecret),
-    });
-    await editOriginalInteractionResponse(
-      applicationId,
-      interactionToken,
-      "Discord gallery submissions are not configured yet.",
-    );
-    return;
-  }
-
+export async function processSubmission(
+  payload: JsonRecord,
+  interactionToken: string,
+  applicationId: string,
+  dependencies: GallerySubmissionDependencies = {},
+): Promise<void> {
+  const fetchImpl = dependencies.fetchImpl || fetch;
+  const reportFailure = (category: string) => {
+    try { (dependencies.reportFailure || console.error)(category); } catch { /* A diagnostic failure cannot repeat a submission. */ }
+  };
+  let message = "Gallery submission could not be queued.";
   try {
-    const response = await fetch(sourceEndpoint(supabaseUrl), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-mochirii-reaper-secret": ingestSecret,
-      },
-      body: JSON.stringify(payload),
-    });
-    const body = asRecord(await response.json().catch(() => ({})));
-
-    if (!response.ok || body.ok !== true) {
-      await editOriginalInteractionResponse(
-        applicationId,
-        interactionToken,
-        safeDiscordResponseMessage(body, "Gallery submission could not be queued."),
-      );
-      return;
+    const { supabaseUrl, ingestSecret } = dependencies.readConfig ? dependencies.readConfig() : {
+      supabaseUrl: Deno.env.get("SUPABASE_URL") || "",
+      ingestSecret: Deno.env.get("DISCORD_GALLERY_INGEST_SECRET") || "",
+    };
+    if (!supabaseUrl || !ingestSecret) {
+      reportFailure("reaper-discord-interactions missing submit-discord-gallery-image configuration");
+      message = "Discord gallery submissions are not configured yet.";
+    } else {
+      const endpoint = sourceEndpoint(supabaseUrl);
+      const response = await fetchImpl(endpoint, {
+        method: "POST",
+        redirect: "manual",
+        signal: AbortSignal.timeout(60_000),
+        headers: {
+          "Accept-Encoding": "identity",
+          "Content-Type": "application/json",
+          "x-mochirii-reaper-secret": ingestSecret,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (response.redirected || response.url !== endpoint || (response.status >= 300 && response.status < 400) ||
+        response.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+        void response.body?.cancel().catch(() => {});
+        reportFailure("reaper-discord-interactions background submission failed");
+      } else {
+        const raw = await readInteractionBytes(response).finally(() => {
+          if (!response.bodyUsed) void response.body?.cancel().catch(() => {});
+        });
+        const text = new TextDecoder("utf-8", { fatal: true }).decode(raw);
+        let body: JsonRecord = {};
+        try { body = asRecord(JSON.parse(text)); } catch { /* Keep the generic failure message. */ }
+        if (response.ok && body.ok === true) {
+          message = successMessage(payload.instagramOptIn === true, body.duplicate === true);
+        } else if (body.ok === false && typeof body.message === "string" &&
+          !body.message.includes(ingestSecret) && !body.message.includes(interactionToken) && !body.message.includes("://")) {
+          message = safeDiscordResponseMessage(body, message);
+        }
+      }
     }
-
-    await editOriginalInteractionResponse(
-      applicationId,
-      interactionToken,
-      successMessage(payload.instagramOptIn === true, body.duplicate === true),
-    );
-  } catch (error) {
-    console.error("reaper-discord-interactions background submission failed", {
-      message: error instanceof Error ? error.message : String(error),
+  } catch {
+    reportFailure("reaper-discord-interactions background submission failed");
+  }
+  try {
+    // The shared helper logs response-controlled statusText on HTTP failure.
+    // Keep this Gallery-only edit categorical without changing other commands.
+    const response = await fetchImpl(`${DISCORD_API_BASE_URL}/webhooks/${applicationId}/${interactionToken}/messages/@original`, {
+      method: "PATCH",
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: message.slice(0, 220), allowed_mentions: { parse: [] } }),
     });
-    await editOriginalInteractionResponse(
-      applicationId,
-      interactionToken,
-      "Gallery submission could not be queued.",
-    );
+    await response.body?.cancel();
+    if (!response.ok) reportFailure("reaper-discord-interactions gallery response edit failed");
+  } catch {
+    reportFailure("reaper-discord-interactions gallery response edit failed");
   }
 }
 
@@ -504,7 +530,7 @@ function hasModeratorRole(memberRoleIds: string[]): boolean {
   return EXPECTED_MODERATOR_ROLE_IDS.every((roleId) => memberRoleIds.includes(roleId));
 }
 
-Deno.serve(async (req: Request) => {
+if (import.meta.main) Deno.serve(async (req: Request) => {
   const path = new URL(req.url).pathname;
   if (path === EVENT_ADVANCE_PATH) {
     return handleEventAdvance(req, {
@@ -525,7 +551,12 @@ Deno.serve(async (req: Request) => {
     return new Response("Method not allowed.", { status: 405 });
   }
 
-  const rawBody = await req.text();
+  let rawBody: Uint8Array;
+  try {
+    rawBody = await readInteractionBytes(req);
+  } catch (error) {
+    return new Response(null, { status: error instanceof RangeError ? 413 : 400 });
+  }
   const publicKey = Deno.env.get("DISCORD_PUBLIC_KEY") || "";
 
   if (!publicKey || !verifyDiscordSignature(req, rawBody, publicKey)) {
@@ -534,7 +565,7 @@ Deno.serve(async (req: Request) => {
 
   let interaction: JsonRecord;
   try {
-    interaction = asRecord(JSON.parse(rawBody));
+    interaction = parseInteraction(rawBody);
   } catch {
     return interactionMessage("Discord request could not be read.");
   }
@@ -556,7 +587,10 @@ Deno.serve(async (req: Request) => {
   const memberRoleIds = asStringArray(member.roles);
   const interactionId = snowflake(interaction.id);
   const interactionToken = safeString(interaction.token, 512);
-  const applicationId = snowflake(interaction.application_id) || Deno.env.get("DISCORD_APPLICATION_ID") || "";
+  const applicationId = snowflake(interaction.application_id) || "";
+  if (applicationId !== Deno.env.get("DISCORD_APPLICATION_ID") || guildId !== EXPECTED_DISCORD_GUILD_ID) {
+    return interactionMessage("Use this command in the Mōchirīī server.");
+  }
 
   if (!interactionId) {
     return interactionMessage("Discord interaction could not be identified.");
@@ -874,14 +908,17 @@ Deno.serve(async (req: Request) => {
     return deferredEphemeralResponse();
   }
 
-  const title = stringOption(data, "title", 90);
-  const caption = stringOption(data, "subtitle", 220);
+  if (!validGalleryCommand(data, member)) {
+    return interactionMessage("Attach one image and use up to 80 characters for the title and 300 for the subtitle.");
+  }
+  const title = stringOption(data, "title", 80);
+  const caption = stringOption(data, "subtitle", 300);
   const instagramOptIn = booleanOption(data, "share_to_instagram");
   const attachment = attachmentOption(data, "image");
   const attachmentId = snowflake(attachment.id);
   const attachmentUrl = safeString(attachment.url, 4096);
   const declaredMime = normalizedMime(attachment.content_type);
-  const sizeBytes = Number(attachment.size);
+  const sizeBytes = attachment.size;
   const originalFilename = safeString(attachment.filename, 255);
   const filenameLooksImage = allowedImageFilename(originalFilename);
   const missingRequestRoleIds = EXPECTED_REQUIRED_ROLE_IDS.filter((roleId) => !memberRoleIds.includes(roleId));
@@ -910,12 +947,12 @@ Deno.serve(async (req: Request) => {
 
   if (
     !attachmentId ||
-    !attachmentUrl ||
+    !attachmentUrl || attachmentUrl !== attachment.url ||
     (!declaredMime && !filenameLooksImage) ||
-    !Number.isFinite(sizeBytes) ||
-    sizeBytes <= 0
+    typeof sizeBytes !== "number" || !Number.isSafeInteger(sizeBytes) ||
+    sizeBytes <= 0 || sizeBytes > GALLERY_MAX_BYTES
   ) {
-    return interactionMessage("Attach a JPEG, PNG, or WebP image for the gallery submission.");
+    return interactionMessage("Attach a JPEG, PNG, or WebP image up to 8 MiB for the gallery submission.");
   }
 
   const payload = {

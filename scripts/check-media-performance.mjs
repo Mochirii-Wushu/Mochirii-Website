@@ -512,19 +512,17 @@ assertIncludes("shared image LCP hint", sharedPublicComponents, "fetchPriority={
   'import Image from "next/image";',
   'src="/assets/img/brand/emblem.webp"',
   'sizes="56px"',
-  'fetchPriority="low"',
+  'fetchPriority={pathname === "/perks/rewards" ? "high" : "low"}',
 ].forEach((snippet) => assertIncludes("optimized header emblem", siteHeader, snippet));
 
-[
-  'import Image from "next/image";',
-  'src="/assets/img/brand/emblem.webp"',
-  'sizes="56px"',
-].forEach((snippet) => assertIncludes("optimized footer emblem", siteFooter, snippet));
+if (/next\/image|<img|<Image|<svg/.test(siteFooter)) failures.push("Compact footer must contain no image or icon payload.");
 
 [
   "function SpotifyEmbed",
   "IntersectionObserver",
   'data-deferred-spotify-embed="true"',
+  "!review && fits && activated && shouldLoad",
+  "aria-expanded={activated}",
   'rootMargin: "640px 0px"',
   'loading="lazy"',
   "title={`Spotify embed: ${title}`}",

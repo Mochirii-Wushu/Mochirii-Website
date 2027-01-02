@@ -1,3 +1,4 @@
+import { approvedLoginReturn } from "../oauth/consent-login-url";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import type { SpinnerAccessMode } from "@/lib/spinner/session-policy";
 import {
@@ -50,8 +51,8 @@ export function onAuthStateChange(callback: (event: AuthChangeEvent, session: Se
 }
 
 function resolveRedirectTo(value = "/account") {
-  if (typeof window === "undefined") return value;
-  return new URL(value, window.location.origin).href;
+  const path = approvedLoginReturn(value);
+  return typeof window === "undefined" ? path : new URL(path, window.location.origin).href;
 }
 
 export async function signInWithProvider(provider: OAuthProviderId, options: { redirectTo?: string } = {}) {

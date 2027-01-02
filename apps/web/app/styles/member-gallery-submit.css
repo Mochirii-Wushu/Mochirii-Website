@@ -129,3 +129,63 @@
   opacity:.62;
   transform:none;
 }
+
+.gallery-permissions,
+.gallery-permissions fieldset{
+  display:grid;
+  gap:12px;
+  min-inline-size:0;
+  margin:0;
+  padding:14px 0 0;
+  border:0;
+  border-block-start:1px solid rgba(220,235,255,.22);
+}
+
+.gallery-permissions legend{
+  max-inline-size:100%;
+  color:var(--ink-0);
+  font-weight:700;
+  padding-inline:0 10px;
+}
+
+.gallery-permissions p{
+  margin:0;
+  line-height:1.55;
+  color:var(--ink-1);
+}
+
+.gallery-permissions__choices{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.gallery-permissions .form-check{
+  min-inline-size:0;
+  min-block-size:44px;
+  cursor:pointer;
+}
+
+.gallery-permissions__choices .form-check{
+  flex:1 1 9rem;
+}
+
+#uploadPanel :is(.col-8,.col-4,.upload-form,.form-field,.submission-list,.submission-item){
+  min-inline-size:0;
+  overflow-wrap:anywhere;
+}
+
+#uploadPanel :is(.submission-item__head,.auth-panel__head,.auth-actions){
+  flex-wrap:wrap;
+}
+
+#uploadPanel :is(.hero-cta,.status-pill,legend){
+  white-space:normal;
+  overflow-wrap:anywhere;
+  max-inline-size:100%;
+}
+
+#uploadPanel .hero-cta{
+  min-block-size:44px;
+  height:auto;
+}

@@ -31,7 +31,7 @@ const pageMeta: Record<
   join: {
     title: "Join Mōchirīī • Where Winds Meet Guild",
     description:
-      "How to join Mōchirīī in Where Winds Meet, with Discord steps, gentle expectations, and newcomer-friendly events.",
+      "How to join Mōchirīī in Where Winds Meet, with Discord steps, expectations, and newcomer-friendly events.",
     path: "/join",
     image: "/assets/img/join/hero.webp",
   },
@@ -80,7 +80,7 @@ const pageMeta: Record<
   gallery: {
     title: "Mōchirīī Gallery • Where Winds Meet Guild",
     description:
-      "Screenshots from Mōchirīī runs, quiet roads, guild gatherings, and small Where Winds Meet moments worth keeping.",
+      "Screenshots from Mōchirīī runs, roads, guild gatherings, and small Where Winds Meet moments worth keeping.",
     path: "/gallery",
     image: "/assets/img/gallery/hero.webp",
   },
@@ -94,14 +94,14 @@ const pageMeta: Record<
   spotify: {
     title: "Mōchirīī Playlists • Where Winds Meet Guild",
     description:
-      "A quiet Mōchirīī listening room for ambient music, guild reading, planning, and late-night play.",
+      "A Mōchirīī listening room for ambient music, guild reading, planning, and late-night play.",
     path: "/spotify",
     image: "/assets/img/spotify/hero.webp",
   },
   recruitment: {
     title: "Mōchirīī Recruitment • Where Winds Meet Guild",
     description:
-      "A Mōchirīī recruitment note about joining through Discord, growing the guild with care, and keeping the hall warm.",
+      "Twills explains how guild members can welcome new players and help Mōchirīī grow.",
     path: "/recruitment",
     image: "/assets/img/recruitment/hero.webp",
   },

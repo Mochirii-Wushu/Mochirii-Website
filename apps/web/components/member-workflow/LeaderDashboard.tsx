@@ -8,6 +8,7 @@ import {
   isCurrentAuthLoadGeneration,
 } from "@/lib/auth-load-generation";
 import { measureAuthenticatedRouteTask } from "@/lib/observability/authenticated-route-timing";
+import { prepareGalleryDisplay } from "@/lib/supabase/gallery-submissions";
 import {
   clearPrivateSpinnerSession,
   openPrivateSpinnerSession,
@@ -18,25 +19,23 @@ import {
   checkInstagramApiStatus,
   checkLeaderGalleryModerationAccess,
   deleteRejectedGallerySubmission,
+  deferSocialReview,
   listGalleryReviewQueue,
   listInstagramPublishQueue,
-  markInstagramGallerySubmissionShared,
   moderateGallerySubmission,
-  publishInstagramGallerySubmission,
   reviewMemberVerification,
 } from "@/lib/supabase/moderation";
-import { createGalleryThumbnail } from "@/lib/gallery-thumbnail";
 import {
   text,
   type GalleryReviewQueue,
   type GalleryReviewSubmission,
   type InstagramApiStatus,
-  type InstagramPublishJob,
   type InstagramPublishQueue,
   type MemberAccessVerification,
   type ModerationStatus,
 } from "@/lib/supabase/types";
 import {
+  LeaderTasks,
   InstagramApiStatusCard,
   InstagramJobCard,
   MemberVerificationResult,
@@ -48,15 +47,17 @@ import {
   normalizeStatus,
   statusConfig,
   statuses,
-  type InstagramAction,
-  type InstagramJobMessage,
+  QueueTools,
+  selectPageItems,
+  initialPageFilter,
 } from "./LeaderDashboardParts";
 import { WorkflowEmptyState, WorkflowNotice } from "./WorkflowState";
+import "./leader-dashboard-review.css";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type GalleryThumbnailState = "all" | "missing" | "ready";
 
-export function LeaderDashboard() {
+export function LeaderDashboard({ cakes = false }: { cakes?: boolean } = {}) {
   const [busy, setBusy] = useState(true);
   const [panel, setPanel] = useState<"signed-out" | "denied" | "review">("signed-out");
   const [activeStatus, setActiveStatus] = useState<ModerationStatus>("pending");
@@ -74,15 +75,15 @@ export function LeaderDashboard() {
   const [instagramApiStatus, setInstagramApiStatus] = useState<InstagramApiStatus | null>(null);
   const [instagramBusy, setInstagramBusy] = useState(false);
   const [instagramApiBusy, setInstagramApiBusy] = useState(false);
-  const [instagramBusyJobId, setInstagramBusyJobId] = useState("");
   const [instagramStatus, setInstagramStatus] = useState("Instagram queue has not loaded yet.");
   const [instagramError, setInstagramError] = useState("");
   const [instagramCaptions, setInstagramCaptions] = useState<Record<string, string>>({});
   const [instagramAltTexts, setInstagramAltTexts] = useState<Record<string, string>>({});
-  const [instagramPermalinks, setInstagramPermalinks] = useState<Record<string, string>>({});
-  const [instagramNotes, setInstagramNotes] = useState<Record<string, string>>({});
-  const [instagramConfirmations, setInstagramConfirmations] = useState<Record<string, InstagramAction | undefined>>({});
-  const [instagramJobMessages, setInstagramJobMessages] = useState<Record<string, InstagramJobMessage | undefined>>({});
+  const [galleryFilter, setGalleryFilter] = useState(initialPageFilter);
+  const [socialFilter, setSocialFilter] = useState(initialPageFilter);
+  const galleryRequest = useRef(0);
+  const socialRequest = useRef(0);
+  const pendingActions = useRef(new Set<string>());
   const [memberVerificationUserId, setMemberVerificationUserId] = useState("");
   const [memberVerificationMethod, setMemberVerificationMethod] = useState("manual_review");
   const [memberVerificationReason, setMemberVerificationReason] = useState("");
@@ -99,6 +100,11 @@ export function LeaderDashboard() {
   const leaderLoadGenerationRef = useRef(0);
 
   const clearModeratorState = useCallback(() => {
+    pendingActions.current = new Set();
+    setActiveStatus("pending");
+    setQueuePage(1);
+    setQueueThumbnailState("all");
+    setInstagramActiveStatus("queued");
     setQueue(null);
     setReviewStatus("");
     setReviewError("");
@@ -110,15 +116,13 @@ export function LeaderDashboard() {
     setInstagramApiStatus(null);
     setInstagramBusy(false);
     setInstagramApiBusy(false);
-    setInstagramBusyJobId("");
     setInstagramStatus("Instagram queue has not loaded yet.");
     setInstagramError("");
     setInstagramCaptions({});
     setInstagramAltTexts({});
-    setInstagramPermalinks({});
-    setInstagramNotes({});
-    setInstagramConfirmations({});
-    setInstagramJobMessages({});
+    setGalleryFilter(initialPageFilter);
+    setSocialFilter(initialPageFilter);
+    setMemberVerificationMethod("manual_review");
     setMemberVerificationUserId("");
     setMemberVerificationReason("");
     setMemberVerificationExpiresAt("");
@@ -129,6 +133,28 @@ export function LeaderDashboard() {
     setSpinnerLaunchBusy(false);
     setSpinnerLaunchMessage("");
   }, []);
+
+  // A lost role on either queue must also remove the other queue and any drafts.
+  const accessExpired = useCallback((status: number) => {
+    if (status !== 401 && status !== 403) return false;
+    invalidateAuthLoadGeneration(leaderLoadGenerationRef);
+    clearModeratorState();
+    void clearPrivateSpinnerSession();
+    setPanel(status === 401 ? "signed-out" : "denied");
+    setBusy(false);
+    return true;
+  }, [clearModeratorState]);
+
+  async function runAction(scope: "gallery" | "verification", action: () => Promise<void>) {
+    const pending = pendingActions.current;
+    if (pending.has(scope)) return;
+    pending.add(scope);
+    try {
+      await action();
+    } finally {
+      pending.delete(scope);
+    }
+  }
 
   const loadQueue = useCallback(async ({
     status = "pending",
@@ -146,12 +172,15 @@ export function LeaderDashboard() {
     const requestGeneration = loadGeneration ?? leaderLoadGenerationRef.current;
     if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
     const nextStatus = normalizeStatus(status);
+    const request = ++galleryRequest.current;
     const nextPage = Math.max(1, Math.trunc(page));
     const nextThumbnailState = nextStatus === "approved" ? thumbnailState : "all";
     const config = statusConfig(nextStatus);
     setActiveStatus(nextStatus);
     setQueuePage(nextPage);
     setQueueThumbnailState(nextThumbnailState);
+    setQueue(null);
+    setCleanupConfirmations({});
     setBusy(true);
     setReviewError("");
     setReviewStatus(`Loading ${config.label.toLowerCase()} submissions.`);
@@ -162,7 +191,7 @@ export function LeaderDashboard() {
       pageSize: 25,
       thumbnailState: nextThumbnailState,
     });
-    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration) || accessExpired(result.status) || request !== galleryRequest.current) return;
     if (!result.ok) {
       setQueue(null);
       setReviewError(result.message || "Gallery moderation submissions could not be loaded.");
@@ -176,33 +205,34 @@ export function LeaderDashboard() {
     setReviewStatus(
       successMessage ||
         (data.submissions?.length
-          ? `${data.submissions.length} ${config.label.toLowerCase()} submission${data.submissions.length === 1 ? "" : "s"} shown.`
+          ? `${data.submissions.length} ${config.label.toLowerCase()} submission${data.submissions.length === 1 ? "" : "s"} loaded.`
           : config.empty),
     );
     setBusy(false);
-  }, []);
+  }, [accessExpired]);
 
   const loadInstagramQueue = useCallback(async ({
-    status = instagramActiveStatus,
-    successMessage = "",
+    status = "queued",
+    page = 1,
     loadGeneration,
   }: {
     status?: string;
-    successMessage?: string;
+    page?: number;
     loadGeneration?: number;
   } = {}) => {
     const requestGeneration = loadGeneration ?? leaderLoadGenerationRef.current;
     if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
     const nextStatus = instagramStatusConfig(status).id;
     const config = instagramStatusConfig(nextStatus);
+    const request = ++socialRequest.current;
+    setInstagramQueue(null);
     setInstagramActiveStatus(nextStatus);
     setInstagramBusy(true);
     setInstagramError("");
     setInstagramStatus(`Loading ${config.label.toLowerCase()} Instagram jobs.`);
 
-    const requestedStatus = nextStatus === "shared_manually" ? "all" : nextStatus;
-    const result = await listInstagramPublishQueue({ status: requestedStatus });
-    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
+    const result = await listInstagramPublishQueue({ status: nextStatus, page });
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration) || accessExpired(result.status) || request !== socialRequest.current) return;
     if (!result.ok) {
       setInstagramQueue(null);
       setInstagramError(result.message || "Instagram publishing queue could not be loaded.");
@@ -211,36 +241,20 @@ export function LeaderDashboard() {
       return;
     }
 
-    const responseData = result.data || { jobs: [] };
-    const responseJobs = Array.isArray(responseData.jobs) ? responseData.jobs : [];
-    const jobs = nextStatus === "shared_manually"
-      ? responseJobs.filter((job) => text(job.status) === "shared_manually")
-      : responseJobs;
-    const data = {
-      ...responseData,
-      jobs,
-      count: jobs.length,
-      summary: {
-        ...(responseData.summary || {}),
-        ...(nextStatus === "shared_manually" ? { shared_manually: jobs.length } : {}),
-      },
-    };
+    const data = result.data || { jobs: [] };
     setInstagramQueue(data);
-    setInstagramStatus(
-      successMessage ||
-        (data.jobs?.length
-          ? `${data.jobs.length} ${config.label.toLowerCase()} Instagram job${data.jobs.length === 1 ? "" : "s"} shown.`
-          : config.empty),
-    );
+    setInstagramStatus(data.jobs?.length ? `${data.jobs.length} Instagram records loaded.` : config.empty);
     setInstagramBusy(false);
-  }, [instagramActiveStatus]);
+  }, [accessExpired]);
 
-  const loadInstagramApiStatus = useCallback(async (successMessage = "", loadGeneration?: number) => {
-    const requestGeneration = loadGeneration ?? leaderLoadGenerationRef.current;
+  const loadInstagramApiStatus = useCallback(async () => {
+    if (window.location.origin !== "https://mochirii.com") return;
+    const requestGeneration = leaderLoadGenerationRef.current;
     if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
     setInstagramApiBusy(true);
     const result = await checkInstagramApiStatus();
     if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, requestGeneration)) return;
+    if (accessExpired(result.status)) return;
     if (!result.ok) {
       setInstagramApiStatus(null);
       setInstagramError(result.message || "Meta API status could not be checked.");
@@ -251,11 +265,9 @@ export function LeaderDashboard() {
     const data = result.data || null;
     setInstagramApiStatus(data);
     setInstagramError("");
-    if (successMessage || result.message || data?.message) {
-      setInstagramStatus(successMessage || result.message || data?.message || "Meta API status checked.");
-    }
+    setInstagramStatus("Account check completed. Publishing remains on hold.");
     setInstagramApiBusy(false);
-  }, []);
+  }, [accessExpired]);
 
   const checkAccess = useCallback(async () => {
     const loadGeneration = beginAuthLoadGeneration(leaderLoadGenerationRef);
@@ -275,7 +287,7 @@ export function LeaderDashboard() {
 
     const access = await checkLeaderGalleryModerationAccess();
     if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
-    if (!access.ok) {
+    if (!access.ok || access.data?.hasAccess !== true || !auth.data?.user?.id || access.data.moderatorId !== auth.data.user.id) {
       void clearPrivateSpinnerSession();
       setAccessDeniedMessage(access.message || "Gallery moderation requires Discord membership, completed onboarding, and the Moderator role.");
       setPanel("denied");
@@ -286,20 +298,29 @@ export function LeaderDashboard() {
     setPanel("review");
     setBusy(false);
 
-    // Access to the moderator spinner is established above. Queue and provider
-    // reads are independent review tools and must not hold that doorway open.
+    // Load internal records independently. External diagnostics require an explicit request.
     void Promise.allSettled([
       loadQueue({ status: "pending", page: 1, thumbnailState: "all", loadGeneration }),
-      loadInstagramQueue({ status: instagramActiveStatus, loadGeneration }),
-      loadInstagramApiStatus("", loadGeneration),
+      loadInstagramQueue({ status: "queued", loadGeneration }),
     ]);
-  }, [clearModeratorState, instagramActiveStatus, loadInstagramApiStatus, loadInstagramQueue, loadQueue]);
+  }, [clearModeratorState, loadInstagramQueue, loadQueue]);
 
   useEffect(() => {
     const subscription = onAuthStateChange(() => {
       void measureAuthenticatedRouteTask("leader-dashboard", checkAccess);
     });
+    if (!subscription.ok) {
+      const generation = leaderLoadGenerationRef.current;
+      queueMicrotask(() => {
+        if (isCurrentAuthLoadGeneration(leaderLoadGenerationRef, generation)) setBusy(false);
+      });
+    }
+    const recheck = () => {
+      if (document.visibilityState === "visible") void checkAccess();
+    };
+    document.addEventListener("visibilitychange", recheck);
     return () => {
+      document.removeEventListener("visibilitychange", recheck);
       invalidateAuthLoadGeneration(leaderLoadGenerationRef);
       subscription.data?.subscription?.unsubscribe();
     };
@@ -339,7 +360,49 @@ export function LeaderDashboard() {
     }
   }
 
+  async function defer(item: GalleryReviewSubmission, platform: "facebook" | "tiktok", reason: string) {
+    if (!item.id || !reason.trim() || busy || !diagnosticsAvailable || item.status !== "approved") return;
+    const loadGeneration = leaderLoadGenerationRef.current;
+    setBusy(true);
+    setReviewStatus("Deferring review.");
+    setReviewError("");
+    const result = await deferSocialReview(item.id, platform, reason);
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
+    if (!result.ok) {
+      setReviewError(result.message || "Review changed. Refresh before continuing.");
+      setReviewStatus("");
+      setBusy(false);
+      return;
+    }
+    await loadQueue({ status: activeStatus, page: queuePage, thumbnailState: queueThumbnailState, successMessage: "Sharing deferred.", loadGeneration });
+  }
+
+  async function prepareDisplay(item: GalleryReviewSubmission) {
+    if (busy || activeStatus !== "pending" || !item.id || !item.canPrepare) return;
+    const loadGeneration = leaderLoadGenerationRef.current;
+    setBusy(true);
+    setReviewError("");
+    setReviewStatus("Preparing the display image.");
+    const result = await prepareGalleryDisplay(item.id);
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
+    if (!result.ok) {
+      setReviewStatus("");
+      setReviewError("This image is still private. Refresh the queue before trying again.");
+      setBusy(false);
+      return;
+    }
+    await loadQueue({ status: activeStatus, page: queuePage, thumbnailState: queueThumbnailState, loadGeneration,
+      successMessage: "Image prepared. Review it before approval." });
+  }
+
   async function moderate(item: GalleryReviewSubmission, action: "approved" | "rejected" | "thumbnail") {
+    if (busy || activeStatus !== (action === "thumbnail" ? "approved" : "pending") || item.status !== activeStatus) return;
+    const loadGeneration = leaderLoadGenerationRef.current;
+    const previousSocialRequest = socialRequest.current;
+    if (action === "approved" && item.mediaReady === false) {
+      setReviewError("Wait for the display image before approving this submission.");
+      return;
+    }
     const submissionId = text(item.id);
     const reason = text(reasons[submissionId]);
 
@@ -359,7 +422,7 @@ export function LeaderDashboard() {
     );
 
     let thumbnail = null;
-    if (action !== "rejected") {
+    if (action !== "rejected" && !item.preparedPair) {
       const previewUrl = text(item.signedPreviewUrl);
       if (!previewUrl) {
         setReviewError("The image preview must be available before preparing its gallery thumbnail.");
@@ -369,8 +432,12 @@ export function LeaderDashboard() {
       }
 
       try {
+        const { createGalleryThumbnail } = await import("@/lib/gallery-thumbnail");
+        if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
         thumbnail = await createGalleryThumbnail(previewUrl);
+        if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
       } catch (error) {
+        if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
         setReviewError(error instanceof Error ? error.message : "The gallery thumbnail could not be prepared.");
         setReviewStatus("");
         setBusy(false);
@@ -379,6 +446,7 @@ export function LeaderDashboard() {
     }
 
     const result = await moderateGallerySubmission(submissionId, action, reason, thumbnail);
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
     if (!result.ok) {
       setReviewError(result.message || "The submission could not be moderated.");
       setReviewStatus("");
@@ -387,13 +455,14 @@ export function LeaderDashboard() {
     }
 
     await loadQueue({
+      loadGeneration,
       status: activeStatus,
       page: queuePage,
       thumbnailState: queueThumbnailState,
       successMessage: result.message || "Submission moderated.",
     });
-    if (action === "approved") {
-      await loadInstagramQueue({ status: instagramActiveStatus });
+    if (action === "approved" && previousSocialRequest === socialRequest.current) {
+      void loadInstagramQueue({ status: instagramActiveStatus, loadGeneration });
     }
   }
 
@@ -405,7 +474,7 @@ export function LeaderDashboard() {
     }
 
     setReviewError("");
-    setReviewStatus("Ready to permanently clean up this rejected submission. Confirm only for smoke-test artifacts or owner-approved cleanup.");
+    setReviewStatus("Ready to permanently clean up this rejected submission. Confirm only with the owner’s approval.");
     setCleanupConfirmations((current) => ({ ...current, [submissionId]: true }));
   }
 
@@ -417,6 +486,8 @@ export function LeaderDashboard() {
   }
 
   async function cleanupRejectedSubmission(item: GalleryReviewSubmission) {
+    if (busy || activeStatus !== "rejected" || item.status !== "rejected") return;
+    const loadGeneration = leaderLoadGenerationRef.current;
     const submissionId = text(item.id);
     if (!submissionId) {
       setReviewError("Choose a rejected gallery submission before cleanup.");
@@ -434,6 +505,7 @@ export function LeaderDashboard() {
     setReviewStatus("Deleting rejected submission and its Storage object.");
 
     const result = await deleteRejectedGallerySubmission(submissionId, true);
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
     if (!result.ok) {
       setReviewError(result.message || "Rejected submission cleanup failed.");
       setReviewStatus("");
@@ -445,6 +517,7 @@ export function LeaderDashboard() {
     setCleanupConfirmations((current) => ({ ...current, [submissionId]: undefined }));
     setCleanupBusyId("");
     await loadQueue({
+      loadGeneration,
       status: activeStatus,
       page: queuePage,
       thumbnailState: queueThumbnailState,
@@ -453,6 +526,8 @@ export function LeaderDashboard() {
   }
 
   async function reviewVerification(action: "approve" | "reject" | "revoke") {
+    if (memberVerificationBusy) return;
+    const loadGeneration = leaderLoadGenerationRef.current;
     const userId = memberVerificationUserId.trim();
     const reason = memberVerificationReason.trim();
 
@@ -481,9 +556,10 @@ export function LeaderDashboard() {
       action,
       method: memberVerificationMethod,
       reason,
-      expiresAt: memberVerificationExpiresAt,
+      expiresAt: memberVerificationExpiresAt ? memberVerificationExpiresAt + "+08:00" : "",
     });
 
+    if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration) || accessExpired(result.status)) return;
     if (!result.ok) {
       setMemberVerificationError(result.message || "Member verification review could not be saved.");
       setMemberVerificationStatus("");
@@ -496,99 +572,8 @@ export function LeaderDashboard() {
     setMemberVerificationBusy(false);
   }
 
-  function setInstagramJobMessage(jobId: string, message: InstagramJobMessage | undefined) {
-    setInstagramJobMessages((current) => ({
-      ...current,
-      [jobId]: message,
-    }));
-  }
-
-  function armInstagramAction(job: InstagramPublishJob, action: InstagramAction) {
-    const jobId = text(job.id);
-    if (!jobId) {
-      setInstagramError("Choose an Instagram publishing job before continuing.");
-      return;
-    }
-
-    setInstagramError("");
-    setInstagramConfirmations((current) => ({ ...current, [jobId]: action }));
-    setInstagramJobMessage(
-      jobId,
-      action === "manual-share"
-        ? {
-          kind: "status",
-          message: "Ready to confirm manual sharing after the image has been posted from the official account.",
-        }
-        : {
-          kind: "status",
-          message: "Ready to confirm Meta API publishing. Use only with action-time approval.",
-        },
-    );
-  }
-
-  function cancelInstagramAction(job: InstagramPublishJob) {
-    const jobId = text(job.id);
-    if (!jobId) return;
-    setInstagramConfirmations((current) => ({ ...current, [jobId]: undefined }));
-    setInstagramJobMessage(jobId, undefined);
-  }
-
-  async function publishInstagram(job: InstagramPublishJob) {
-    const jobId = text(job.id);
-    const caption = instagramCaptions[jobId] ?? text(job.caption, "Shared from the Mōchirīī guild gallery.");
-    const altText = instagramAltTexts[jobId] ?? text(job.altText);
-    const metaApiReady = Boolean(instagramApiStatus?.configured && instagramApiStatus.accountReachable && instagramApiStatus.publishEnabled);
-
-    if (!metaApiReady) {
-      setInstagramJobMessage(jobId, {
-        kind: "error",
-        message: "Meta API publishing is unavailable until the diagnostic passes.",
-      });
-      return;
-    }
-
-    if (instagramConfirmations[jobId] !== "publish") {
-      armInstagramAction(job, "publish");
-      return;
-    }
-
-    setInstagramBusyJobId(jobId);
-    setInstagramError("");
-    setInstagramStatus("Publishing image to Instagram.");
-    setInstagramJobMessage(jobId, { kind: "status", message: "Publishing image to Instagram through the Meta API." });
-
-    const result = await publishInstagramGallerySubmission({
-      jobId,
-      caption,
-      altText,
-      confirmPublish: true,
-    });
-
-    if (!result.ok) {
-      setInstagramJobMessage(jobId, {
-        kind: "error",
-        message: result.message || "Instagram publishing failed.",
-      });
-      setInstagramError(result.message || "Instagram publishing failed.");
-      setInstagramStatus("");
-      setInstagramBusyJobId("");
-      await loadInstagramQueue({ status: instagramActiveStatus });
-      return;
-    }
-
-    setInstagramConfirmations((current) => ({ ...current, [jobId]: undefined }));
-    setInstagramJobMessage(jobId, {
-      kind: "success",
-      message: result.message || "Image published to Instagram.",
-    });
-    setInstagramBusyJobId("");
-    await loadInstagramQueue({
-      status: instagramActiveStatus,
-      successMessage: result.message || "Image published to Instagram.",
-    });
-  }
-
   async function copyInstagramText(value: string, label: string) {
+    const loadGeneration = leaderLoadGenerationRef.current;
     const clean = value.trim();
     if (!clean) {
       setInstagramError(`${label} is empty.`);
@@ -597,57 +582,13 @@ export function LeaderDashboard() {
 
     try {
       await navigator.clipboard.writeText(clean);
+      if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
       setInstagramError("");
       setInstagramStatus(`${label} copied.`);
     } catch {
+      if (!isCurrentAuthLoadGeneration(leaderLoadGenerationRef, loadGeneration)) return;
       setInstagramError(`${label} could not be copied by this browser.`);
     }
-  }
-
-  async function markSharedManually(job: InstagramPublishJob) {
-    const jobId = text(job.id);
-    const instagramPermalink = instagramPermalinks[jobId] ?? text(job.instagramPermalink);
-    const moderatorNote = instagramNotes[jobId] ?? "";
-
-    if (instagramConfirmations[jobId] !== "manual-share") {
-      armInstagramAction(job, "manual-share");
-      return;
-    }
-
-    setInstagramBusyJobId(jobId);
-    setInstagramError("");
-    setInstagramStatus("Marking Instagram job as shared manually.");
-    setInstagramJobMessage(jobId, { kind: "status", message: "Marking this Instagram job as shared manually." });
-
-    const result = await markInstagramGallerySubmissionShared({
-      jobId,
-      instagramPermalink,
-      moderatorNote,
-      confirmManualShare: true,
-    });
-
-    if (!result.ok) {
-      setInstagramJobMessage(jobId, {
-        kind: "error",
-        message: result.message || "Instagram job could not be marked shared manually.",
-      });
-      setInstagramError(result.message || "Instagram job could not be marked shared manually.");
-      setInstagramStatus("");
-      setInstagramBusyJobId("");
-      await loadInstagramQueue({ status: instagramActiveStatus });
-      return;
-    }
-
-    setInstagramConfirmations((current) => ({ ...current, [jobId]: undefined }));
-    setInstagramJobMessage(jobId, {
-      kind: "success",
-      message: result.message || "Instagram job marked as shared manually.",
-    });
-    setInstagramBusyJobId("");
-    await loadInstagramQueue({
-      status: instagramActiveStatus,
-      successMessage: `${result.message || "Instagram job marked as shared manually."} It is now listed under Shared manually.`,
-    });
   }
 
   if (panel === "signed-out") {
@@ -677,13 +618,17 @@ export function LeaderDashboard() {
     );
   }
 
-  const submissions = Array.isArray(queue?.submissions) ? queue.submissions : [];
+  const submissions = selectPageItems(queue?.submissions, galleryFilter);
   const config = statusConfig(activeStatus);
-  const instagramJobs = Array.isArray(instagramQueue?.jobs) ? instagramQueue.jobs : [];
+  const instagramJobs = selectPageItems(instagramQueue?.jobs, socialFilter);
+  const socialPage = instagramQueue?.pagination?.page ?? 1;
+  const diagnosticsAvailable = typeof window !== "undefined" && window.location.origin === "https://mochirii.com";
   const instagramConfig = instagramStatusConfig(instagramActiveStatus);
 
   return (
     <>
+    <LeaderTasks cakes={cakes} />
+    <QueueSummary queue={queue} social={instagramQueue?.summary} />
     <section className="glass-card glass-card--primary glass-pad auth-panel" id="spinnerLaunchPanel" aria-busy={spinnerLaunchBusy}>
       <div className="auth-panel__head">
         <div>
@@ -720,7 +665,7 @@ export function LeaderDashboard() {
             key={status.id}
             onClick={() => loadQueue({ status: status.id, page: 1, thumbnailState: "all" })}
           >
-            {status.label} · {Number(queue?.summary?.[status.id] || 0)}
+            {status.label} · {queue?.summary?.[status.id] ?? "—"}
           </button>
         ))}
       </div>
@@ -746,7 +691,7 @@ export function LeaderDashboard() {
         </div>
       ) : null}
 
-      <QueueSummary queue={queue} shown={submissions.length} />
+      <QueueTools name="gallery" filter={galleryFilter} onChange={setGalleryFilter} shown={submissions.length} />
 
       <WorkflowNotice id="reviewStatus" hidden={!reviewStatus}>{reviewStatus}</WorkflowNotice>
       <WorkflowNotice id="reviewError" tone="danger" role="alert" hidden={!reviewError}>{reviewError}</WorkflowNotice>
@@ -764,16 +709,18 @@ export function LeaderDashboard() {
                 cleanupArmed={Boolean(cleanupConfirmations[id])}
                 key={id}
                 onReasonChange={(value) => setReasons((current) => ({ ...current, [id]: value.slice(0, 500) }))}
-                onModerate={moderate}
+                onModerate={(submission, action) => runAction("gallery", () => moderate(submission, action))}
+                onPrepare={() => runAction("gallery", () => prepareDisplay(item))}
+                onDefer={diagnosticsAvailable ? (platform, reason) => runAction("gallery", () => defer(item, platform, reason)) : undefined}
                 onArmCleanup={armRejectedCleanup}
                 onCancelCleanup={cancelRejectedCleanup}
-                onDeleteRejected={cleanupRejectedSubmission}
+                onDeleteRejected={(submission) => runAction("gallery", () => cleanupRejectedSubmission(submission))}
               />
             );
           })
         ) : (
           <WorkflowEmptyState title={busy ? "Loading submissions" : "No submissions shown"}>
-            {busy ? "Checking the moderation queue." : config.empty}
+            {busy ? "Checking the moderation queue." : reviewError ? "Refresh to try again." : queue?.submissions.length ? "Clear the search or choose another page." : config.empty}
           </WorkflowEmptyState>
         )}
       </div>
@@ -788,7 +735,7 @@ export function LeaderDashboard() {
             Previous page
           </button>
           <span className="review-action-note">
-            Page {Number(queue?.pagination?.page || queuePage)} of {Math.max(1, Number(queue?.pagination?.totalPages || 1))}
+            Page {Number(queue?.pagination?.page || queuePage)} of {Math.max(1, Number(queue?.pagination?.totalPages || 1))} · {queue?.pagination?.total ?? "—"} submissions
           </span>
           <button
             className="hero-cta"
@@ -815,7 +762,16 @@ export function LeaderDashboard() {
           <span>Member user ID</span>
           <input
             value={memberVerificationUserId}
-            onChange={(event) => setMemberVerificationUserId(event.target.value)}
+            autoComplete="off"
+            onChange={(event) => {
+              setMemberVerificationUserId(event.target.value);
+              setMemberVerificationLast(null);
+              setMemberVerificationReason("");
+              setMemberVerificationExpiresAt("");
+              setMemberVerificationMethod("manual_review");
+              setMemberVerificationStatus("");
+              setMemberVerificationError("");
+            }}
             placeholder="00000000-0000-0000-0000-000000000000"
             disabled={memberVerificationBusy}
           />
@@ -833,7 +789,7 @@ export function LeaderDashboard() {
           </select>
         </label>
         <label className="form-field">
-          <span>Expiry</span>
+          <span>Expiry (SGT, UTC+8)</span>
           <input
             type="datetime-local"
             value={memberVerificationExpiresAt}
@@ -853,19 +809,19 @@ export function LeaderDashboard() {
           />
         </label>
         <div className="auth-actions">
-          <button className="hero-cta hero-cta--primary" type="button" onClick={() => reviewVerification("approve")} disabled={memberVerificationBusy}>
+          <button className="hero-cta hero-cta--primary" type="button" onClick={() => runAction("verification", () => reviewVerification("approve"))} disabled={memberVerificationBusy}>
             Approve access
           </button>
-          <button className="hero-cta" type="button" onClick={() => reviewVerification("reject")} disabled={memberVerificationBusy}>
+          <button className="hero-cta" type="button" onClick={() => runAction("verification", () => reviewVerification("reject"))} disabled={memberVerificationBusy}>
             Reject
           </button>
-          <button className="hero-cta" type="button" onClick={() => reviewVerification("revoke")} disabled={memberVerificationBusy}>
+          <button className="hero-cta" type="button" onClick={() => runAction("verification", () => reviewVerification("revoke"))} disabled={memberVerificationBusy}>
             Revoke
           </button>
         </div>
         <WorkflowNotice hidden={!memberVerificationStatus}>{memberVerificationStatus}</WorkflowNotice>
         <WorkflowNotice tone="danger" role="alert" hidden={!memberVerificationError}>{memberVerificationError}</WorkflowNotice>
-        <MemberVerificationResult userId={memberVerificationLast?.userId} verification={memberVerificationLast?.verification} />
+        <MemberVerificationResult verification={memberVerificationLast?.verification} />
       </div>
     </section>
     <section className="glass-card glass-card--primary glass-pad auth-panel" id="instagramQueuePanel" aria-busy={instagramBusy}>
@@ -874,9 +830,13 @@ export function LeaderDashboard() {
           <p className="kicker">Instagram Queue</p>
           <h2 className="section-title">Approved Social Publishing</h2>
         </div>
-        <button className="hero-cta" type="button" onClick={() => loadInstagramQueue({ status: instagramActiveStatus })} disabled={instagramBusy}>Refresh</button>
+        <button className="hero-cta" type="button" onClick={() => loadInstagramQueue({ status: instagramActiveStatus, page: socialPage })} disabled={instagramBusy}>Refresh social records</button>
       </div>
-
+      <p className="review-action-note">
+        Posting, scheduling and manual updates are on hold. A queued image may already be published.
+        Verify the exact post and permissions before any future action. Facebook and TikTok permissions
+        appear separately on each gallery submission.
+      </p>
       <div className="queue-tabs" role="group" aria-label="Instagram publishing queues">
         {instagramStatuses.map((status) => (
           <button
@@ -888,7 +848,7 @@ export function LeaderDashboard() {
             key={status.id}
             onClick={() => loadInstagramQueue({ status: status.id })}
           >
-            {status.label} - {Number(instagramQueue?.summary?.[status.id === "all" ? "total" : status.id] || 0)}
+            {status.label} · {instagramQueue?.summary?.[status.id === "all" ? "total" : status.id] ?? "—"}
           </button>
         ))}
       </div>
@@ -896,49 +856,44 @@ export function LeaderDashboard() {
       <WorkflowNotice hidden={!instagramStatus}>{instagramStatus}</WorkflowNotice>
       <WorkflowNotice tone="danger" role="alert" hidden={!instagramError}>{instagramError}</WorkflowNotice>
 
-      <InstagramApiStatusCard
-        status={instagramApiStatus}
-        busy={instagramApiBusy}
-        onRefresh={() => void loadInstagramApiStatus("Meta API status checked.")}
-      />
+      {diagnosticsAvailable ? (
+        <InstagramApiStatusCard status={instagramApiStatus} busy={instagramApiBusy} onRefresh={loadInstagramApiStatus} />
+      ) : <p className="review-action-note">External account checks are unavailable in preview.</p>}
+      <QueueTools name="Instagram" filter={socialFilter} onChange={setSocialFilter} shown={instagramJobs.length} />
 
       <div className="review-list" aria-live="polite">
         {instagramJobs.length ? (
           instagramJobs.map((job) => {
             const id = text(job.id, "unknown");
-            const metaPublishAvailable = Boolean(instagramApiStatus?.configured && instagramApiStatus.accountReachable && instagramApiStatus.publishEnabled);
             return (
               <InstagramJobCard
                 job={job}
-                busy={instagramBusy || instagramBusyJobId === id}
+                busy={instagramBusy}
                 caption={instagramCaptions[id] ?? text(job.caption, "Shared from the Mōchirīī guild gallery.")}
                 altText={instagramAltTexts[id] ?? text(job.altText)}
-                permalinkValue={instagramPermalinks[id] ?? text(job.instagramPermalink)}
-                moderatorNote={instagramNotes[id] ?? ""}
-                confirmation={instagramConfirmations[id]}
-                jobMessage={instagramJobMessages[id]}
-                metaPublishAvailable={metaPublishAvailable}
                 key={id}
                 onCaptionChange={(value) => setInstagramCaptions((current) => ({ ...current, [id]: value }))}
                 onAltTextChange={(value) => setInstagramAltTexts((current) => ({ ...current, [id]: value }))}
-                onPermalinkChange={(value) => setInstagramPermalinks((current) => ({ ...current, [id]: value }))}
-                onModeratorNoteChange={(value) => setInstagramNotes((current) => ({ ...current, [id]: value }))}
                 onCopyCaption={() => copyInstagramText(instagramCaptions[id] ?? text(job.caption, "Shared from the Mōchirīī guild gallery."), "Instagram caption")}
                 onCopyAltText={() => copyInstagramText(instagramAltTexts[id] ?? text(job.altText), "Instagram alt text")}
-                onArmManualShare={(item) => armInstagramAction(item, "manual-share")}
-                onConfirmManualShare={markSharedManually}
-                onArmPublish={(item) => armInstagramAction(item, "publish")}
-                onConfirmPublish={publishInstagram}
-                onCancelAction={cancelInstagramAction}
               />
             );
           })
         ) : (
           <WorkflowEmptyState title={instagramBusy ? "Loading Instagram jobs" : "No Instagram jobs shown"}>
-            {instagramBusy ? "Checking the Instagram publishing queue." : instagramConfig.empty}
+            {instagramBusy ? "Checking Instagram records." : instagramError ? "Refresh to try again." : instagramQueue?.jobs.length ? "Clear the search or choose another page." : instagramConfig.empty}
           </WorkflowEmptyState>
         )}
       </div>
+      {(instagramQueue?.pagination?.hasPrevious || instagramQueue?.pagination?.hasNext) ? (
+        <nav className="auth-actions" aria-label="Instagram record pages">
+          <button className="hero-cta" type="button" disabled={instagramBusy || !instagramQueue.pagination.hasPrevious}
+            onClick={() => loadInstagramQueue({ status: instagramActiveStatus, page: socialPage - 1 })}>Previous page</button>
+          <span className="review-action-note">Page {socialPage} of {instagramQueue.pagination.totalPages ?? "—"} · {instagramQueue.pagination.total ?? "—"} records</span>
+          <button className="hero-cta" type="button" disabled={instagramBusy || !instagramQueue.pagination.hasNext}
+            onClick={() => loadInstagramQueue({ status: instagramActiveStatus, page: socialPage + 1 })}>Next page</button>
+        </nav>
+      ) : null}
     </section>
     </>
   );

@@ -1,15 +1,10 @@
+import { Notices } from "@/components/discovery/Filters";
+import { Phrase } from "@/components/locale/Locale";
 import announcementsData from "@/public/data/announcements.json";
-import guildScheduleData from "@/public/data/guild-schedule.json";
-import { announcementScheduleLines } from "@/lib/announcements/schedule";
+import Link from "next/link";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { BadgeRow, formatDateUTC, MetaRow, PageHero, text } from "../common";
-import { type DataRecord, record, records, strings } from "../page-helpers";
-
-const scheduleDetails = announcementScheduleLines(guildScheduleData);
-
-function announcementDetails(item: DataRecord) {
-  return text(item.id) === "weekly-schedule" && scheduleDetails.length ? scheduleDetails : strings(item.details);
-}
+import { record, records, strings } from "../page-helpers";
 
 export function AnnouncementsPage() {
   const data = record(announcementsData);
@@ -41,27 +36,37 @@ export function AnnouncementsPage() {
       <main className="page-main" id="main">
         <div className="container">
           <section className="glass-card glass-card--primary glass-pad">
-            <h2 className="section-title">Latest Notices</h2>
+            <h2 className="section-title"><Phrase id="Latest Notices" /></h2>
             <div id="announcementsList" className="prose-stack" aria-live="polite">
               {items.length ? (
-                items.map((item) => (
-                  <section className="glass-card glass-card--soft glass-pad" data-announcement={text(item.id)} key={text(item.id, text(item.title))}>
-                    <p className="kicker">
-                      {item.pinned ? "Pinned" : "Notice"}
-                      {text(item.date) ? ` • ${formatDateUTC(item.date)}` : ""}
-                    </p>
-                    <h3 className="section-title section-title--sm">{text(item.title, "Announcement")}</h3>
-                    {text(item.summary) ? <p className="lede">{text(item.summary)}</p> : null}
-                    {announcementDetails(item).length ? (
-                      <ul className="list-stack">
-                        {announcementDetails(item).map((detail) => (
-                          <li key={detail}>{detail}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <BadgeRow items={strings(item.tags)} label="Tags" />
-                  </section>
-                ))
+                <Notices rows={items.map(item => ({ date: text(item.date), categories: strings(item.tags) }))}>
+                  {items.map((item) => (
+                    <section className="glass-card glass-card--soft glass-pad" id={"notice-" + text(item.id)} data-announcement={text(item.id)} key={text(item.id, text(item.title))}>
+                      <p className="kicker">
+                        {item.pinned ? "Pinned" : "Notice"}
+                        {text(item.date) ? ` • ${formatDateUTC(item.date)}` : ""}
+                      </p>
+                      <h3 className="section-title section-title--sm"><a className="notice-link" href={"#notice-" + text(item.id)}>{text(item.title, "Announcement")}</a></h3>
+                      {text(item.summary) ? <p className="lede">{text(item.summary)}</p> : null}
+                      {item.id === "weekly-schedule" ? (
+                        <Link href="/events#weekly-schedule" className="footer-link"><Phrase id="Weekly schedule" /></Link>
+                      ) : strings(item.details).length ? (
+                        <details className="notice-details" open={Boolean(item.pinned)}>
+                          <summary><Phrase id="Details" /></summary>
+                          <ul className="list-stack">
+                            {strings(item.details).map((detail) => (
+                              <li key={detail}>{detail}</li>
+                            ))}
+                          </ul>
+                        </details>
+                      ) : null}
+                      {item.id === "gallery-submissions" && (
+                        <Link href="/gallery-submit" className="footer-link"><Phrase id="Submit Image" /></Link>
+                      )}
+                      <BadgeRow items={strings(item.tags)} label="Tags" />
+                    </section>
+                  ))}
+                </Notices>
               ) : (
                 <p className="muted">No announcements yet.</p>
               )}

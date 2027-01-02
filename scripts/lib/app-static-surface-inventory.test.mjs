@@ -25,15 +25,15 @@ const libraryUrl = pathToFileURL(libraryPath).href;
 const appRouterLibraryPath = path.join(root, "scripts", "lib", "app-router-inventory.mjs");
 const productionCheckerPath = path.join(root, "scripts", "check-production.mjs");
 const configPath = path.join(root, "apps", "web", "config", "app-static-surface-inventory.v1.json");
-const expectedSuccess = "App static surface inventory OK (28 metadata routes, 250 public files, 50245776 bytes).\n";
-const expectedCheckerBytes = 13_000;
-const expectedCheckerSha256 = "81110086FF42EADF54E0D5BC68C0CA3823191124625A786EC2C1B69519E2DD99";
-const expectedLibraryBytes = 24_913;
-const expectedLibrarySha256 = "B0370216A311FC19A6206580806CD8312572F2589989C7038359D1F9D7547733";
-const expectedAppRouterLibraryBytes = 59_423;
-const expectedAppRouterLibrarySha256 = "D3D31B84E7F8FD14CBCCFFE5B38C6E665446EA2AA708E3F3C052678D6DA06056";
-const expectedProductionCheckerBytes = 192_365;
-const expectedProductionCheckerSha256 = "4BDEA5CC98F40EAA3A351AA4DAB39FA419906C6B93811C0F5EF91370655E883A";
+const expectedSuccess = "App static surface inventory OK (30 metadata routes, 250 public files, 50629083 bytes).\n";
+const expectedCheckerBytes = 12_999;
+const expectedCheckerSha256 = "9AB48AC3F95628B92FE4690218FF2CF6811C2A1D0E3AAF67A9105E3DE003F8C8";
+const expectedLibraryBytes = 25_430;
+const expectedLibrarySha256 = "AE8BF5FC4337044AE83E0D3D7E445D3A68316B1215EFDCC454D361DAE3F9CA4D";
+const expectedAppRouterLibraryBytes = 59_510;
+const expectedAppRouterLibrarySha256 = "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008";
+const expectedProductionCheckerBytes = 195_185;
+const expectedProductionCheckerSha256 = "408D113CBECBC6DB98F0E3275BFC36E6F8BC0A12CE8CD92CC540E3ABE2EFD616";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest("hex").toUpperCase();
@@ -243,22 +243,22 @@ if (scenario === "validateOverride") {
   return result;
 }
 
-test("source base remains bound to the accepted Claim J commit", () => {
+test("source base remains bound to the canonical release parent", () => {
   assert.equal(
     staticSurfaceInventorySourceBaseCommit(),
-    "3a59633a9ba9319f35be8ec7de758e9238032a96",
+    "722578b5ed247180bbda55db9849863b5744f6c3",
   );
 });
 
 test("current source builds the complete source-only inventory", () => {
   const inventory = buildAppStaticSurfaceInventory({ rootDirectory: root });
   assert.deepEqual(inventory.summary, {
-    metadataRoutes: 28,
+    metadataRoutes: 30,
     indexedMetadataRoutes: 17,
-    nonindexedMetadataRoutes: 11,
+    nonindexedMetadataRoutes: 13,
     publicFiles: 250,
-    publicBytes: 50_245_776,
-    sourceFiles: 43,
+    publicBytes: 50_629_083,
+    sourceFiles: 45,
   });
   assert.deepEqual(inventory.coverage, {
     appRouterPageMetadata: "matrix_complete_source_only",
@@ -271,8 +271,8 @@ test("current source builds the complete source-only inventory", () => {
 
 test("metadata rows cover the exact accepted page matrix without live claims", () => {
   const inventory = buildAppStaticSurfaceInventory({ rootDirectory: root });
-  assert.equal(inventory.metadataRoutes.length, 28);
-  assert.equal(inventory.metadataRoutes.filter((row) => row.terminalStatus === "in_progress").length, 27);
+  assert.equal(inventory.metadataRoutes.length, 30);
+  assert.equal(inventory.metadataRoutes.filter((row) => row.terminalStatus === "in_progress").length, 29);
   assert.deepEqual(
     inventory.metadataRoutes.filter((row) => row.terminalStatus === "excluded_internal").map((row) => row.path),
     ["/raffle-render-fixtures-internal/[scenario]"],
@@ -323,7 +323,7 @@ test("public inventory covers every ordinary file with exact aggregate categorie
       .map((category) => [category, rows.filter((row) => row.category === category).length]),
   );
   assert.equal(rows.length, 250);
-  assert.equal(rows.reduce((sum, row) => sum + row.bytes, 0), 50_245_776);
+  assert.equal(rows.reduce((sum, row) => sum + row.bytes, 0), 50_629_083);
   assert.deepEqual(categoryCounts, {
     asset: 232,
     discovery: 3,
@@ -2509,16 +2509,17 @@ async function render(order) {
   const otherFirst = lines(encoded.otherFirst);
   const rowIds = (rows) => rows.map((row) => row.slice(0, row.indexOf(":")));
 
-  assert.deepEqual(rowIds(clientFirst), ["0", "3", "1", "2"]);
-  assert.deepEqual(rowIds(otherFirst), ["0", "3", "2", "1"]);
+  assert.deepEqual(rowIds(clientFirst), ["0", "3", "4", "1", "2"]);
+  assert.deepEqual(rowIds(otherFirst), ["0", "3", "4", "2", "1"]);
   for (const rows of [clientFirst, otherFirst]) {
-    const importIndex = rows.indexOf(
-      '3:I[60329,["/_next/static/chunks/icon.js"],"IconMark"]',
-    );
+    // Next 16.5 emits the chunk URL as a shared model row before its import.
+    const chunkIndex = rows.indexOf('3:"/_next/static/chunks/icon.js"');
+    const importIndex = rows.indexOf('4:I[60329,["$3"],"IconMark"]');
     const parentIndex = rows.indexOf(
-      '1:["$","$L3",null,{"label":"icon"}]',
+      '1:["$","$L4",null,{"label":"icon"}]',
     );
-    assert(importIndex >= 0);
+    assert(chunkIndex >= 0);
+    assert(chunkIndex < importIndex);
     assert(parentIndex >= 0);
     assert(importIndex < parentIndex);
   }

@@ -10,6 +10,7 @@
 *.mjs text eol=lf
 *.scss text eol=lf
 *.sql text eol=lf
+apps/web/review-assets/jade-expansion/masters/*.svg text eol=lf
 *.ts text eol=lf
 *.tsx text eol=lf
 *.vue text eol=lf
@@ -31,3 +32,7 @@
 *.woff binary
 *.woff2 binary
 *.ttf binary
+apps/web/review-assets/language/*-OFL.txt text eol=lf
+apps/web/review-assets/river-court/masters/*.svg text eol=lf
+# Adobe 4.005R notice is hash-pinned to the upstream bytes, including a line-ending space.
+apps/web/review-assets/jade-expansion/fonts/SourceSerif4-LICENSE.md -text whitespace=-blank-at-eol

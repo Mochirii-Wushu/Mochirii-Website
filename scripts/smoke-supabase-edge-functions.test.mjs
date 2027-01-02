@@ -7,7 +7,8 @@ import { checkSupabaseEdgeFunctions } from "./smoke-supabase-edge-functions.mjs"
 const config = { url: "https://supabase-smoke.example.test", publishableKey: "sb_publishable_synthetic_test_only" };
 const origin = "https://mochirii.com";
 const protectedNames = new Set([
-  "verify-discord-member", "verify-member-access", "review-member-verification", "list-gallery-review-queue",
+  "prepare-gallery-display",
+  "verify-discord-member", "verify-member-access", "mochi-cakes", "review-member-verification", "list-gallery-review-queue",
   "spinner-live-session", "moderate-gallery-submission", "delete-rejected-gallery-submission",
   "list-instagram-publish-queue", "publish-instagram-gallery-submission", "mark-instagram-gallery-submission-shared",
   "check-instagram-api-status", "list-member-profiles", "get-member-profile", "submit-member-profile-media",
@@ -47,7 +48,14 @@ function installMock(t, alter = (response) => response) {
     const call = { name, method: init.method, headers: init.headers, body: init.body };
     calls.push(call);
     let response;
-    if (name.startsWith("reaper-gateway-operations/")) {
+    if (name === "twitch-live-status") {
+      assert.equal(init.method, "GET");
+      assert.equal(init.body, undefined);
+      assert.ok([undefined, "invalid"].includes(init.headers["x-mochirii-stream-key"]));
+      assert.equal(init.redirect, "error");
+      assert.equal(init.cache, "no-store");
+      response = json({ schemaVersion: 2, state: "unknown", checkedAt: null, expiresAt: null, broadcastKey: null }, 401, { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    } else if (name.startsWith("reaper-gateway-operations/")) {
       const suffix = name.slice("reaper-gateway-operations".length);
       const method = suffix === `/receipts/${checkpointId}` ? "GET" : "POST";
       assert.ok(["/heartbeat", `/checkpoints/${checkpointId}`, `/receipts/${checkpointId}`, "/maintenance"].includes(suffix), "Unexpected operations route");
@@ -116,20 +124,71 @@ async function rejectsMutation(t, select, mutate) {
   assert.ok(altered > 0, "Mutation must reach its intended request");
 }
 
-test("complete smoke flow uses synthetic auth fixtures and preserves all 117 requests", async (t) => {
+test("complete smoke preserves the 124 probes and denies unauthorised Gallery preparation", async (t) => {
   const mock = installMock(t);
   await checkSupabaseEdgeFunctions(config);
-  assert.equal(mock.calls.length, 117);
+  const display = mock.calls.filter((call) => call.name === "prepare-gallery-display");
+  assert.equal(mock.calls.length - display.length, 124);
+  assert.equal(display.length, 4);
+  assert.equal(mock.calls.filter((c) => c.name === "twitch-live-status").length, 3);
   assert.equal(mock.profileAuthChecks(), 3);
   assert.deepEqual(mock.calls.filter((c) => c.name === "get-member-profile" && c.method === "POST").map((c) => JSON.parse(c.body)), Array(3).fill({ slug: "mochirii-smoke-probe" }));
   assert.equal(mock.calls.filter((c) => c.name.startsWith("reaper-gateway-operations/")).length, 8);
   assert.equal(mock.calls.filter((c) => c.name === "reaper-spinner-dispatch").length, 4);
 });
 
+const cakesPost = (call) => call.name === "mochi-cakes" && call.method === "POST";
+const disabledCakes = () => json({ status: "disabled" }, 503, {
+  "Cache-Control": "private, no-store", "Access-Control-Allow-Origin": origin,
+});
+
+test("Cakes accepts an explicitly disabled private response", async (t) => {
+  installMock(t, (response, call) => cakesPost(call) ? disabledCakes() : response);
+  await checkSupabaseEdgeFunctions(config);
+});
+
+for (const [label, mutation] of Object.entries({
+  outage: { body: '{"status":"unavailable"}' },
+  disclosure: { body: '{"status":"disabled","balance":0}' },
+  cacheable: { headers: { "Cache-Control": "public" } },
+  wildcard: { headers: { "Access-Control-Allow-Origin": "*" } },
+  html: { headers: { "Content-Type": "text/html" } },
+})) {
+  test(`Cakes rejects a misleading disabled response: ${label}`, async (t) => {
+    await rejectsMutation(t, cakesPost, () => changed(disabledCakes(), mutation));
+  });
+}
+
 test("existing 403 auth denials and spinner-session 404 remain accepted", async (t) => {
   installMock(t, (response, call) => call.method === "POST" && protectedNames.has(call.name)
     ? changed(response, { status: call.name === "spinner-live-session" ? 404 : 403 }) : response);
   await checkSupabaseEdgeFunctions(config);
+});
+
+test("unconfigured Twitch stays unknown and uncacheable", async (t) => {
+  installMock(t, (response, call) => call.name === "twitch-live-status" ? changed(response, { status: 503 }) : response);
+  await checkSupabaseEdgeFunctions(config);
+});
+
+test("all three Twitch denial probes require the exact private fail-closed contract", async (t) => {
+  const mutations = [
+    (r) => changed(r, { status: 200 }),
+    (r) => changed(r, { status: 400 }),
+    (r) => changed(r, { body: '{"state":"offline","checkedAt":null,"expiresAt":null}' }),
+    (r) => changed(r, { body: '{"state":"unknown","checkedAt":null,"expiresAt":null,"extra":true}' }),
+    (r) => changed(r, { body: '{"state":"unknown","checkedAt":null,"expiresAt":null}' }),
+    (r) => changed(r, { body: '{"schemaVersion":1,"state":"unknown","checkedAt":null,"expiresAt":null,"broadcastKey":null}' }),
+    (r) => changed(r, { body: '{"schemaVersion":2,"state":"unknown","checkedAt":null,"expiresAt":null,"broadcastKey":"a"}' }),
+    (r) => changed(r, { body: '{"schemaVersion":2,"state":"unknown","checkedAt":null,"expiresAt":null,"broadcastKey":null,"extra":true}' }),
+    (r) => changed(r, { headers: { "Content-Type": "application/jsonp" } }),
+    (r) => changed(r, { headers: { "Cache-Control": "public" } }),
+    (r) => changed(r, { headers: { "Access-Control-Allow-Origin": "*" } }),
+    (r) => changed(r, { headers: { "X-Content-Type-Options": null } }),
+  ];
+  for (let probe = 0; probe < 3; probe++) for (let i = 0; i < mutations.length; i++) await t.test(`probe ${probe}, mutation ${i}`, async (child) => {
+    let seen = 0;
+    await rejectsMutation(child, (c) => c.name === "twitch-live-status" && seen++ === probe, mutations[i]);
+  });
 });
 
 test("CLI still exits one for missing public configuration without a request", () => {

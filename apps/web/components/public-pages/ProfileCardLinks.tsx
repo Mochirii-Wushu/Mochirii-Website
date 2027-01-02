@@ -59,10 +59,10 @@ export function LeaderProfileButton({
 }) {
   const profiles = useVisibleProfileCards(slug ? [slug] : []);
   const profile = slug ? profileBySlug(profiles, slug) : null;
-  const href = clean(profile?.profileHref) || clean(fallbackHref);
-  const shouldShow = Boolean(href) && (Boolean(fallbackHref) || profile?.hasFilledProfile === true);
+  const profileHref = profile?.hasFilledProfile === true ? clean(profile.profileHref) : "";
+  const href = profileHref || clean(fallbackHref);
 
-  if (!shouldShow) return null;
+  if (!href) return null;
 
   return (
     <a className="footer-link leader-profile-link u-inline-flex u-mt-12" href={href}>

@@ -22,7 +22,7 @@ import {
   priorConsentRedirect,
   type OAuthAuthorizationDetails,
 } from "@/lib/oauth/prior-consent-redirect";
-import { SOCIAL_HOST } from "@/lib/public-urls";
+import { SOCIAL_LINK } from "@/lib/public-urls";
 import { getCurrentSession, onAuthStateChange } from "@/lib/supabase/auth";
 import { requireBrowserSupabaseClient } from "@/lib/supabase/client";
 import { verifyMemberAccess } from "@/lib/supabase/profile";
@@ -281,7 +281,7 @@ export function OAuthConsentPanel() {
 
       {errorKind === "expired" || errorKind === "missing" ? (
         <div className="auth-actions">
-          <a className="hero-cta" href={SOCIAL_HOST}>Return to Mōchirīī Social</a>
+          <a className="hero-cta" href={SOCIAL_LINK}>Return to Mōchirīī Social</a>
         </div>
       ) : null}
 

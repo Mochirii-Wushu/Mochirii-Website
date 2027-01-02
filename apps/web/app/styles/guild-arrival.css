@@ -1,0 +1,84 @@
+.page-main.guild-arrival-page{
+  padding-block:clamp(1rem, 3vw, 2.5rem) 0;
+}
+.guild-arrival{
+  display:grid;
+  grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);
+  max-width:72rem;
+  margin:auto;
+  overflow:hidden;
+  border:1px solid var(--shell-lantern);
+  border-radius:var(--radius);
+  background:linear-gradient(120deg, rgba(10,37,32,.89), rgba(13,27,24,.94));
+  box-shadow:var(--shadow);
+  color:var(--guild-paper);
+}
+.guild-arrival__scene{
+  position:relative;
+  min-height:clamp(29rem, 59svh, 39rem);
+  background:#102520;
+}
+.guild-arrival__scene img{object-fit:cover;object-position:50% 52%}
+.guild-arrival__scene::after{
+  content:"";
+  position:absolute;
+  inset:12px;
+  border:1px solid rgba(255,225,160,.4);
+  border-radius:calc(var(--radius) - 10px);
+  pointer-events:none;
+}
+.guild-arrival__copy{
+  display:grid;
+  justify-items:start;
+  align-content:center;
+  gap:1rem;
+  min-width:0;
+  padding:clamp(2rem, 5vw, 4.5rem);
+  overflow-wrap:anywhere;
+}
+.guild-arrival__copy :is(h1,p){margin:0}
+.guild-arrival__brand,.guild-arrival__status{
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  font-size:.9rem;
+  font-weight:700;
+}
+.guild-arrival__brand{color:var(--guild-copy);margin-bottom:1rem}
+.guild-arrival__brand img{width:3.25rem;max-width:25%;height:auto}
+.guild-arrival__status{color:#ffda91;letter-spacing:.09em;text-transform:uppercase}
+.guild-arrival__status::before{content:"";width:2rem;height:1px;background:currentColor}
+.guild-arrival h1{
+  font:400 clamp(2.75rem, 5.3vw, 4.5rem)/1.05 var(--font-display);
+  text-wrap:balance;
+}
+.guild-arrival__description{
+  max-width:44ch;
+  font-size:clamp(1rem, 1.5vw, 1.15rem);
+  line-height:1.7;
+  color:var(--guild-copy);
+}
+.guild-arrival__home{
+  display:inline-flex;
+  align-items:center;
+  gap:.65em;
+  min-height:44px;
+  margin-top:.5rem;
+  color:var(--guild-accent);
+  text-underline-offset:.24em;
+  font-weight:700;
+}
+.guild-arrival__home::before{content:"←" / ""}
+.guild-arrival__home:hover{color:var(--guild-paper);text-decoration:underline}
+.guild-arrival__home:focus-visible{outline:3px solid #ffda91;outline-offset:3px}
+@media(max-width:760px){
+  .guild-arrival{grid-template-columns:minmax(0,1fr)}
+  .guild-arrival__scene{min-height:clamp(12rem, 58vw, 20rem)}
+  .guild-arrival__copy{padding:clamp(1.15rem, 5vw, 2rem);gap:.75rem}
+  .guild-arrival__brand{margin-bottom:.25rem}
+  .guild-arrival__brand img{width:2.5rem}
+}
+@media(forced-colors:active){
+  .guild-arrival{border-color:CanvasText}
+  .guild-arrival__home:focus-visible{outline-color:Highlight}
+}

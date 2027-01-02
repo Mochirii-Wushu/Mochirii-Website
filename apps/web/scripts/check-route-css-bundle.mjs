@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { readClientReferences } from "./client-reference-manifest.mjs";
 import { brotliCompressSync, constants as zlibConstants } from "node:zlib";
 
 const buildRoot = path.resolve(".next");
@@ -15,14 +16,6 @@ const petsMarker = ".mochi-game-page";
 const spinnerMarker = ".spinner-page";
 const failures = [];
 
-function parseManifest(manifestPath) {
-  const source = readFileSync(manifestPath, "utf8");
-  const start = source.indexOf("] = ");
-  const end = source.lastIndexOf(";");
-  if (start < 0 || end < start) throw new Error(`Client-reference assignment was not found in ${manifestPath}.`);
-  return JSON.parse(source.slice(start + 4, end));
-}
-
 function cssFiles(manifest) {
   return [...new Set(
     Object.values(manifest.entryCSSFiles || {})
@@ -31,8 +24,8 @@ function cssFiles(manifest) {
   )];
 }
 
-function readCssBundle(manifestPath) {
-  const files = cssFiles(parseManifest(manifestPath));
+function readCssBundle(manifestPath, route) {
+  const files = cssFiles(readClientReferences(manifestPath, route));
   const buffers = files.map((file) => readFileSync(path.join(buildRoot, file)));
   return {
     files,
@@ -70,9 +63,9 @@ let homeBundle;
 let petsBundle;
 let spinnerBundle;
 try {
-  homeBundle = readCssBundle(homeManifestPath);
-  petsBundle = readCssBundle(petsManifestPath);
-  spinnerBundle = readCssBundle(spinnerManifestPath);
+  homeBundle = readCssBundle(homeManifestPath, "/page");
+  petsBundle = readCssBundle(petsManifestPath, "/games/mochi-pets/page");
+  spinnerBundle = readCssBundle(spinnerManifestPath, "/spinner/page");
 } catch (error) {
   console.error(`Route CSS bundle guard could not read the production build: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);

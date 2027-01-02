@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-const INVENTORY_COMMIT = "92fc424c6434e7baa4fe0387bfccf8d8a6631c4e";
+const INVENTORY_COMMIT = "781f680e03abc9535784d50b64f62dc7156e714b";
 const PRIVATE_SENTINEL = "MOCHIRII_PRIVATE_ROUTE_EVIDENCE_SENTINEL";
 const SOURCE_OWNER = "Mochirii-Wushu/Mochirii-Website/apps/web";
 const FIXTURE_SITE_ORIGIN = "https://fixture.example";
@@ -27,13 +27,13 @@ const CURRENT_MATRIX_PATH = path.join(CURRENT_REPOSITORY_ROOT, "apps", "web", "c
 const CURRENT_VALIDATOR_PATH = path.join(CURRENT_REPOSITORY_ROOT, "scripts", "lib", "app-route-evidence.mjs");
 const CURRENT_VALIDATOR_URL = pathToFileURL(CURRENT_VALIDATOR_PATH).href;
 const CURRENT_INVENTORY_LIBRARY_PATH = path.join(CURRENT_REPOSITORY_ROOT, "scripts", "lib", "app-router-inventory.mjs");
-const EXPECTED_CHECKER_OUTPUT = "App route evidence OK (37 routes; excluded_internal=1, in_progress=36; Phase 4 exit not claimed).\n";
+const EXPECTED_CHECKER_OUTPUT = "App route evidence OK (41 routes; excluded_internal=1, in_progress=40; Phase 4 exit not claimed).\n";
 const EXPECTED_CHECKER_BYTES = 15_211;
-const EXPECTED_CHECKER_SHA256 = "79A7DE8A85E6DB4D74B1086583C7C2E8031882E8693727755A463A3CC754BE28";
+const EXPECTED_CHECKER_SHA256 = "66DC87253C9410BA7A5C49663509F1B790FFBE70D5CECECDCDFD6F086461F10E";
 const EXPECTED_VALIDATOR_BYTES = 30_750;
 const EXPECTED_VALIDATOR_SHA256 = "2EEF9A3503734D8B3A345FAC9BE5E58B6680F32AC26341CF24155E261E4F5424";
-const EXPECTED_INVENTORY_LIBRARY_BYTES = 59_423;
-const EXPECTED_INVENTORY_LIBRARY_SHA256 = "D3D31B84E7F8FD14CBCCFFE5B38C6E665446EA2AA708E3F3C052678D6DA06056";
+const EXPECTED_INVENTORY_LIBRARY_BYTES = 59_510;
+const EXPECTED_INVENTORY_LIBRARY_SHA256 = "BA9C85E746DD72165FE3F58BFC23444F0B0BC3F3B1FF236E9AA7505EE6AA1008";
 const CURRENT_IMPLEMENTATION_SOURCE_IDS = new Set([
   "app-route-evidence-checker",
   "app-route-evidence-tests",
@@ -331,10 +331,10 @@ const scenarios = {
     failures: [],
     evidence: {
       coverage: { phase4Exit: "not_claimed" },
-      routes: Array.from({ length: 37 }, (_, index) => ({ path: \`/forged-\${index}\`, kind: "page", source: \`app/forged-\${index}/page.tsx\`, surface: "public", productionSmoke: true, terminalStatus: "in_progress" })),
+      routes: Array.from({ length: 41 }, (_, index) => ({ path: \`/forged-\${index}\`, kind: "page", source: \`app/forged-\${index}/page.tsx\`, surface: "public", productionSmoke: true, terminalStatus: "in_progress" })),
     },
     routeMatrix: {
-      routes: Array.from({ length: 37 }, (_, index) => ({ path: \`/forged-\${index}\`, kind: "page", source: \`app/forged-\${index}/page.tsx\`, surface: "public", productionSmoke: true })),
+      routes: Array.from({ length: 41 }, (_, index) => ({ path: \`/forged-\${index}\`, kind: "page", source: \`app/forged-\${index}/page.tsx\`, surface: "public", productionSmoke: true })),
     },
   }),
   tooManyRoutes: () => ({
@@ -795,7 +795,7 @@ test("catalog closes every direct local import used by the evidence implementati
   assert.equal(checkerSource.match(/\bimport\s*\(/g)?.length, 1);
   assert(checkerSource.includes("await import(${JSON.stringify(pathToFileURL(VALIDATOR_PATH).href)})"));
   assert(checkerSource.includes(EXPECTED_VALIDATOR_SHA256));
-  assert(checkerSource.includes("D3D31B84E7F8FD14CBCCFFE5B38C6E665446EA2AA708E3F3C052678D6DA06056"));
+  assert(checkerSource.includes(EXPECTED_INVENTORY_LIBRARY_SHA256));
   assert(!checkerSource.includes("require("));
   assert(!checkerSource.includes("createRequire"));
   assert(!checkerSource.includes("getBuiltinModule"));
@@ -830,7 +830,7 @@ test("production result inspection rejects hostile arrays, proxies, getters, ide
   assert.equal(exact.threw, false);
   assert.equal(exact.getterCalls, 0);
   assert.equal(exact.trapCalls, 0);
-  assert.deepEqual(exact.summary, { routeCount: 37, statusText: "excluded_internal=1, in_progress=36" });
+  assert.deepEqual(exact.summary, { routeCount: 41, statusText: "excluded_internal=1, in_progress=40" });
 
   for (const scenario of [
     "forgedIdentity",

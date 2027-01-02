@@ -258,7 +258,9 @@ includes("home page", homePage, "SpotlightWinnerTitle");
 includes("Spotlight data", spotlightData, "{{winnerName}}");
 includes("Spotlight data", spotlightData, "Selected From Active Website Members");
 includes("privacy page", privacyPage, "Monthly member Spotlight");
-includes("privacy page", privacyPage, "current active member account at");
+includes("privacy page", privacyPage, "{homeData.copy.spotlightIntro}");
+includes("privacy page", privacyPage, "Selection begins on the first day of the month.");
+includes("selection policy", homeData, "Each month, one active website member is selected at random.");
 includes("privacy page", privacyPage, "candidate list, account identifier, and selection audit details remain");
 
 for (const [label, text] of [

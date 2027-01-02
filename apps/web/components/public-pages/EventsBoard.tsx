@@ -1,5 +1,7 @@
 "use client";
 
+import { Filters, matches } from "@/components/discovery/Filters";
+import { useLanguage } from "@/components/locale/Locale";
 import { useMemo, useState } from "react";
 import { DISCORD_INVITE_URL } from "@/lib/public-urls";
 import { eventStatusAt, parseReferenceTime } from "@/lib/events/reference-time";
@@ -78,6 +80,8 @@ function isExternal(href: string) {
 }
 
 export function EventsBoard({ items, referenceTime }: { items: EventItem[]; referenceTime: string }) {
+  const { t, locale } = useLanguage();
+  const [filter, setFilter] = useState({ date: "", category: "" });
   const [activeFilter, setActiveFilter] = useState<FilterKey>("upcoming");
   const referenceTimeMs = useMemo(() => parseReferenceTime(referenceTime), [referenceTime]);
 
@@ -87,6 +91,7 @@ export function EventsBoard({ items, referenceTime }: { items: EventItem[]; refe
         .map((item, index) => ({
           ...item,
           index,
+          facet: { date: text(item.date), categories: [text(item.title)].filter(Boolean) },
           status: eventStatusAt(item, referenceTimeMs) as FilterKey,
         }))
         .filter((item) => item.title || item.summary || item.date),
@@ -97,7 +102,7 @@ export function EventsBoard({ items, referenceTime }: { items: EventItem[]; refe
     const list = activeFilter === "all" ? normalized : normalized.filter((item) => item.status === activeFilter);
     const direction = activeFilter === "past" ? -1 : 1;
 
-    return [...list].sort((a, b) => {
+    return list.filter(item => matches(item.facet, filter)).sort((a, b) => {
       if (activeFilter === "all" && a.status !== b.status) return a.status === "upcoming" ? -1 : 1;
 
       const delta = eventTimestamp(a) - eventTimestamp(b);
@@ -108,7 +113,7 @@ export function EventsBoard({ items, referenceTime }: { items: EventItem[]; refe
 
       return a.index - b.index;
     });
-  }, [activeFilter, normalized]);
+  }, [activeFilter, normalized, filter]);
 
   const filterMeta = filters[activeFilter];
   const countText = visible.length
@@ -128,15 +133,16 @@ export function EventsBoard({ items, referenceTime }: { items: EventItem[]; refe
               key={key}
               onClick={() => setActiveFilter(key as FilterKey)}
             >
-              {meta.label}
+              {t(meta.label)}
             </button>
           ))}
         </div>
         <p className="events-count muted" id="eventsCount" role="status" aria-live="polite" aria-atomic="true">
-          {countText}
+          {locale === "en" ? countText : t(filterMeta.label) + " · " + visible.length.toLocaleString(locale)}
         </p>
       </div>
 
+      <Filters rows={normalized.map(item => item.facet)} filter={filter} change={setFilter} />
       <noscript><p className="muted">Upcoming times are shown below. Reload this page for the latest schedule.</p></noscript>
       <div id="eventsUpcoming" className="events-upcoming" role="group" aria-label="Event Board results" tabIndex={0}>
         {visible.length ? (
@@ -148,7 +154,7 @@ export function EventsBoard({ items, referenceTime }: { items: EventItem[]; refe
             const href = text(item.href, DISCORD_INVITE_URL);
 
             return (
-              <section className="events-list__item" key={`${item.id || item.title}-${item.date}`}>
+              <section className="events-list__item" id={item.id ? "event-" + item.id : undefined} key={`${item.id || item.title}-${item.date}`}>
                 <p className="kicker">{metaLine}</p>
                 <h3 className="section-title section-title--sm">{text(item.title, "Event")}</h3>
                 <p className="muted">{text(item.summary)}</p>
@@ -175,7 +181,7 @@ export function EventsBoard({ items, referenceTime }: { items: EventItem[]; refe
             );
           })
         ) : (
-          <p className="events-empty muted">{filterMeta.empty}</p>
+          <p className="events-empty muted">{filter.category || filter.date ? t("No results") : filterMeta.empty}</p>
         )}
       </div>
     </>
