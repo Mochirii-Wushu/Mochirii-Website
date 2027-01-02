@@ -1,18 +1,60 @@
 import Link from "next/link";
 import { Phrase } from "@/components/locale/Locale";
+import vicePortrait from "@/public/assets/img/leaders/petal_keeper.webp";
 import stewardPortrait from "@/public/assets/img/leaders/dharmapala.webp";
 import wardenPortrait from "@/public/assets/img/leaders/lotus_warden.webp";
 import leadersData from "@/public/data/leaders.json";
 import { BodyPageMarker } from "../BodyPageMarker";
 import { LeaderProfileButton } from "../ProfileCardLinks";
-import { BadgeRow, cleanRoute, ImagePanel, PageHero, ProseStack, text } from "../common";
-import { OverlayCard, ReturnHomeLink, rankAnchor, record, records, strings } from "../page-helpers";
+import { BadgeRow, cleanRoute, ImagePanel, PageHero, ProseStack, StaticImage, text } from "../common";
+import { type DataRecord, OverlayCard, ReturnHomeLink, rankAnchor, record, records, strings } from "../page-helpers";
 
 // Keep the roster's filenames while giving replaced portraits content-versioned image URLs.
-const updatedPortraits = new Map([
-  ["./assets/img/leaders/dharmapala.webp", stewardPortrait.src],
-  ["./assets/img/leaders/lotus_warden.webp", wardenPortrait.src],
+const silhouette = { src: "./assets/img/leaders/leader-silhouette.webp", width: 1024, height: 1024 };
+const guildPortrait = { src: "./assets/img/leaders/leader.webp", width: 787, height: 909 };
+const portraits = new Map([
+  [guildPortrait.src, guildPortrait],
+  ["./assets/img/leaders/petal_keeper.webp", vicePortrait],
+  ["./assets/img/leaders/dharmapala.webp", stewardPortrait],
+  ["./assets/img/leaders/lotus_warden.webp", wardenPortrait],
 ]);
+
+function LeaderCard({ leader }: { leader: DataRecord }) {
+  const portrait = portraits.get(text(leader.image)) ?? silhouette;
+  const role = text(leader.role, "Role");
+
+  return (
+    <article className="glass-card glass-card--soft leader-card">
+      <div className="leader-card__frame">
+        <StaticImage
+          src={portrait.src}
+          alt={text(leader.alt, `${role} portrait`)}
+          width={portrait.width}
+          height={portrait.height}
+          loading="lazy"
+          sizes="(max-width: 512px) calc(100vw - 54px), (max-width: 980px) 458px, (max-width: 1200px) calc(33.33vw - 54px), 345px"
+        />
+      </div>
+      <div className="leader-card__panel">
+        <div className="overlay-card__meta">
+          <BadgeRow items={[role]} />
+          {leader.availability ? <span className="meta-text">{text(leader.availability)}</span> : null}
+        </div>
+        <h3 className="section-title section-title--sm u-mt-10">{text(leader.name, "Leader")}</h3>
+        <div className="leader-card__links">
+          <Link className="footer-link" href={"/ranks#" + rankAnchor(role)} prefetch={false}>
+            <Phrase id="Rank duties" /><span className="sr-only"> · {role}</span>
+          </Link>
+          <LeaderProfileButton
+            slug={text(leader.memberProfileSlug)}
+            fallbackHref={cleanRoute(leader.profileHref, "")}
+            label={text(leader.profileLabel, "Open profile")}
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function LeadersPage() {
   const data = record(leadersData);
@@ -68,27 +110,7 @@ export function LeadersPage() {
             <div id="leadersGrid" className="grid-12 grid-gap u-mt-14" role="group" aria-label="Leadership roster">
               {records(data.leaders).slice(0, 12).map((leader) => (
                 <div className="col-4" key={`${text(leader.role)}-${text(leader.name)}`}>
-                  <OverlayCard
-                    image={updatedPortraits.get(text(leader.image)) ?? text(leader.image, "./assets/img/leaders/leader-silhouette.webp")}
-                    alt={leader.alt || `${text(leader.role, "Leader")} portrait`}
-                    aspectRatio="3 / 4"
-                  >
-                    <div className="overlay-card__meta">
-                      <BadgeRow items={[text(leader.role, "Role")]} />
-                      {leader.availability ? <span className="meta-text">{text(leader.availability)}</span> : null}
-                    </div>
-                    <h3 className="section-title section-title--sm u-mt-10">
-                      {text(leader.name, "Leader")}
-                    </h3>
-                    <Link className="footer-link u-mt-10" href={"/ranks#" + rankAnchor(text(leader.role))} prefetch={false}>
-                      <Phrase id="Rank duties" /><span className="sr-only"> · {text(leader.role)}</span>
-                    </Link>
-                    <LeaderProfileButton
-                      slug={text(leader.memberProfileSlug)}
-                      fallbackHref={cleanRoute(leader.profileHref, "")}
-                      label={text(leader.profileLabel, "Open profile")}
-                    />
-                  </OverlayCard>
+                  <LeaderCard leader={leader} />
                 </div>
               ))}
             </div>

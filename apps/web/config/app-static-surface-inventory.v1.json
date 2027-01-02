@@ -14,7 +14,7 @@
     "indexedMetadataRoutes": 17,
     "nonindexedMetadataRoutes": 13,
     "publicFiles": 250,
-    "publicBytes": 50376843,
+    "publicBytes": 50629083,
     "sourceFiles": 45
   },
   "sourceCatalog": [
@@ -216,7 +216,7 @@
     {
       "path": "scripts/check-app-static-surface-inventory.mjs",
       "bytes": 12999,
-      "sha256": "28F9D0EBA19EE0DDD7F5C2008DC21480095E98DBFFD9B078E7E85057E7799651"
+      "sha256": "9AB48AC3F95628B92FE4690218FF2CF6811C2A1D0E3AAF67A9105E3DE003F8C8"
     },
     {
       "path": "scripts/check-assets.mjs",
@@ -241,7 +241,7 @@
     {
       "path": "scripts/lib/app-static-surface-inventory.test.mjs",
       "bytes": 133283,
-      "sha256": "B1450B509D31FE5AED0613F940FA49E702A7672D9ECCAF86DC4CFCA543DA701F"
+      "sha256": "3E32C46930B7CC5202300D784BAC681E137B126159D408C5577C41E6D5D938D5"
     }
   ],
   "metadataRoutes": [
@@ -2112,8 +2112,8 @@
     {
       "url": "/assets/img/leaders/petal_keeper.webp",
       "source": "apps/web/public/assets/img/leaders/petal_keeper.webp",
-      "bytes": 111032,
-      "sha256": "1635632BDAE6FA25AF645A07779873C954E3196F41675B0152F66F1F99E045CF",
+      "bytes": 363272,
+      "sha256": "7644FD97FAC77DBBFEC6B5856C5D7EF212CA7750A89CAD0683E024C6636E168F",
       "category": "asset",
       "format": "webp"
     },

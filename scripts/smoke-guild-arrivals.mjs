@@ -1,6 +1,7 @@
 // Exercise built links and history in isolation. Never send a test visitor to a live service.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import roster from "../apps/web/public/data/leaders.json" with { type: "json" };
 import { SOCIAL_HOST, FORUMS_HOST } from "./lib/public-urls.mjs";
 
 const [, , base, mode] = process.argv;
@@ -13,6 +14,47 @@ const targets = [
   ["games/mochi-pets", "/games/mochi-pets", "Mochi Pets"],
   ["shop", "/shop", "Mochirii Cosmetics"],
 ];
+
+async function checkLeaderPortraits(page, mobile) {
+  await page.locator("#leadersGrid article").first().waitFor();
+  const cards = await page.locator("#leadersGrid article").evaluateAll(articles => articles.map(article => {
+    const image = article.querySelector("img");
+    const frame = image.getBoundingClientRect();
+    const panel = article.querySelector(".leader-card__panel");
+    const style = getComputedStyle(image);
+    const source = new URL(image.src);
+    return {
+      name: panel.querySelector("h3").textContent.trim(),
+      role: panel.querySelector(".badge-row").textContent.trim(),
+      alt: image.alt, loading: image.loading, sizes: image.sizes,
+      src: source.searchParams.get("url") || source.pathname,
+      dimensions: [image.getAttribute("width"), image.getAttribute("height")],
+      top: Math.round(frame.top), ratio: frame.width / frame.height,
+      fit: style.objectFit, transform: style.transform,
+      panelBelow: panel.getBoundingClientRect().top >= frame.bottom,
+    };
+  }));
+  assert.equal(cards.length, 8);
+  const rows = Object.values(Object.groupBy(cards, card => card.top));
+  assert.deepEqual(rows.map(row => row.length), mobile ? Array(8).fill(1) : [3, 3, 2]);
+  for (const [i, card] of cards.entries()) {
+    const { name, role, alt, image } = roster.leaders[i];
+    assert.deepEqual([card.name, card.role, card.alt], [name, role, alt]);
+    assert(card.panelBelow && Math.abs(card.ratio - 0.75) < 0.01, role);
+    assert.equal(card.fit, "contain");
+    assert.equal(card.transform, "none");
+    assert.equal(card.loading, "lazy");
+    assert(card.sizes);
+    if (["Vice Leader", "Steward", "Lotus Warden"].includes(role)) {
+      const file = image.split("/").pop().replace(/\.webp$/, "");
+      assert(card.src.startsWith("/_next/static/media/" + file + ".") && card.src.endsWith(".webp"), role);
+    } else {
+      assert.equal(card.src, image.slice(1));
+    }
+  }
+  assert.deepEqual(cards[1].dimensions, ["1121", "2048"]);
+}
+
 const browser = await chromium.launch();
 try {
   for (const width of [1440, 768, 390, 320]) {
@@ -88,8 +130,9 @@ try {
       await page.locator(".guild-arrival__home").click();
       await page.waitForURL(base + "/");
     }
-    // Follow the actual cross-page links. A valid fragment alone can leave its heading under the sticky header.
     await page.goto("/leaders");
+    await checkLeaderPortraits(page, mobile);
+    // Follow the actual cross-page links. A valid fragment alone can leave its heading under the sticky header.
     for (const href of ["/ranks#rank-lotus-warden", "/leaders#leadersPanelNote", "/ranks#rank-kitoko"]) {
       const anchor = page.locator('main a[href="' + href + '"]').first();
       if (mobile) await anchor.tap();
